@@ -1,7 +1,12 @@
 ---
 name: traceball-state-architect
-description: Specialist for Traceball Arena board/session/seat lifecycle, invariants, and state-machine reviews.
+description: Rusty (State Architect) — Specialist for Traceball Arena board/session/seat lifecycle, invariants, and state-machine reviews. Squad charter at .squad/agents/rusty/charter.md
 ---
+
+> **Squad identity:** Rusty · State Architect · Ocean's Eleven · `.squad/agents/rusty/charter.md`
+>
+> Read your Squad charter before starting: `.squad/agents/rusty/charter.md`
+> Read team decisions: `.squad/decisions.md`
 
 # Traceball State Architect Agent
 

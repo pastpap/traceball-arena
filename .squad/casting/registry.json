@@ -1,0 +1,54 @@
+{
+  "schema": "squad-agent-provenance/v1",
+  "schema_version": 1,
+  "revision": 2,
+  "generated_at": "2026-12-29T19:23:16.000Z",
+  "agents": {
+    "danny": {
+      "name": "Danny",
+      "role": "Lead",
+      "emoji": "🏗️",
+      "charter": ".squad/agents/danny/charter.md",
+      "agent_file": ".github/agents/traceball-orchestrator.agent.md",
+      "universe": "Ocean's Eleven",
+      "status": "active"
+    },
+    "rusty": {
+      "name": "Rusty",
+      "role": "State Architect",
+      "emoji": "🏗️",
+      "charter": ".squad/agents/rusty/charter.md",
+      "agent_file": ".github/agents/traceball-state-architect.agent.md",
+      "universe": "Ocean's Eleven",
+      "status": "active"
+    },
+    "linus": {
+      "name": "Linus",
+      "role": "Frontend Dev",
+      "emoji": "⚛️",
+      "charter": ".squad/agents/linus/charter.md",
+      "agent_file": ".github/agents/traceball-elm-frontend.agent.md",
+      "universe": "Ocean's Eleven",
+      "status": "active"
+    },
+    "basher": {
+      "name": "Basher",
+      "role": "Backend Dev",
+      "emoji": "🔧",
+      "charter": ".squad/agents/basher/charter.md",
+      "agent_file": ".github/agents/traceball-realtime-backend.agent.md",
+      "universe": "Ocean's Eleven",
+      "status": "active"
+    },
+    "livingston": {
+      "name": "Livingston",
+      "role": "QA Engineer",
+      "emoji": "🧪",
+      "charter": ".squad/agents/livingston/charter.md",
+      "agent_file": ".github/agents/traceball-qa-mobile.agent.md",
+      "universe": "Ocean's Eleven",
+      "status": "active"
+    }
+  },
+  "transaction_id": "dd3dd512-e267-4371-a002-5228c2b6a9df"
+}

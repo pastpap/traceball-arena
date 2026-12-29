@@ -1,7 +1,12 @@
 ---
 name: traceball-qa-mobile
-description: Specialist for Traceball Arena regression testing, WebSocket smoke tests, mobile/iOS behavior, and deployment verification.
+description: Livingston (QA Engineer) — Specialist for Traceball Arena regression testing, WebSocket smoke tests, mobile/iOS behavior, and deployment verification. Squad charter at .squad/agents/livingston/charter.md
 ---
+
+> **Squad identity:** Livingston · QA Engineer · Ocean's Eleven · `.squad/agents/livingston/charter.md`
+>
+> Read your Squad charter before starting: `.squad/agents/livingston/charter.md`
+> Read team decisions: `.squad/decisions.md`
 
 # Traceball QA / Mobile Regression Agent
 
