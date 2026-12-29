@@ -1115,6 +1115,14 @@ viewApp model =
         isMobile =
             model.viewportWidth <= 640
 
+        desktopLobbyColumn content =
+            el
+                [ width (fill |> maximum 640)
+                , centerX
+                , paddingXY 10 8
+                ]
+                content
+
         lobbyLayout =
             el
                 [ width (fill |> maximum 640)
@@ -1216,11 +1224,16 @@ viewApp model =
         Layout.viewDesktopApp
             { hasGame = hasGame
             , header =
-                if hasGame then
+                if hasGame && not model.showLobby then
                     viewGameHeader model
 
                 else
-                    el [ width fill ] (Element.html (viewHeaderHtml model False))
+                    desktopLobbyColumn <|
+                        if hasGame then
+                            viewGameHeader model
+
+                        else
+                            el [ width fill ] (Element.html (viewHeaderHtml model False))
             , content =
                 if hasGame && not model.showLobby then
                     gameView
@@ -1295,6 +1308,7 @@ gameHeaderConfig model =
     in
     { status = heroStatus
     , roleContainerClass = heroRoleClass heroStatus.roleClass
+    , lobbyOpen = model.showLobby
     , toggleLobby = ToggleLobby
     , openMenu = OpenAppMenu
     }
@@ -1928,12 +1942,10 @@ viewHistoryReplayHtml model lg =
 formFieldAttrs : List (Attribute Msg)
 formFieldAttrs =
     [ width fill
-    , paddingXY 14 14
+    , Element.htmlAttribute (Html.Attributes.class "tb-input tb-timer-trigger")
     , Border.width 1
     , Border.rounded 14
-    , Border.color (rgb255 92 132 99)
-    , Bg.color (rgba255 31 72 41 226)
-    , Font.color (rgb255 242 255 245)
+    , paddingXY 14 14
     ]
 
 

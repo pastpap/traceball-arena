@@ -19,6 +19,13 @@ function loadBridge(overrides = {}) {
     host: "example.test",
     search: "",
   };
+  const documentMock = {
+    querySelector: () => null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    visibilityState: "visible",
+    ...(overrides.document ?? {}),
+  };
   const context = {
     console,
     window: {
@@ -28,8 +35,12 @@ function loadBridge(overrides = {}) {
       Elm: overrides.Elm,
       history: overrides.history,
       navigator: overrides.navigator,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      setTimeout,
+      clearTimeout,
     },
-    document: overrides.document ?? { querySelector: () => null },
+    document: documentMock,
     navigator: overrides.navigator,
     location,
     localStorage: storage,

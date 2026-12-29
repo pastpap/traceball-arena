@@ -872,7 +872,8 @@ describe("Elm modularization static guard", () => {
     expect(layout).toContain("gradientTabButton : String -> Bool -> msg -> Element msg");
     expect(layout).toContain("onPress = Just onPress");
     expect(layout).toContain("if active then");
-    expect(layout).toContain("linear-gradient(135deg, #27c050 0%, #1da0ea 100%)");
+    expect(layout).toContain('htmlAttribute (Html.Attributes.class "tb-segmented")');
+    expect(layout).toContain('"tb-segment-btn"');
     expect(layout).not.toMatch(/import Main|\bModel\b|\bMsg\b|\bSetMainTab\b/);
     expect(mainSource).not.toMatch(/^gradientTabButton\s*:/m);
     expect(mainSource).toContain("Layout.viewMainTabs");

@@ -1,7 +1,6 @@
 module Lobby.View exposing (LobbyCardConfig, LocalLobbyConfig, OnlineLobbyConfig, viewInviteCard, viewLobbyCard, viewLocalLobbyContent, viewOnlineLobbyContent)
 
 import Element exposing (..)
-import Element.Background as Bg
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
@@ -24,14 +23,12 @@ viewLobbyCard : LobbyCardConfig msg -> Element msg
 viewLobbyCard config =
     column
         [ width fill
-        , Bg.color (rgb255 14 44 22)
-        , Border.width 1
-        , Border.color (rgb255 72 106 82)
-        , Border.rounded 24
+        , htmlAttribute (Html.Attributes.class "tb-lobby-card tb-surface")
+        , Border.rounded 20
         , padding 20
         , spacing 16
         ]
-        [ el [ Font.bold, Font.size 20 ]
+        [ el [ Font.bold, Font.size 20, htmlAttribute (Html.Attributes.class "tb-lobby-title") ]
             (text
                 (if config.localTabActive then
                     "Local same-screen PvP"
@@ -40,7 +37,7 @@ viewLobbyCard config =
                     "Online game"
                 )
             )
-        , paragraph [ width fill, Font.size 13, Font.color (rgba255 255 255 255 100), spacing 4 ]
+        , paragraph [ width fill, Font.size 13, Font.color (rgba255 255 255 255 100), spacing 4, htmlAttribute (Html.Attributes.class "tb-lobby-helper") ]
             [ text
                 (if config.localTabActive then
                     "Players face each other and play on this device. The pitch stays fixed for local play."
@@ -51,9 +48,7 @@ viewLobbyCard config =
             ]
         , row
             [ width fill
-            , Bg.color (rgb255 14 44 22)
-            , Border.width 1
-            , Border.color (rgb255 72 106 82)
+            , htmlAttribute (Html.Attributes.class "tb-segmented")
             , Border.rounded 28
             , padding 4
             , spacing 0
@@ -74,23 +69,21 @@ gradientTabButton label active onPress =
     Input.button
         ([ width fill
          , paddingXY 0 11
-         , Border.rounded 24
+         , Border.rounded 20
          , Font.bold
          , Font.size 15
-         , Font.color
-            (if active then
-                rgb255 10 20 10
+         , htmlAttribute
+            (Html.Attributes.class
+                ("tb-segment-btn"
+                    ++ (if active then
+                            " is-active"
 
-             else
-                rgba255 255 255 255 140
+                        else
+                            ""
+                       )
+                )
             )
          ]
-            ++ (if active then
-                    [ htmlAttribute (Html.Attributes.style "background" "linear-gradient(135deg, #27c050 0%, #1da0ea 100%)") ]
-
-                else
-                    []
-               )
         )
         { onPress = Just onPress, label = el [ centerX ] (text label) }
 
@@ -116,7 +109,7 @@ viewOnlineLobbyContent : OnlineLobbyConfig msg -> Element msg
 viewOnlineLobbyContent config =
     column [ width fill, spacing 14 ]
         [ column [ width fill, spacing 6 ]
-            [ el [ Font.size 13, Font.bold ] (text "Your name")
+            [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Your name")
             , Input.text
                 (formFieldAttrs ++ [ htmlAttribute (Html.Attributes.id "playerNameInput") ])
                 { onChange = config.onPlayerName
@@ -135,10 +128,28 @@ viewOnlineLobbyContent config =
                     }
 
             Nothing ->
-                none
+                column
+                    (formSubpanelAttrs ++ [ spacing 10, htmlAttribute (Html.Attributes.class "tb-create-panel") ])
+                    [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Create board")
+                    , el [ Font.size 12, htmlAttribute (Html.Attributes.class "tb-create-copy") ] (text "Starts you as Blue")
+                    , Input.button
+                        [ width fill
+                        , htmlAttribute (Html.Attributes.class "tb-button tb-button-primary tb-create-button")
+                        , padding 15
+                        , Border.rounded 14
+                        , Font.bold
+                        , Font.size 15
+                        , htmlAttribute (Html.Attributes.id "elmCreateBoard")
+                        ]
+                        { onPress = Just config.onCreateBoard, label = el [ centerX ] (text "Create board as Blue") }
+                    ]
+        , column [ width fill, spacing 6 ]
+            [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Move timer")
+            , el [ width fill, htmlAttribute (Html.Attributes.class "tb-timer-control") ] config.timerControl
+            ]
         , column
-            (formSubpanelAttrs ++ [ spacing 10 ])
-            [ el [ Font.size 13, Font.bold ] (text "Open board as watcher")
+            (formSubpanelAttrs ++ [ spacing 10, htmlAttribute (Html.Attributes.class "tb-watch-panel") ])
+            [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Join or watch by board code")
             , Input.text
                 (formFieldAttrs ++ [ htmlAttribute (Html.Attributes.id "boardCodeInput") ])
                 { onChange = config.onBoardCode
@@ -146,37 +157,34 @@ viewOnlineLobbyContent config =
                 , placeholder = Just (Input.placeholder formPlaceholderAttrs (text "Board code"))
                 , label = Input.labelHidden "Board code"
                 }
+            , el
+                [ Font.size 12
+                , htmlAttribute (Html.Attributes.class "tb-watch-help")
+                ]
+                (text
+                    (if String.isEmpty config.draftBoardCode then
+                        "Enter the 6-character code to open a board."
+
+                     else
+                        "Watch without taking a seat; join a seat or waiting list only when available."
+                    )
+                )
             , Input.button
                 [ width fill
+                , htmlAttribute (Html.Attributes.class "tb-button tb-button-secondary")
                 , padding 15
-                , Border.rounded 10
+                , Border.rounded 14
                 , Font.bold
                 , Font.size 15
-                , Font.color (rgb255 8 18 8)
-                , htmlAttribute (Html.Attributes.style "background" "#17d2e6")
+                , htmlAttribute (Html.Attributes.id "watchBoardButton")
                 ]
                 { onPress = Just config.onWatchBoard, label = el [ centerX ] (text "Watch board") }
-            , Input.button
-                [ width fill
-                , padding 15
-                , Border.rounded 10
-                , Font.bold
-                , Font.size 15
-                , Font.color (rgb255 8 18 8)
-                , htmlAttribute (Html.Attributes.style "background" "#11c2d8")
-                , htmlAttribute (Html.Attributes.id "elmCreateBoard")
-                ]
-                { onPress = Just config.onCreateBoard, label = el [ centerX ] (text "Create board as Blue") }
             ]
-        , column [ width fill, spacing 6 ]
-            [ el [ Font.size 13, Font.bold ] (text "Move timer")
-            , el [ width fill ] config.timerControl
-            ]
-        , el [ Font.size 12, Font.color (rgba255 255 255 255 55) ]
+        , el [ Font.size 12, Font.color (rgba255 255 255 255 55), htmlAttribute (Html.Attributes.class "tb-connection-status") ]
             (text ("Connection: " ++ config.connectionStatus))
         , case config.error of
             Just e ->
-                el [ Font.color (rgb255 255 100 80), Font.size 13 ] (text e)
+                el [ Font.color (rgb255 255 100 80), Font.size 13, htmlAttribute (Html.Attributes.class "tb-field-error") ] (text e)
 
             Nothing ->
                 none
@@ -195,13 +203,12 @@ viewInviteCard : InviteCardConfig msg -> Element msg
 viewInviteCard config =
     html <|
         Html.section [ Html.Attributes.class "invite", Html.Attributes.id "inviteCard" ]
-            [ Html.img
-                [ Html.Attributes.src ("/api/qr?room=" ++ config.boardCode)
-                , Html.Attributes.alt ("QR code for board " ++ config.boardCode)
-                ]
-                []
-            , Html.div [ Html.Attributes.class "invite-copy-panel" ]
-                [ Html.label [ Html.Attributes.for "inviteUrl" ] [ Html.text "Share this board" ]
+            [ Html.div [ Html.Attributes.class "invite-copy-panel" ]
+                [ Html.div [ Html.Attributes.class "invite-board-code" ]
+                    [ Html.span [] [ Html.text "Board code" ]
+                    , Html.strong [] [ Html.text config.boardCode ]
+                    ]
+                , Html.label [ Html.Attributes.for "inviteUrl" ] [ Html.text "Share this board" ]
                 , Html.input
                     [ Html.Attributes.id "inviteUrl"
                     , Html.Attributes.type_ "text"
@@ -211,21 +218,27 @@ viewInviteCard config =
                     []
                 , Html.div [ Html.Attributes.class "invite-actions" ]
                     [ Html.button
+                        [ Html.Attributes.id "openCreatedBoard"
+                        , Html.Attributes.type_ "button"
+                        , Html.Attributes.class "primary"
+                        , Html.Events.onClick config.onOpenCreatedBoard
+                        ]
+                        [ Html.text "Open game now" ]
+                    , Html.button
                         [ Html.Attributes.id "copyInviteCard"
                         , Html.Attributes.type_ "button"
                         , Html.Attributes.class "compact"
                         , Html.Events.onClick (config.onCopyBoardLink config.boardCode)
                         ]
                         [ Html.text "Copy link" ]
-                    , Html.button
-                        [ Html.Attributes.id "openCreatedBoard"
-                        , Html.Attributes.type_ "button"
-                        , Html.Attributes.class "compact primary"
-                        , Html.Events.onClick config.onOpenCreatedBoard
-                        ]
-                        [ Html.text "Open game now" ]
                     ]
                 ]
+            , Html.img
+                [ Html.Attributes.class "invite-qr"
+                , Html.Attributes.src ("/api/qr?room=" ++ config.boardCode)
+                , Html.Attributes.alt ("QR code for board " ++ config.boardCode)
+                ]
+                []
             ]
 
 
@@ -269,22 +282,21 @@ viewLocalLobbyContent config =
             , label = Input.labelHidden "Red"
             }
         , column [ width fill, spacing 6 ]
-            [ el [ Font.size 13, Font.bold ] (text "Move timer")
-            , el [ width fill ] config.timerControl
+            [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Move timer")
+            , el [ width fill, htmlAttribute (Html.Attributes.class "tb-timer-control") ] config.timerControl
             ]
         , if config.hasOnlineBoard then
             column
                 [ width fill
                 , spacing 6
-                , Bg.color (rgba255 255 193 7 26)
+                , htmlAttribute (Html.Attributes.class "tb-status tb-status-warning")
                 , Border.rounded 10
                 , Border.width 1
-                , Border.color (rgba255 255 193 7 120)
                 , padding 12
                 ]
-                [ el [ Font.bold, Font.size 13, Font.color (rgb255 255 233 166) ]
+                [ el [ Font.bold, Font.size 13, Font.color (rgb255 255 233 166), htmlAttribute (Html.Attributes.class "tb-status-title") ]
                     (text "Starting local play leaves the current online board")
-                , el [ Font.size 13, Font.color (rgb255 239 243 225) ]
+                , el [ Font.size 13, Font.color (rgb255 239 243 225), htmlAttribute (Html.Attributes.class "tb-status-copy") ]
                     (text
                         (if config.confirmLeaveOnlineForLocal then
                             "Press the button again to confirm. The online board will be disconnected and the URL will be cleared."
@@ -299,12 +311,11 @@ viewLocalLobbyContent config =
             none
         , Input.button
             [ width fill
+            , htmlAttribute (Html.Attributes.class "tb-button tb-button-primary")
             , padding 15
-            , Border.rounded 10
+            , Border.rounded 14
             , Font.bold
             , Font.size 15
-            , Font.color (rgb255 10 20 10)
-            , htmlAttribute (Html.Attributes.style "background" "linear-gradient(135deg, #27c050 0%, #1da0ea 100%)")
             ]
             { onPress = Just config.onStartLocalMatch
             , label =
@@ -326,35 +337,32 @@ viewPausedLocalGameCard config localGame =
     if config.viewportWidth <= 640 then
         column
             [ width fill
-            , Bg.color (rgb255 14 44 22)
+            , htmlAttribute (Html.Attributes.class "tb-surface")
             , Border.rounded 18
             , Border.width 1
-            , Border.color (rgb255 72 106 82)
             , padding 14
             , spacing 12
             ]
             [ column [ width fill, spacing 4 ]
-                [ el [ Font.bold, Font.size 15, Font.color (rgb255 244 255 246) ] (text "Paused local game")
-                , el [ Font.size 13, Font.color (rgb255 199 220 204) ]
+                [ el [ Font.bold, Font.size 15, Font.color (rgb255 244 255 246), htmlAttribute (Html.Attributes.class "tb-saved-title") ] (text "Paused local game")
+                , el [ Font.size 13, Font.color (rgb255 199 220 204), htmlAttribute (Html.Attributes.class "tb-saved-copy") ]
                     (text (localGame.blueName ++ " vs " ++ localGame.redName))
                 ]
             , Input.button
                 [ width fill
-                , htmlAttribute (Html.Attributes.style "background" "linear-gradient(135deg, #27c050 0%, #1da0ea 100%)")
+                , htmlAttribute (Html.Attributes.class "tb-button tb-button-primary")
                 , Border.rounded 16
                 , paddingXY 0 12
                 , Font.bold
                 , Font.size 14
-                , Font.color (rgb255 10 20 10)
                 ]
                 { onPress = Just config.onResumeSavedGame, label = el [ centerX ] (text "Resume saved game") }
             , Input.button
                 [ width fill
-                , Bg.color (rgb255 56 70 57)
+                , htmlAttribute (Html.Attributes.class "tb-button tb-button-ghost")
                 , Border.rounded 16
                 , paddingXY 0 12
                 , Font.size 14
-                , Font.color (rgb255 240 245 241)
                 ]
                 { onPress = Just config.onDiscardSavedGame, label = el [ centerX ] (text "Discard") }
             ]
@@ -362,28 +370,28 @@ viewPausedLocalGameCard config localGame =
     else
         row
             [ width fill
-            , Bg.color (rgba255 0 0 0 28)
+            , htmlAttribute (Html.Attributes.class "tb-surface")
             , Border.rounded 10
+            , Border.width 1
             , padding 14
             , spacing 10
             ]
             [ column [ width fill, spacing 4 ]
-                [ el [ Font.bold, Font.size 14 ] (text "Paused local game")
-                , el [ Font.size 13, Font.color (rgba255 255 255 255 100) ]
+                [ el [ Font.bold, Font.size 14, htmlAttribute (Html.Attributes.class "tb-saved-title") ] (text "Paused local game")
+                , el [ Font.size 13, Font.color (rgba255 255 255 255 100), htmlAttribute (Html.Attributes.class "tb-saved-copy") ]
                     (text (localGame.blueName ++ " vs " ++ localGame.redName))
                 ]
             , column [ spacing 8, alignRight ]
                 [ Input.button
-                    [ htmlAttribute (Html.Attributes.style "background" "linear-gradient(135deg, #27c050 0%, #1da0ea 100%)")
+                    [ htmlAttribute (Html.Attributes.class "tb-button tb-button-primary")
                     , Border.rounded 20
                     , paddingXY 16 9
                     , Font.bold
                     , Font.size 13
-                    , Font.color (rgb255 10 20 10)
                     ]
                     { onPress = Just config.onResumeSavedGame, label = text "Resume saved game" }
                 , Input.button
-                    [ Bg.color (rgba255 50 70 50 180)
+                    [ htmlAttribute (Html.Attributes.class "tb-button tb-button-ghost")
                     , Border.rounded 20
                     , paddingXY 16 9
                     , Font.size 13
@@ -396,24 +404,24 @@ viewPausedLocalGameCard config localGame =
 formFieldAttrs : List (Attribute msg)
 formFieldAttrs =
     [ width fill
-    , Bg.color (rgba255 0 0 0 0.35)
+    , htmlAttribute (Html.Attributes.class "tb-input")
     , Border.width 1
-    , Border.color (rgba255 255 255 255 0.14)
-    , Border.rounded 10
-    , Font.color (rgb255 224 255 224)
+    , Border.rounded 12
+    , Font.color (rgb255 29 29 31)
     , paddingXY 14 12
     ]
 
 
 formPlaceholderAttrs : List (Attribute msg)
 formPlaceholderAttrs =
-    [ Font.color (rgba255 255 255 255 0.35) ]
+    [ Font.color (rgba255 110 110 115 170) ]
 
 
 formSubpanelAttrs : List (Attribute msg)
 formSubpanelAttrs =
     [ width fill
-    , Bg.color (rgba255 0 0 0 0.18)
+    , htmlAttribute (Html.Attributes.class "tb-subpanel")
+    , Border.width 1
     , Border.rounded 12
     , padding 12
     ]

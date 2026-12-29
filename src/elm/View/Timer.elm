@@ -1,6 +1,6 @@
 module View.Timer exposing (ControlConfig, SheetConfig, viewBottomSheet, viewControl)
 
-import Element exposing (Attribute, Element, alignRight, centerY, column, el, fill, paddingXY, rgb255, row, spacing, text, width)
+import Element exposing (Attribute, Element, alignRight, centerY, column, el, fill, paddingXY, row, spacing, text, width)
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
@@ -35,10 +35,10 @@ viewControl config =
             , label =
                 row [ width fill, centerY ]
                     [ column [ spacing 2 ]
-                        [ el [ Font.size 11, Font.color (rgb255 185 212 191), Font.semiBold ] (text "Selected timer")
-                        , el [ Font.bold ] (text (moveTimerLabel config.current))
+                        [ el [ Font.size 11, Font.semiBold, Element.htmlAttribute (Html.Attributes.class "tb-timer-caption") ] (text "Selected timer")
+                        , el [ Font.bold, Element.htmlAttribute (Html.Attributes.class "tb-timer-value") ] (text (moveTimerLabel config.current))
                         ]
-                    , el [ alignRight, Font.color (rgb255 141 255 174), Font.bold, Font.size 12 ] (text "Change")
+                    , el [ alignRight, Font.bold, Font.size 12, Element.htmlAttribute (Html.Attributes.class "tb-timer-change") ] (text "Change")
                     ]
             }
 
@@ -51,14 +51,7 @@ viewSelect config =
     Element.html
         (Html.select
             [ Html.Attributes.id config.selectId
-            , Html.Attributes.style "background" "rgba(0,0,0,0.5)"
-            , Html.Attributes.style "color" "#e0ffe0"
-            , Html.Attributes.style "border" "1px solid rgba(255,255,255,0.1)"
-            , Html.Attributes.style "border-radius" "10px"
-            , Html.Attributes.style "padding" "12px 14px"
-            , Html.Attributes.style "font-size" "14px"
-            , Html.Attributes.style "cursor" "pointer"
-            , Html.Attributes.style "width" "100%"
+            , Html.Attributes.class "tb-timer-select"
             , Html.Events.onInput config.onInput
             ]
             (List.map
@@ -99,7 +92,7 @@ viewBottomSheet config =
             , Html.Attributes.style "align-items" "flex-end"
             , Html.Attributes.style "justify-content" "center"
             , Html.Attributes.style "padding" "0"
-            , Html.Attributes.style "background" "rgba(2, 10, 4, 0.44)"
+            , Html.Attributes.style "background" "rgba(15, 23, 42, 0.22)"
             , Html.Attributes.style "backdrop-filter" "blur(14px)"
             , Html.Attributes.style "z-index" "70"
             , Html.Events.onClick config.dismiss
@@ -108,13 +101,13 @@ viewBottomSheet config =
                 [ Html.Attributes.style "width" "min(100%, 420px)"
                 , Html.Attributes.style "max-height" "min(82vh, 560px)"
                 , Html.Attributes.style "overflow-y" "auto"
-                , Html.Attributes.style "border-top" "1px solid rgba(141, 255, 174, 0.22)"
-                , Html.Attributes.style "border-left" "1px solid rgb(72, 106, 82)"
-                , Html.Attributes.style "border-right" "1px solid rgb(72, 106, 82)"
+                , Html.Attributes.style "border-top" "1px solid rgba(0, 0, 0, 0.12)"
+                , Html.Attributes.style "border-left" "1px solid rgba(0, 0, 0, 0.12)"
+                , Html.Attributes.style "border-right" "1px solid rgba(0, 0, 0, 0.12)"
                 , Html.Attributes.style "border-radius" "28px 28px 0 0"
                 , Html.Attributes.style "padding" "10px 16px calc(18px + env(safe-area-inset-bottom, 0px))"
-                , Html.Attributes.style "background" "linear-gradient(180deg, rgba(23, 57, 31, 0.99), rgba(10, 35, 18, 0.99))"
-                , Html.Attributes.style "box-shadow" "0 -18px 54px rgba(0, 0, 0, 0.42)"
+                , Html.Attributes.style "background" "linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(245, 245, 247, 0.99))"
+                , Html.Attributes.style "box-shadow" "0 -18px 54px rgba(15, 23, 42, 0.18)"
                 , Html.Events.stopPropagationOn "click" (Decode.succeed ( config.ignoreClick, True ))
                 ]
                 ([ Html.div
@@ -122,7 +115,7 @@ viewBottomSheet config =
                     , Html.Attributes.style "height" "5px"
                     , Html.Attributes.style "margin" "2px auto 14px"
                     , Html.Attributes.style "border-radius" "999px"
-                    , Html.Attributes.style "background" "rgba(244, 255, 246, 0.34)"
+                    , Html.Attributes.style "background" "rgba(0, 0, 0, 0.2)"
                     ]
                     []
                  , Html.div
@@ -130,20 +123,20 @@ viewBottomSheet config =
                     , Html.Attributes.style "font-weight" "800"
                     , Html.Attributes.style "letter-spacing" "0.14em"
                     , Html.Attributes.style "text-transform" "uppercase"
-                    , Html.Attributes.style "color" "rgb(141, 255, 174)"
+                    , Html.Attributes.style "color" "rgb(0, 102, 204)"
                     ]
                     [ Html.text "Move timer" ]
                  , Html.h3
                     [ Html.Attributes.style "margin" "8px 0 4px"
                     , Html.Attributes.style "font-size" "21px"
-                    , Html.Attributes.style "color" "rgb(244, 255, 246)"
+                    , Html.Attributes.style "color" "rgb(29, 29, 31)"
                     ]
                     [ Html.text "Choose turn duration" ]
                  , Html.p
                     [ Html.Attributes.style "margin" "0 0 14px"
                     , Html.Attributes.style "font-size" "13px"
                     , Html.Attributes.style "line-height" "1.45"
-                    , Html.Attributes.style "color" "rgb(199, 220, 204)"
+                    , Html.Attributes.style "color" "rgb(110, 110, 115)"
                     ]
                     [ Html.text "The timer applies when you create or start the next game." ]
                  , Html.div
@@ -153,14 +146,14 @@ viewBottomSheet config =
                     , Html.Attributes.style "margin-bottom" "8px"
                     , Html.Attributes.style "padding" "7px 10px"
                     , Html.Attributes.style "border-radius" "999px"
-                    , Html.Attributes.style "border" "1px solid rgba(141, 255, 174, 0.22)"
-                    , Html.Attributes.style "background" "rgba(8, 24, 12, 0.42)"
+                    , Html.Attributes.style "border" "1px solid rgba(0, 102, 204, 0.2)"
+                    , Html.Attributes.style "background" "rgba(0, 102, 204, 0.08)"
                     , Html.Attributes.style "font-size" "12px"
                     , Html.Attributes.style "font-weight" "700"
-                    , Html.Attributes.style "color" "rgb(218, 236, 222)"
+                    , Html.Attributes.style "color" "rgb(74, 74, 79)"
                     ]
                     [ Html.text "Current"
-                    , Html.span [ Html.Attributes.style "color" "rgb(23, 210, 230)" ] [ Html.text (moveTimerLabel config.current) ]
+                    , Html.span [ Html.Attributes.style "color" "rgb(0, 90, 168)" ] [ Html.text (moveTimerLabel config.current) ]
                     ]
                  ]
                     ++ List.map (viewSheetOption config) timerOptions
@@ -170,9 +163,9 @@ viewBottomSheet config =
                             , Html.Attributes.style "margin-top" "12px"
                             , Html.Attributes.style "padding" "14px 14px"
                             , Html.Attributes.style "border-radius" "18px"
-                            , Html.Attributes.style "border" "1px solid rgba(141, 255, 174, 0.14)"
-                            , Html.Attributes.style "background" "rgba(255,255,255,0.06)"
-                            , Html.Attributes.style "color" "rgb(244, 255, 246)"
+                            , Html.Attributes.style "border" "1px solid rgba(0, 0, 0, 0.12)"
+                            , Html.Attributes.style "background" "rgba(255,255,255,0.95)"
+                            , Html.Attributes.style "color" "rgb(29, 29, 31)"
                             , Html.Attributes.style "font-size" "14px"
                             , Html.Attributes.style "font-weight" "700"
                             , Html.Events.onClick config.dismiss
@@ -191,17 +184,17 @@ viewSheetOption config optionSeconds =
 
         borderColor =
             if isSelected then
-                "rgba(23, 210, 230, 0.58)"
+                "rgba(0, 90, 168, 0.5)"
 
             else
-                "rgba(255,255,255,0.10)"
+                "rgba(0, 0, 0, 0.12)"
 
         backgroundColor =
             if isSelected then
-                "linear-gradient(135deg, rgba(39, 192, 80, 0.34), rgba(29, 160, 234, 0.34))"
+                "linear-gradient(135deg, rgba(0, 102, 204, 0.18), rgba(0, 102, 204, 0.08))"
 
             else
-                "rgba(5, 26, 10, 0.66)"
+                "rgba(255, 255, 255, 0.94)"
     in
     Html.button
         [ Html.Attributes.type_ "button"
@@ -215,7 +208,7 @@ viewSheetOption config optionSeconds =
         , Html.Attributes.style "border-radius" "20px"
         , Html.Attributes.style "border" ("1px solid " ++ borderColor)
         , Html.Attributes.style "background" backgroundColor
-        , Html.Attributes.style "color" "rgb(244, 255, 246)"
+        , Html.Attributes.style "color" "rgb(29, 29, 31)"
         , Html.Attributes.style "font-size" "15px"
         , Html.Attributes.style "font-weight" "800"
         , Html.Events.onClick (config.onSelect optionSeconds)
@@ -224,10 +217,10 @@ viewSheetOption config optionSeconds =
         , Html.span
             [ Html.Attributes.style "color"
                 (if isSelected then
-                    "rgb(23, 210, 230)"
+                    "rgb(0, 90, 168)"
 
                  else
-                    "rgba(255,255,255,0.34)"
+                    "rgba(74, 74, 79, 0.65)"
                 )
             ]
             [ Html.text
