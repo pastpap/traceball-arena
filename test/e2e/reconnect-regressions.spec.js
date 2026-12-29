@@ -10,6 +10,56 @@ import {
 } from "./helpers/elm-shell.js";
 
 test.describe("Reconnect regressions", () => {
+  test("invite-link open auto-claims the only open seat", async ({
+    browser,
+    baseURL,
+  }) => {
+    const blueContext = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      isMobile: false,
+    });
+    const redContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+    });
+    const blue = await blueContext.newPage();
+    const red = await redContext.newPage();
+
+    try {
+      const boardCode = await createBoardAsBlue(blue, "P1");
+      await openBoard(red, boardCode, "P2");
+
+      await expect(
+        red.getByRole("button", { name: /Leave|Leave game/i }).first(),
+      ).toBeVisible();
+      await expect(red.getByRole("button", { name: "Join Red" })).toHaveCount(
+        0,
+      );
+
+      await expect
+        .poll(async () => {
+          const summary = await fetchRoomSummary(blue, baseURL, boardCode);
+          return summary
+            ? {
+                state: summary.state,
+                activeCount: summary.occupancy.activeCount,
+                p1: summary.occupancy.p1,
+                p2: summary.occupancy.p2,
+              }
+            : null;
+        })
+        .toEqual({
+          state: "SessionActive",
+          activeCount: 2,
+          p1: "active",
+          p2: "active",
+        });
+    } finally {
+      await safeClose(blueContext);
+      await safeClose(redContext);
+    }
+  });
+
   test("disconnect pause shows a consistent paused panel and only Blue can resume after Red reopens", async ({
     browser,
     baseURL,
@@ -204,6 +254,75 @@ test.describe("Reconnect regressions", () => {
     } finally {
       await safeClose(blueContext);
       await safeClose(observerContext);
+    }
+  });
+
+  test("mobile reconnects after socket drop without manual reopen", async ({
+    browser,
+    baseURL,
+  }) => {
+    const blueContext = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      isMobile: false,
+    });
+    const redContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+    });
+    const blue = await blueContext.newPage();
+    const red = await redContext.newPage();
+
+    try {
+      const boardCode = await createBoardAsBlue(blue, "P1");
+      await openBoard(red, boardCode, "P2");
+      await joinRed(red, "P2");
+
+      await expect
+        .poll(async () => {
+          const summary = await fetchRoomSummary(blue, baseURL, boardCode);
+          return summary
+            ? {
+                activeCount: summary.occupancy.activeCount,
+                p1: summary.occupancy.p1,
+                p2: summary.occupancy.p2,
+              }
+            : null;
+        })
+        .toEqual({
+          activeCount: 2,
+          p1: "active",
+          p2: "active",
+        });
+
+      const disconnected = await red.evaluate(() => {
+        return Boolean(window.TraceballElmBridge?.debugForceSocketDisconnect?.());
+      });
+      expect(disconnected).toBe(true);
+
+      await expect
+        .poll(async () => {
+          const summary = await fetchRoomSummary(blue, baseURL, boardCode);
+          return summary
+            ? {
+                activeCount: summary.occupancy.activeCount,
+                p1: summary.occupancy.p1,
+                p2: summary.occupancy.p2,
+              }
+            : null;
+        })
+        .toEqual({
+          activeCount: 2,
+          p1: "active",
+          p2: "active",
+        });
+
+      await expect(
+        red.getByRole("button", { name: /Leave|Leave game/i }).first(),
+      ).toBeVisible();
+      await expect(red).toHaveURL(new RegExp(`\\?board=${boardCode}$`));
+    } finally {
+      await safeClose(blueContext);
+      await safeClose(redContext);
     }
   });
 });

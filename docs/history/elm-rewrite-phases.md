@@ -155,7 +155,7 @@ Deliverables:
 - Create board -> creator immediately joins Blue. ✅ Phase 5 bridge path added in `/elm` runtime.
 - Open code behavior:
   - both vacant -> choose color. ✅ Vacant seats render explicit Join Blue/Join Red controls.
-  - one vacant -> watch only until the user explicitly claims the open color. ✅ Single-vacancy boards no longer auto-claim from the watch/open path.
+  - one vacant -> auto-join the open seat on direct board open/link. ✅ Invite-link opens now claim the only open seat automatically so the other player sees the join immediately.
   - full -> watch only. ✅ Full boards stay watcher-only unless the user explicitly joins the waiting list.
 - Explicit `Join waiting list` / `Leave waiting list` controls. ✅ Backed by server commands.
 - Claim seat from waiting-list opportunity. ✅ Claiming a seat removes the client from waiting-list state.

@@ -176,6 +176,13 @@ export async function createBoardAsBlue(page, name = "P1") {
 export async function joinRed(page, name = "P2") {
   await showMatchIfNeeded(page);
 
+  const leaveButton = page
+    .getByRole("button", { name: /Leave|Leave game/i })
+    .first();
+  if (await isVisible(leaveButton)) {
+    return;
+  }
+
   const nameInput = page.getByRole("textbox", { name: "Your name" });
   if (await isVisible(nameInput)) {
     await nameInput.fill(name);

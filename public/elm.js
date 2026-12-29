@@ -187,12 +187,76 @@ async function mountElmRuntime(root, { boardCode } = {}) {
   const pushNotice = (message) =>
     app?.ports?.incomingClientNotice?.send?.(message);
   let sock = null;
+  let joinedSeatId = null;
+  let watchContext = null;
+  let reconnectTimer = null;
+  let reconnectDelayMs = 700;
+  let manualDisconnect = false;
+  const autoClaimedBoardCodes = new Set();
 
-  const closeSocket = () => {
+  const clearReconnectTimer = () => {
+    if (!reconnectTimer) return;
+    window.clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  };
+
+  const markWatchContext = (roomId, reqClientId = clientId) => {
+    const code = String(roomId || "").trim();
+    if (!code) return;
+    watchContext = {
+      roomId: code,
+      clientId: String(reqClientId || clientId || "").trim(),
+    };
+  };
+
+  const closeSocket = ({ clearWatch = false } = {}) => {
     if (!sock) return;
     sock.onopen = sock.onmessage = sock.onerror = sock.onclose = null;
     sock.close?.();
     sock = null;
+    clearReconnectTimer();
+    if (clearWatch) {
+      watchContext = null;
+      joinedSeatId = null;
+      autoClaimedBoardCodes.clear();
+    }
+  };
+
+  const scheduleReconnect = () => {
+    if (manualDisconnect || !watchContext?.roomId || reconnectTimer) return;
+    reconnectTimer = window.setTimeout(() => {
+      reconnectTimer = null;
+      connect(watchContext.roomId, watchContext.clientId, false);
+      reconnectDelayMs = Math.min(6000, Math.round(reconnectDelayMs * 1.6));
+    }, reconnectDelayMs);
+  };
+
+  const maybeAutoClaimSeat = (message) => {
+    const roomId = String(message?.boardCode || message?.game?.roomId || "").trim();
+    if (!roomId || !watchContext || roomId !== watchContext.roomId) return;
+    if (joinedSeatId || autoClaimedBoardCodes.has(roomId)) return;
+    const players = message?.game?.players;
+    if (!players || typeof players !== "object") return;
+    const statuses = [
+      { seatId: "p1", status: String(players.p1?.status || "") },
+      { seatId: "p2", status: String(players.p2?.status || "") },
+    ];
+    const vacant = statuses.filter((seat) => seat.status === "vacant");
+    const occupied = statuses.filter(
+      (seat) => seat.status === "active" || seat.status === "disconnected",
+    );
+    if (vacant.length !== 1 || occupied.length !== 1) return;
+    autoClaimedBoardCodes.add(roomId);
+    if (!sock || sock.readyState !== sock.OPEN) return;
+    sock.send(
+      JSON.stringify({
+        type: "claimSeat",
+        roomId,
+        seatId: vacant[0].seatId,
+        name: getStoredPlayerName(),
+        clientId: watchContext.clientId,
+      }),
+    );
   };
 
   const connect = (
@@ -206,10 +270,14 @@ async function mountElmRuntime(root, { boardCode } = {}) {
       push({ type: "error", error: "WebSocket unavailable." });
       return;
     }
+    markWatchContext(code, reqClientId);
+    manualDisconnect = false;
     closeSocket();
+    clearReconnectTimer();
     const ws = new (window.WebSocket || WebSocket)(websocketUrl());
     sock = ws;
     ws.onopen = () => {
+      reconnectDelayMs = 700;
       pushStatus("connected");
       ws.send(
         JSON.stringify({
@@ -227,7 +295,16 @@ async function mountElmRuntime(root, { boardCode } = {}) {
     };
     ws.onmessage = (e) => {
       try {
-        push(JSON.parse(e.data));
+        const message = JSON.parse(e.data);
+        if (message?.type === "joined") {
+          joinedSeatId = String(message.playerId || "").trim() || null;
+          if (watchContext?.roomId) autoClaimedBoardCodes.add(watchContext.roomId);
+        } else if (message?.type === "left") {
+          joinedSeatId = null;
+        } else if (message?.type === "state") {
+          maybeAutoClaimSeat(message);
+        }
+        push(message);
       } catch {
         push({ type: "error", error: "malformed websocket message" });
       }
@@ -237,8 +314,22 @@ async function mountElmRuntime(root, { boardCode } = {}) {
       if (ws !== sock) return;
       pushStatus("disconnected");
       sock = null;
+      scheduleReconnect();
     };
   };
+
+  const ensureWatchConnection = () => {
+    if (!watchContext?.roomId || manualDisconnect) return;
+    if (sock && sock.readyState === sock.OPEN) return;
+    connect(watchContext.roomId, watchContext.clientId, false);
+  };
+
+  window.addEventListener("online", ensureWatchConnection);
+  window.addEventListener("focus", ensureWatchConnection);
+  window.addEventListener("pageshow", ensureWatchConnection);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") ensureWatchConnection();
+  });
 
   app?.ports?.outgoingClientCommand?.subscribe?.((cmd) => {
     if (!cmd || typeof cmd !== "object") return;
@@ -266,7 +357,8 @@ async function mountElmRuntime(root, { boardCode } = {}) {
       return;
     }
     if (t === "disconnectSocket") {
-      closeSocket();
+      manualDisconnect = true;
+      closeSocket({ clearWatch: true });
       pushStatus("idle");
       return;
     }
@@ -397,6 +489,15 @@ async function mountElmRuntime(root, { boardCode } = {}) {
     sock.send(JSON.stringify(cmd));
   });
 
+  window.TraceballElmBridge = {
+    ...(window.TraceballElmBridge || {}),
+    debugForceSocketDisconnect: () => {
+      if (!sock || sock.readyState !== sock.OPEN) return false;
+      sock.close();
+      return true;
+    },
+  };
+
   return true;
 }
 
@@ -407,7 +508,10 @@ async function mount() {
   installMobileBoardHero(root);
 }
 
-window.TraceballElmBridge = { mountElmRuntime };
+window.TraceballElmBridge = {
+  ...(window.TraceballElmBridge || {}),
+  mountElmRuntime,
+};
 
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
   navigator.serviceWorker

@@ -5249,29 +5249,80 @@ var $author$project$Main$ViewportMeasured = function (a) {
 	return {$: 'ViewportMeasured', a: a};
 };
 var $elm$json$Json$Decode$decodeValue = _Json_run;
-var $author$project$Main$Flags = F6(
+var $author$project$App$Flags$Flags = F6(
 	function (boardCode, clientId, playerName, savedLocalGame, savedLocalPaused, onlineMoveTimer) {
 		return {boardCode: boardCode, clientId: clientId, onlineMoveTimer: onlineMoveTimer, playerName: playerName, savedLocalGame: savedLocalGame, savedLocalPaused: savedLocalPaused};
 	});
 var $elm$json$Json$Decode$bool = _Json_decodeBool;
+var $author$project$App$Flags$defaultOnlineMoveTimer = 15;
 var $elm$json$Json$Decode$field = _Json_decodeField;
 var $elm$json$Json$Decode$int = _Json_decodeInt;
+var $elm$json$Json$Decode$map6 = _Json_map6;
+var $elm$json$Json$Decode$oneOf = _Json_oneOf;
+var $elm$json$Json$Decode$maybe = function (decoder) {
+	return $elm$json$Json$Decode$oneOf(
+		_List_fromArray(
+			[
+				A2($elm$json$Json$Decode$map, $elm$core$Maybe$Just, decoder),
+				$elm$json$Json$Decode$succeed($elm$core$Maybe$Nothing)
+			]));
+};
+var $elm$json$Json$Decode$string = _Json_decodeString;
+var $elm$core$Maybe$withDefault = F2(
+	function (_default, maybe) {
+		if (maybe.$ === 'Just') {
+			var value = maybe.a;
+			return value;
+		} else {
+			return _default;
+		}
+	});
+var $author$project$App$Flags$flagsDecoder = function (localGameDecoder) {
+	return A7(
+		$elm$json$Json$Decode$map6,
+		$author$project$App$Flags$Flags,
+		A2($elm$json$Json$Decode$field, 'boardCode', $elm$json$Json$Decode$string),
+		A2($elm$json$Json$Decode$field, 'clientId', $elm$json$Json$Decode$string),
+		A2($elm$json$Json$Decode$field, 'playerName', $elm$json$Json$Decode$string),
+		$elm$json$Json$Decode$maybe(
+			A2($elm$json$Json$Decode$field, 'savedLocalGame', localGameDecoder)),
+		A2(
+			$elm$json$Json$Decode$map,
+			$elm$core$Maybe$withDefault(false),
+			$elm$json$Json$Decode$maybe(
+				A2($elm$json$Json$Decode$field, 'savedLocalPaused', $elm$json$Json$Decode$bool))),
+		A2(
+			$elm$json$Json$Decode$map,
+			$elm$core$Maybe$withDefault($author$project$App$Flags$defaultOnlineMoveTimer),
+			$elm$json$Json$Decode$maybe(
+				A2($elm$json$Json$Decode$field, 'onlineMoveTimer', $elm$json$Json$Decode$int))));
+};
+var $author$project$App$Flags$decodeFlags = F2(
+	function (localGameDecoder, flags) {
+		return A2(
+			$elm$json$Json$Decode$decodeValue,
+			$author$project$App$Flags$flagsDecoder(localGameDecoder),
+			flags);
+	});
+var $elm$core$Basics$ge = _Utils_ge;
+var $author$project$Shared$Validation$isValidBoardCode = function (code) {
+	var n = $elm$core$String$length(code);
+	return (n >= 6) && (n <= 32);
+};
 var $elm$json$Json$Decode$andThen = _Json_andThen;
+var $elm$json$Json$Decode$list = _Json_decodeList;
+var $author$project$Local$Types$LocalMove = F5(
+	function (playerId, from, to, segment, bounce) {
+		return {bounce: bounce, from: from, playerId: playerId, segment: segment, to: to};
+	});
 var $elm$json$Json$Decode$at = F2(
 	function (fields, decoder) {
 		return A3($elm$core$List$foldr, $elm$json$Json$Decode$field, decoder, fields);
 	});
-var $elm$json$Json$Decode$list = _Json_decodeList;
-var $author$project$Main$LocalMove = F5(
-	function (playerId, from, to, segment, bounce) {
-		return {bounce: bounce, from: from, playerId: playerId, segment: segment, to: to};
-	});
 var $elm$json$Json$Decode$map5 = _Json_map5;
-var $elm$json$Json$Decode$oneOf = _Json_oneOf;
-var $elm$json$Json$Decode$string = _Json_decodeString;
-var $author$project$Main$localMoveDecoderHelper = A6(
+var $author$project$Local$Codec$localMoveDecoder = A6(
 	$elm$json$Json$Decode$map5,
-	$author$project$Main$LocalMove,
+	$author$project$Local$Types$LocalMove,
 	A2($elm$json$Json$Decode$field, 'playerId', $elm$json$Json$Decode$string),
 	A3(
 		$elm$json$Json$Decode$map2,
@@ -5317,7 +5368,6 @@ var $author$project$Main$localMoveDecoderHelper = A6(
 				A2($elm$json$Json$Decode$field, 'bounce', $elm$json$Json$Decode$bool),
 				$elm$json$Json$Decode$succeed(false)
 			])));
-var $elm$json$Json$Decode$map6 = _Json_map6;
 var $elm$json$Json$Decode$map8 = _Json_map8;
 var $elm$core$List$any = F2(
 	function (isOkay, list) {
@@ -5349,10 +5399,10 @@ var $elm$core$List$member = F2(
 			},
 			xs);
 	});
-var $author$project$Main$timerOptions = _List_fromArray(
+var $author$project$Shared$Timer$timerOptions = _List_fromArray(
 	[0, 5, 10, 15, 20, 30]);
-var $author$project$Main$normalizeMoveTimerSeconds = function (seconds) {
-	return A2($elm$core$List$member, seconds, $author$project$Main$timerOptions) ? seconds : 15;
+var $author$project$Shared$Timer$normalizeMoveTimerSeconds = function (seconds) {
+	return A2($elm$core$List$member, seconds, $author$project$Shared$Timer$timerOptions) ? seconds : 15;
 };
 var $elm$json$Json$Decode$null = _Json_decodeNull;
 var $elm$json$Json$Decode$nullable = function (decoder) {
@@ -5363,7 +5413,23 @@ var $elm$json$Json$Decode$nullable = function (decoder) {
 				A2($elm$json$Json$Decode$map, $elm$core$Maybe$Just, decoder)
 			]));
 };
-var $author$project$Main$localGameDecoder = A2(
+var $author$project$Local$Codec$pointAtBallDecoder = A3(
+	$elm$json$Json$Decode$map2,
+	F2(
+		function (x, y) {
+			return {x: x, y: y};
+		}),
+	A2(
+		$elm$json$Json$Decode$at,
+		_List_fromArray(
+			['ball', 'x']),
+		$elm$json$Json$Decode$int),
+	A2(
+		$elm$json$Json$Decode$at,
+		_List_fromArray(
+			['ball', 'y']),
+		$elm$json$Json$Decode$int));
+var $author$project$Local$Codec$localGameDecoder = A2(
 	$elm$json$Json$Decode$andThen,
 	function (base) {
 		return A7(
@@ -5375,7 +5441,7 @@ var $author$project$Main$localGameDecoder = A2(
 						{
 							consecutiveTimeouts: consecutiveTimeouts,
 							endReason: endReason,
-							moveTimerSeconds: $author$project$Main$normalizeMoveTimerSeconds(moveTimerSeconds),
+							moveTimerSeconds: $author$project$Shared$Timer$normalizeMoveTimerSeconds(moveTimerSeconds),
 							scoreRed: scoreRed,
 							turnStartedAtMs: turnStartedAtMs,
 							winner: winner
@@ -5421,22 +5487,7 @@ var $author$project$Main$localGameDecoder = A2(
 		A2($elm$json$Json$Decode$field, 'blueName', $elm$json$Json$Decode$string),
 		A2($elm$json$Json$Decode$field, 'redName', $elm$json$Json$Decode$string),
 		A2($elm$json$Json$Decode$field, 'turn', $elm$json$Json$Decode$string),
-		A3(
-			$elm$json$Json$Decode$map2,
-			F2(
-				function (x, y) {
-					return {x: x, y: y};
-				}),
-			A2(
-				$elm$json$Json$Decode$at,
-				_List_fromArray(
-					['ball', 'x']),
-				$elm$json$Json$Decode$int),
-			A2(
-				$elm$json$Json$Decode$at,
-				_List_fromArray(
-					['ball', 'y']),
-				$elm$json$Json$Decode$int)),
+		$author$project$Local$Codec$pointAtBallDecoder,
 		A2(
 			$elm$json$Json$Decode$field,
 			'visited',
@@ -5448,48 +5499,8 @@ var $author$project$Main$localGameDecoder = A2(
 		A2(
 			$elm$json$Json$Decode$field,
 			'moves',
-			$elm$json$Json$Decode$list($author$project$Main$localMoveDecoderHelper)),
+			$elm$json$Json$Decode$list($author$project$Local$Codec$localMoveDecoder)),
 		A2($elm$json$Json$Decode$field, 'scoreBlue', $elm$json$Json$Decode$int)));
-var $elm$json$Json$Decode$maybe = function (decoder) {
-	return $elm$json$Json$Decode$oneOf(
-		_List_fromArray(
-			[
-				A2($elm$json$Json$Decode$map, $elm$core$Maybe$Just, decoder),
-				$elm$json$Json$Decode$succeed($elm$core$Maybe$Nothing)
-			]));
-};
-var $elm$core$Maybe$withDefault = F2(
-	function (_default, maybe) {
-		if (maybe.$ === 'Just') {
-			var value = maybe.a;
-			return value;
-		} else {
-			return _default;
-		}
-	});
-var $author$project$Main$flagsDecoder = A7(
-	$elm$json$Json$Decode$map6,
-	$author$project$Main$Flags,
-	A2($elm$json$Json$Decode$field, 'boardCode', $elm$json$Json$Decode$string),
-	A2($elm$json$Json$Decode$field, 'clientId', $elm$json$Json$Decode$string),
-	A2($elm$json$Json$Decode$field, 'playerName', $elm$json$Json$Decode$string),
-	$elm$json$Json$Decode$maybe(
-		A2($elm$json$Json$Decode$field, 'savedLocalGame', $author$project$Main$localGameDecoder)),
-	A2(
-		$elm$json$Json$Decode$map,
-		$elm$core$Maybe$withDefault(false),
-		$elm$json$Json$Decode$maybe(
-			A2($elm$json$Json$Decode$field, 'savedLocalPaused', $elm$json$Json$Decode$bool))),
-	A2(
-		$elm$json$Json$Decode$map,
-		$elm$core$Maybe$withDefault(15),
-		$elm$json$Json$Decode$maybe(
-			A2($elm$json$Json$Decode$field, 'onlineMoveTimer', $elm$json$Json$Decode$int))));
-var $elm$core$Basics$ge = _Utils_ge;
-var $author$project$Main$isValidBoardCode = function (code) {
-	var n = $elm$core$String$length(code);
-	return (n >= 6) && (n <= 32);
-};
 var $elm$core$Maybe$map = F2(
 	function (f, maybe) {
 		if (maybe.$ === 'Just') {
@@ -5503,7 +5514,7 @@ var $elm$core$Maybe$map = F2(
 var $elm$core$Basics$not = _Basics_not;
 var $elm$core$String$filter = _String_filter;
 var $elm$core$String$trim = _String_trim;
-var $author$project$Main$sanitizeBoardCode = function (raw) {
+var $author$project$Shared$Validation$sanitizeBoardCode = function (raw) {
 	return A2(
 		$elm$core$String$left,
 		32,
@@ -5519,7 +5530,7 @@ var $author$project$Main$sanitizeBoardCode = function (raw) {
 			$elm$core$String$trim(raw)));
 };
 var $elm$core$String$words = _String_words;
-var $author$project$Main$normalizeWhitespaceName = function (raw) {
+var $author$project$Shared$Names$normalizeWhitespaceName = function (raw) {
 	return A2(
 		$elm$core$String$left,
 		24,
@@ -5529,18 +5540,18 @@ var $author$project$Main$normalizeWhitespaceName = function (raw) {
 			$elm$core$String$words(
 				$elm$core$String$trim(raw))));
 };
-var $author$project$Main$sanitizePlayerName = function (raw) {
-	var normalized = $author$project$Main$normalizeWhitespaceName(raw);
+var $author$project$Shared$Names$sanitizePlayerName = function (raw) {
+	var normalized = $author$project$Shared$Names$normalizeWhitespaceName(raw);
 	return $elm$core$String$isEmpty(normalized) ? 'Player' : normalized;
 };
 var $author$project$Main$applyFlags = F2(
 	function (flags, model) {
-		var _v0 = A2($elm$json$Json$Decode$decodeValue, $author$project$Main$flagsDecoder, flags);
+		var _v0 = A2($author$project$App$Flags$decodeFlags, $author$project$Local$Codec$localGameDecoder, flags);
 		if (_v0.$ === 'Ok') {
 			var parsed = _v0.a;
-			var sanitized = $author$project$Main$sanitizeBoardCode(parsed.boardCode);
-			var shouldOpenGameImmediately = $author$project$Main$isValidBoardCode(sanitized);
-			var localMoveTimer = $author$project$Main$normalizeMoveTimerSeconds(
+			var sanitized = $author$project$Shared$Validation$sanitizeBoardCode(parsed.boardCode);
+			var shouldOpenGameImmediately = $author$project$Shared$Validation$isValidBoardCode(sanitized);
+			var localMoveTimer = $author$project$Shared$Timer$normalizeMoveTimerSeconds(
 				A2(
 					$elm$core$Maybe$withDefault,
 					15,
@@ -5551,7 +5562,7 @@ var $author$project$Main$applyFlags = F2(
 						},
 						parsed.savedLocalGame)));
 			var invalid = (!$elm$core$String$isEmpty(
-				$elm$core$String$trim(parsed.boardCode))) && (!$author$project$Main$isValidBoardCode(sanitized));
+				$elm$core$String$trim(parsed.boardCode))) && (!$author$project$Shared$Validation$isValidBoardCode(sanitized));
 			return _Utils_update(
 				model,
 				{
@@ -5561,7 +5572,7 @@ var $author$project$Main$applyFlags = F2(
 					draftBoardCode: sanitized,
 					error: invalid ? $elm$core$Maybe$Just('Enter a valid board code.') : $elm$core$Maybe$Nothing,
 					inviteUrl: $elm$core$Maybe$Nothing,
-					localBlueName: $author$project$Main$sanitizePlayerName(parsed.playerName),
+					localBlueName: $author$project$Shared$Names$sanitizePlayerName(parsed.playerName),
 					localGame: parsed.savedLocalGame,
 					localLobbyTab: false,
 					localMoveTimer: localMoveTimer,
@@ -5569,7 +5580,7 @@ var $author$project$Main$applyFlags = F2(
 					localRedName: 'Red',
 					mainTab: 'game',
 					onlineMoveTimer: parsed.onlineMoveTimer,
-					playerName: $author$project$Main$sanitizePlayerName(parsed.playerName),
+					playerName: $author$project$Shared$Names$sanitizePlayerName(parsed.playerName),
 					showLobby: !shouldOpenGameImmediately
 				});
 		} else {
@@ -5583,6 +5594,27 @@ var $author$project$Main$applyFlags = F2(
 		}
 	});
 var $elm$core$Platform$Cmd$batch = _Platform_batch;
+var $elm$json$Json$Encode$object = function (pairs) {
+	return _Json_wrap(
+		A3(
+			$elm$core$List$foldl,
+			F2(
+				function (_v0, obj) {
+					var k = _v0.a;
+					var v = _v0.b;
+					return A3(_Json_addField, k, v, obj);
+				}),
+			_Json_emptyObject(_Utils_Tuple0),
+			pairs));
+};
+var $elm$json$Json$Encode$string = _Json_wrap;
+var $author$project$Port$Commands$fetchBoardListCommand = $elm$json$Json$Encode$object(
+	_List_fromArray(
+		[
+			_Utils_Tuple2(
+			'type',
+			$elm$json$Json$Encode$string('fetchBoardList'))
+		]));
 var $elm$browser$Browser$Dom$getViewport = _Browser_withWindow(_Browser_getViewport);
 var $elm$time$Time$Name = function (a) {
 	return {$: 'Name', a: a};
@@ -5600,38 +5632,28 @@ var $elm$time$Time$Posix = function (a) {
 };
 var $elm$time$Time$millisToPosix = $elm$time$Time$Posix;
 var $elm$time$Time$now = _Time_now($elm$time$Time$millisToPosix);
-var $elm$json$Json$Encode$object = function (pairs) {
-	return _Json_wrap(
-		A3(
-			$elm$core$List$foldl,
-			F2(
-				function (_v0, obj) {
-					var k = _v0.a;
-					var v = _v0.b;
-					return A3(_Json_addField, k, v, obj);
-				}),
-			_Json_emptyObject(_Utils_Tuple0),
-			pairs));
-};
 var $author$project$Main$outgoingClientCommand = _Platform_outgoingPort('outgoingClientCommand', $elm$core$Basics$identity);
-var $elm$json$Json$Encode$string = _Json_wrap;
 var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
+var $author$project$Port$Commands$watchCommand = F2(
+	function (boardCode, clientId) {
+		return $elm$json$Json$Encode$object(
+			_List_fromArray(
+				[
+					_Utils_Tuple2(
+					'type',
+					$elm$json$Json$Encode$string('watch')),
+					_Utils_Tuple2(
+					'roomId',
+					$elm$json$Json$Encode$string(boardCode)),
+					_Utils_Tuple2(
+					'clientId',
+					$elm$json$Json$Encode$string(clientId))
+				]));
+	});
 var $author$project$Main$watchBoardCommand = F2(
 	function (boardCode, clientId) {
-		return $author$project$Main$isValidBoardCode(boardCode) ? $author$project$Main$outgoingClientCommand(
-			$elm$json$Json$Encode$object(
-				_List_fromArray(
-					[
-						_Utils_Tuple2(
-						'type',
-						$elm$json$Json$Encode$string('watch')),
-						_Utils_Tuple2(
-						'roomId',
-						$elm$json$Json$Encode$string(boardCode)),
-						_Utils_Tuple2(
-						'clientId',
-						$elm$json$Json$Encode$string(clientId))
-					]))) : $elm$core$Platform$Cmd$none;
+		return $author$project$Shared$Validation$isValidBoardCode(boardCode) ? $author$project$Main$outgoingClientCommand(
+			A2($author$project$Port$Commands$watchCommand, boardCode, clientId)) : $elm$core$Platform$Cmd$none;
 	});
 var $author$project$Main$init = function (flags) {
 	var emptyModel = {board: $elm$core$Maybe$Nothing, boardCode: '', boardList: _List_Nil, clientId: '', confirmLeaveOnlineForLocal: false, connectionStatus: 'idle', currentTimeMs: 0, dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: '', draftFreeSeat: 'p1', error: $elm$core$Maybe$Nothing, gameHistory: _List_Nil, historyReplayGame: $elm$core$Maybe$Nothing, ignoredStaleVersion: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, lastOnlineTurn: $elm$core$Maybe$Nothing, localBlueName: 'Blue', localGame: $elm$core$Maybe$Nothing, localLobbyTab: false, localMoveTimer: 15, localPaused: false, localRedName: 'Red', mainTab: 'game', menuPanel: $elm$core$Maybe$Nothing, onlineMoveTimer: 15, playerName: 'Player', rawHistoryEntries: _List_Nil, replayIndex: $elm$core$Maybe$Nothing, showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing, toast: $elm$core$Maybe$Nothing, toastExpiresAtMs: $elm$core$Maybe$Nothing, turnHopSerial: 0, version: 0, viewportWidth: 1024};
@@ -5644,20 +5666,13 @@ var $author$project$Main$init = function (flags) {
 			A2($elm$core$Task$perform, $author$project$Main$Tick, $elm$time$Time$now),
 			A2(
 				$elm$core$List$cons,
-				$author$project$Main$outgoingClientCommand(
-					$elm$json$Json$Encode$object(
-						_List_fromArray(
-							[
-								_Utils_Tuple2(
-								'type',
-								$elm$json$Json$Encode$string('fetchBoardList'))
-							]))),
-				$author$project$Main$isValidBoardCode(model.boardCode) ? _List_fromArray(
+				$author$project$Main$outgoingClientCommand($author$project$Port$Commands$fetchBoardListCommand),
+				$author$project$Shared$Validation$isValidBoardCode(model.boardCode) ? _List_fromArray(
 					[
 						A2($author$project$Main$watchBoardCommand, model.boardCode, model.clientId)
 					]) : _List_Nil)));
 	return _Utils_Tuple2(
-		$author$project$Main$isValidBoardCode(model.boardCode) ? _Utils_update(
+		$author$project$Shared$Validation$isValidBoardCode(model.boardCode) ? _Utils_update(
 			model,
 			{connectionStatus: 'connecting', showLobby: false}) : model,
 		$elm$core$Platform$Cmd$batch(initialCommands));
@@ -6369,7 +6384,7 @@ var $elm$core$Basics$negate = function (n) {
 var $elm$core$Basics$abs = function (n) {
 	return (n < 0) ? (-n) : n;
 };
-var $author$project$Main$isLocalBlockedCornerCut = F2(
+var $author$project$Local$Game$isLocalBlockedCornerCut = F2(
 	function (from, to) {
 		var touchesTopOutside = ((from.y === 1) && (!to.y)) || ((!from.y) && (to.y === 1));
 		var touchesBottomOutside = ((from.y === 11) && (to.y === 12)) || ((from.y === 12) && (to.y === 11));
@@ -6377,14 +6392,14 @@ var $author$project$Main$isLocalBlockedCornerCut = F2(
 		var diagonal = ($elm$core$Basics$abs(from.x - to.x) === 1) && ($elm$core$Basics$abs(from.y - to.y) === 1);
 		return diagonal && ((touchesTopOutside || touchesBottomOutside) && outsideGateMouth);
 	});
-var $author$project$Main$isLocalBoardPoint = function (p) {
+var $author$project$Local$Game$isLocalBoardPoint = function (p) {
 	return ((p.x < 0) || ((p.x > 8) || ((p.y < 0) || (p.y > 12)))) ? false : (((p.y >= 1) && (p.y <= 11)) ? true : ((p.x >= 3) && (p.x <= 5)));
 };
 var $elm$core$Basics$min = F2(
 	function (x, y) {
 		return (_Utils_cmp(x, y) < 0) ? x : y;
 	});
-var $author$project$Main$isLocalTracedMarginSegment = F2(
+var $author$project$Local$Game$isLocalTracedMarginSegment = F2(
 	function (from, to) {
 		var verticalSide = _Utils_eq(from.x, to.x) && (((!from.x) || (from.x === 8)) && ((from.y >= 1) && ((from.y <= 11) && ((to.y >= 1) && (to.y <= 11)))));
 		var inGateMouth = (A2($elm$core$Basics$min, from.x, to.x) >= 3) && (A2($elm$core$Basics$max, from.x, to.x) <= 5);
@@ -6393,24 +6408,24 @@ var $author$project$Main$isLocalTracedMarginSegment = F2(
 		var dx = $elm$core$Basics$abs(from.x - to.x);
 		return ((dx + dy) !== 1) ? false : (verticalSide ? true : ((!horizontalPitchEdge) ? false : (!inGateMouth)));
 	});
-var $author$project$Main$pkLocal = function (p) {
+var $author$project$Local$Game$pkLocal = function (p) {
 	return $elm$core$String$fromInt(p.x) + (',' + $elm$core$String$fromInt(p.y));
 };
-var $author$project$Main$localSegmentKey = F2(
+var $author$project$Local$Game$localSegmentKey = F2(
 	function (a, b) {
-		var bk = $author$project$Main$pkLocal(b);
-		var ak = $author$project$Main$pkLocal(a);
+		var bk = $author$project$Local$Game$pkLocal(b);
+		var ak = $author$project$Local$Game$pkLocal(a);
 		return (_Utils_cmp(ak, bk) < 0) ? (ak + ('|' + bk)) : (bk + ('|' + ak));
 	});
-var $author$project$Main$computeLocalLegalMoves = function (lg) {
+var $author$project$Local$Game$computeLocalLegalMoves = function (game) {
 	var hasSegment = F2(
 		function (a, b) {
 			return A2(
 				$elm$core$List$member,
-				A2($author$project$Main$localSegmentKey, a, b),
-				lg.segments);
+				A2($author$project$Local$Game$localSegmentKey, a, b),
+				game.segments);
 		});
-	var from = lg.ball;
+	var from = game.ball;
 	var deltas = _List_fromArray(
 		[
 			_Utils_Tuple2(-1, -1),
@@ -6433,27 +6448,27 @@ var $author$project$Main$computeLocalLegalMoves = function (lg) {
 	return A2(
 		$elm$core$List$filter,
 		function (to) {
-			return !A2($author$project$Main$isLocalBlockedCornerCut, from, to);
+			return !A2($author$project$Local$Game$isLocalBlockedCornerCut, from, to);
 		},
 		A2(
 			$elm$core$List$filter,
 			function (to) {
-				return !A2($author$project$Main$isLocalTracedMarginSegment, from, to);
+				return !A2($author$project$Local$Game$isLocalTracedMarginSegment, from, to);
 			},
 			A2(
 				$elm$core$List$filter,
 				function (to) {
 					return !A2(hasSegment, from, to);
 				},
-				A2($elm$core$List$filter, $author$project$Main$isLocalBoardPoint, candidates))));
+				A2($elm$core$List$filter, $author$project$Local$Game$isLocalBoardPoint, candidates))));
 };
-var $author$project$Main$localTurnDeadlineAt = function (lg) {
-	return ((lg.moveTimerSeconds <= 0) || (!_Utils_eq(lg.winner, $elm$core$Maybe$Nothing))) ? $elm$core$Maybe$Nothing : A2(
+var $author$project$Local$Game$localTurnDeadlineAt = function (game) {
+	return ((game.moveTimerSeconds <= 0) || (!_Utils_eq(game.winner, $elm$core$Maybe$Nothing))) ? $elm$core$Maybe$Nothing : A2(
 		$elm$core$Maybe$map,
 		function (startedAtMs) {
-			return startedAtMs + (lg.moveTimerSeconds * 1000);
+			return startedAtMs + (game.moveTimerSeconds * 1000);
 		},
-		lg.turnStartedAtMs);
+		game.turnStartedAtMs);
 };
 var $author$project$Main$localGameToBoard = function (lg) {
 	var toP = function (p) {
@@ -6480,10 +6495,10 @@ var $author$project$Main$localGameToBoard = function (lg) {
 				state: $author$project$Board$Types$Occupied
 			};
 		});
-	var legalMoves = $author$project$Main$computeLocalLegalMoves(lg);
+	var legalMoves = $author$project$Local$Game$computeLocalLegalMoves(lg);
 	var round = {
 		ball: toP(lg.ball),
-		deadlineAt: $author$project$Main$localTurnDeadlineAt(lg),
+		deadlineAt: $author$project$Local$Game$localTurnDeadlineAt(lg),
 		endReason: lg.endReason,
 		legalMoves: A2($elm$core$List$map, toP, legalMoves),
 		moves: A2($elm$core$List$map, toM, lg.moves),
@@ -6614,7 +6629,7 @@ var $author$project$Main$retainJoinedSeat = F2(
 	});
 var $author$project$Main$applyIncoming = F2(
 	function (incoming, model) {
-		if ($author$project$Main$isValidBoardCode(model.boardCode) && (!_Utils_eq(incoming.boardCode, model.boardCode))) {
+		if ($author$project$Shared$Validation$isValidBoardCode(model.boardCode) && (!_Utils_eq(incoming.boardCode, model.boardCode))) {
 			return _Utils_update(
 				model,
 				{
@@ -6694,70 +6709,70 @@ var $elm$core$List$isEmpty = function (xs) {
 		return false;
 	}
 };
-var $author$project$Main$isLocalBoundaryPoint = function (p) {
+var $author$project$Local$Game$isLocalBoundaryPoint = function (p) {
 	return (!p.x) || ((p.x === 8) || ((p.y === 1) || (p.y === 11)));
 };
-var $author$project$Main$restartLocalTurnClock = F2(
-	function (nowMs, lg) {
+var $author$project$Local$Game$restartLocalTurnClock = F2(
+	function (nowMs, game) {
 		return _Utils_update(
-			lg,
+			game,
 			{
-				turnStartedAtMs: (lg.moveTimerSeconds > 0) ? $elm$core$Maybe$Just(nowMs) : $elm$core$Maybe$Nothing
+				turnStartedAtMs: (game.moveTimerSeconds > 0) ? $elm$core$Maybe$Just(nowMs) : $elm$core$Maybe$Nothing
 			});
 	});
-var $author$project$Main$applyLocalMove = F3(
-	function (nowMs, lg, to) {
-		var _v0 = lg.winner;
+var $author$project$Local$Game$applyLocalMove = F3(
+	function (nowMs, game, to) {
+		var _v0 = game.winner;
 		if (_v0.$ === 'Just') {
 			return $elm$core$Result$Err('Round is over — start a new round.');
 		} else {
-			var toKey = $author$project$Main$pkLocal(to);
-			var legalMoves = $author$project$Main$computeLocalLegalMoves(lg);
+			var toKey = $author$project$Local$Game$pkLocal(to);
+			var legalMoves = $author$project$Local$Game$computeLocalLegalMoves(game);
 			var isLegal = A2(
 				$elm$core$List$any,
 				function (p) {
 					return _Utils_eq(
-						$author$project$Main$pkLocal(p),
+						$author$project$Local$Game$pkLocal(p),
 						toKey);
 				},
 				legalMoves);
 			if (!isLegal) {
 				return $elm$core$Result$Err('Not a legal move from here.');
 			} else {
-				var visitedBefore = A2($elm$core$List$member, toKey, lg.visited);
-				var ownGoal = ((lg.turn === 'p1') && (to.y === 12)) || ((lg.turn === 'p2') && (!to.y));
-				var opponentGoal = ((lg.turn === 'p1') && (!to.y)) || ((lg.turn === 'p2') && (to.y === 12));
-				var nextVisited = visitedBefore ? lg.visited : _Utils_ap(
-					lg.visited,
+				var visitedBefore = A2($elm$core$List$member, toKey, game.visited);
+				var ownGoal = ((game.turn === 'p1') && (to.y === 12)) || ((game.turn === 'p2') && (!to.y));
+				var opponentGoal = ((game.turn === 'p1') && (!to.y)) || ((game.turn === 'p2') && (to.y === 12));
+				var nextVisited = visitedBefore ? game.visited : _Utils_ap(
+					game.visited,
 					_List_fromArray(
 						[toKey]));
-				var goalWinner = opponentGoal ? $elm$core$Maybe$Just(lg.turn) : (ownGoal ? $elm$core$Maybe$Just(
-					(lg.turn === 'p1') ? 'p2' : 'p1') : $elm$core$Maybe$Nothing);
-				var from = lg.ball;
-				var seg = A2($author$project$Main$localSegmentKey, from, to);
-				var bounce = visitedBefore || $author$project$Main$isLocalBoundaryPoint(to);
+				var goalWinner = opponentGoal ? $elm$core$Maybe$Just(game.turn) : (ownGoal ? $elm$core$Maybe$Just(
+					(game.turn === 'p1') ? 'p2' : 'p1') : $elm$core$Maybe$Nothing);
+				var from = game.ball;
+				var segment = A2($author$project$Local$Game$localSegmentKey, from, to);
+				var bounce = visitedBefore || $author$project$Local$Game$isLocalBoundaryPoint(to);
 				var nextMoves = _Utils_ap(
-					lg.moves,
+					game.moves,
 					_List_fromArray(
 						[
-							{bounce: bounce, from: from, playerId: lg.turn, segment: seg, to: to}
+							{bounce: bounce, from: from, playerId: game.turn, segment: segment, to: to}
 						]));
-				var nextTurn = bounce ? lg.turn : ((lg.turn === 'p1') ? 'p2' : 'p1');
+				var nextTurn = bounce ? game.turn : ((game.turn === 'p1') ? 'p2' : 'p1');
 				var moved = _Utils_update(
-					lg,
+					game,
 					{
 						ball: to,
 						consecutiveTimeouts: 0,
 						moves: nextMoves,
 						segments: _Utils_ap(
-							lg.segments,
+							game.segments,
 							_List_fromArray(
-								[seg])),
+								[segment])),
 						turn: nextTurn,
 						visited: nextVisited
 					});
 				var stuckWinner = (_Utils_eq(goalWinner, $elm$core$Maybe$Nothing) && $elm$core$List$isEmpty(
-					$author$project$Main$computeLocalLegalMoves(moved))) ? $elm$core$Maybe$Just(
+					$author$project$Local$Game$computeLocalLegalMoves(moved))) ? $elm$core$Maybe$Just(
 					(nextTurn === 'p1') ? 'p2' : 'p1') : $elm$core$Maybe$Nothing;
 				var winner = function () {
 					if (goalWinner.$ === 'Just') {
@@ -6781,7 +6796,7 @@ var $author$project$Main$applyLocalMove = F3(
 									winner: $elm$core$Maybe$Just(w)
 								});
 						} else {
-							return A2($author$project$Main$restartLocalTurnClock, nowMs, moved);
+							return A2($author$project$Local$Game$restartLocalTurnClock, nowMs, moved);
 						}
 					}());
 			}
@@ -6809,14 +6824,14 @@ var $author$project$Protocol$boardNotFoundCode = F2(
 			return fallback;
 		}
 	});
-var $author$project$Main$BoardSummary = F7(
+var $author$project$Boards$Summary$BoardSummary = F7(
 	function (roomId, state, occupiedCount, activeCount, vacantCount, moveCount, isOwner) {
 		return {activeCount: activeCount, isOwner: isOwner, moveCount: moveCount, occupiedCount: occupiedCount, roomId: roomId, state: state, vacantCount: vacantCount};
 	});
 var $elm$json$Json$Decode$map7 = _Json_map7;
-var $author$project$Main$boardSummaryDecoder = A8(
+var $author$project$Boards$Decode$boardSummaryDecoder = A8(
 	$elm$json$Json$Decode$map7,
-	$author$project$Main$BoardSummary,
+	$author$project$Boards$Summary$BoardSummary,
 	A2($elm$json$Json$Decode$field, 'roomId', $elm$json$Json$Decode$string),
 	$elm$json$Json$Decode$oneOf(
 		_List_fromArray(
@@ -6871,13 +6886,25 @@ var $author$project$Main$boardSummaryDecoder = A8(
 				A2($elm$json$Json$Decode$field, 'isOwner', $elm$json$Json$Decode$bool),
 				$elm$json$Json$Decode$succeed(false)
 			])));
-var $author$project$Main$CreatedBoardInfo = F2(
+var $author$project$Port$Commands$copyBoardLinkCommand = function (roomId) {
+	return $elm$json$Json$Encode$object(
+		_List_fromArray(
+			[
+				_Utils_Tuple2(
+				'type',
+				$elm$json$Json$Encode$string('copyBoardLink')),
+				_Utils_Tuple2(
+				'roomId',
+				$elm$json$Json$Encode$string(roomId))
+			]));
+};
+var $author$project$Boards$Summary$CreatedBoardInfo = F2(
 	function (roomId, url) {
 		return {roomId: roomId, url: url};
 	});
-var $author$project$Main$createdBoardInfoDecoder = A3(
+var $author$project$Boards$Decode$createdBoardInfoDecoder = A3(
 	$elm$json$Json$Decode$map2,
-	$author$project$Main$CreatedBoardInfo,
+	$author$project$Boards$Summary$CreatedBoardInfo,
 	A2($elm$json$Json$Decode$field, 'roomId', $elm$json$Json$Decode$string),
 	A2($elm$json$Json$Decode$field, 'url', $elm$json$Json$Decode$string));
 var $author$project$Main$currentMoveCount = function (model) {
@@ -6916,13 +6943,13 @@ var $author$project$Main$currentMoveCount = function (model) {
 				$author$project$Main$activeLocalGame(model)));
 	}
 };
-var $author$project$Main$HistoryEntry = F8(
+var $author$project$History$Types$HistoryEntry = F8(
 	function (mode, p1Name, p2Name, scoreP1, scoreP2, winner, moveCount, playedAt) {
 		return {mode: mode, moveCount: moveCount, p1Name: p1Name, p2Name: p2Name, playedAt: playedAt, scoreP1: scoreP1, scoreP2: scoreP2, winner: winner};
 	});
-var $author$project$Main$historyEntryDecoder = A9(
+var $author$project$History$Codec$historyEntryDecoder = A9(
 	$elm$json$Json$Decode$map8,
-	$author$project$Main$HistoryEntry,
+	$author$project$History$Types$HistoryEntry,
 	$elm$json$Json$Decode$oneOf(
 		_List_fromArray(
 			[
@@ -6992,14 +7019,26 @@ var $elm$core$Result$withDefault = F2(
 			return def;
 		}
 	});
-var $author$project$Main$decodeHistoryEntries = function (value) {
+var $author$project$History$Codec$decodeHistoryEntries = function (value) {
 	return A2(
 		$elm$core$Result$withDefault,
 		_List_Nil,
 		A2(
 			$elm$json$Json$Decode$decodeValue,
-			$elm$json$Json$Decode$list($author$project$Main$historyEntryDecoder),
+			$elm$json$Json$Decode$list($author$project$History$Codec$historyEntryDecoder),
 			value));
+};
+var $author$project$Port$Commands$deleteBoardCommand = function (roomId) {
+	return $elm$json$Json$Encode$object(
+		_List_fromArray(
+			[
+				_Utils_Tuple2(
+				'type',
+				$elm$json$Json$Encode$string('deleteBoard')),
+				_Utils_Tuple2(
+				'roomId',
+				$elm$json$Json$Encode$string(roomId))
+			]));
 };
 var $elm$core$List$drop = F2(
 	function (n, list) {
@@ -7022,30 +7061,30 @@ var $elm$core$List$drop = F2(
 			}
 		}
 	});
-var $author$project$Main$expireLocalTurnIfNeeded = F2(
-	function (nowMs, lg) {
+var $author$project$Local$Game$expireLocalTurnIfNeeded = F2(
+	function (nowMs, game) {
 		return A2(
 			$elm$core$Maybe$andThen,
 			function (deadlineAt) {
 				if (_Utils_cmp(nowMs, deadlineAt) < 0) {
 					return $elm$core$Maybe$Nothing;
 				} else {
-					if (lg.consecutiveTimeouts >= 1) {
+					if (game.consecutiveTimeouts >= 1) {
 						return $elm$core$Maybe$Just(
 							_Utils_update(
-								lg,
+								game,
 								{consecutiveTimeouts: 0, turnStartedAtMs: $elm$core$Maybe$Nothing}));
 					} else {
-						var timedOutPlayer = lg.turn;
-						var nextTurn = (lg.turn === 'p1') ? 'p2' : 'p1';
+						var timedOutPlayer = game.turn;
+						var nextTurn = (game.turn === 'p1') ? 'p2' : 'p1';
 						var switched = A2(
-							$author$project$Main$restartLocalTurnClock,
+							$author$project$Local$Game$restartLocalTurnClock,
 							nowMs,
 							_Utils_update(
-								lg,
+								game,
 								{consecutiveTimeouts: 1, turn: nextTurn}));
 						var winner = $elm$core$List$isEmpty(
-							$author$project$Main$computeLocalLegalMoves(switched)) ? $elm$core$Maybe$Just(timedOutPlayer) : $elm$core$Maybe$Nothing;
+							$author$project$Local$Game$computeLocalLegalMoves(switched)) ? $elm$core$Maybe$Just(timedOutPlayer) : $elm$core$Maybe$Nothing;
 						return $elm$core$Maybe$Just(
 							function () {
 								if (winner.$ === 'Just') {
@@ -7066,8 +7105,15 @@ var $author$project$Main$expireLocalTurnIfNeeded = F2(
 					}
 				}
 			},
-			$author$project$Main$localTurnDeadlineAt(lg));
+			$author$project$Local$Game$localTurnDeadlineAt(game));
 	});
+var $author$project$Port$Commands$fetchGameHistoryCommand = $elm$json$Json$Encode$object(
+	_List_fromArray(
+		[
+			_Utils_Tuple2(
+			'type',
+			$elm$json$Json$Encode$string('fetchGameHistory'))
+		]));
 var $elm$core$List$head = function (list) {
 	if (list.b) {
 		var x = list.a;
@@ -7077,7 +7123,7 @@ var $elm$core$List$head = function (list) {
 		return $elm$core$Maybe$Nothing;
 	}
 };
-var $author$project$Main$historyLocalGameDecoder = A2(
+var $author$project$History$Codec$historyLocalGameDecoder = A2(
 	$elm$json$Json$Decode$andThen,
 	function (base) {
 		return A6(
@@ -7203,7 +7249,7 @@ var $author$project$Main$historyLocalGameDecoder = A2(
 					A2(
 					$elm$json$Json$Decode$field,
 					'moves',
-					$elm$json$Json$Decode$list($author$project$Main$localMoveDecoderHelper)),
+					$elm$json$Json$Decode$list($author$project$Local$Codec$localMoveDecoder)),
 					$elm$json$Json$Decode$succeed(_List_Nil)
 				])),
 		$elm$json$Json$Decode$oneOf(
@@ -7217,10 +7263,16 @@ var $author$project$Main$historyLocalGameDecoder = A2(
 					$elm$json$Json$Decode$succeed(0)
 				]))));
 var $elm$json$Json$Encode$int = _Json_wrap;
-var $author$project$Main$limitNameInput = function (raw) {
+var $author$project$Shared$Names$limitNameInput = function (raw) {
 	return A2($elm$core$String$left, 24, raw);
 };
-var $elm$json$Json$Encode$bool = _Json_wrap;
+var $author$project$Port$Commands$pauseCommand = $elm$json$Json$Encode$object(
+	_List_fromArray(
+		[
+			_Utils_Tuple2(
+			'type',
+			$elm$json$Json$Encode$string('pause'))
+		]));
 var $elm$json$Json$Encode$list = F2(
 	function (func, entries) {
 		return _Json_wrap(
@@ -7230,13 +7282,14 @@ var $elm$json$Json$Encode$list = F2(
 				_Json_emptyArray(_Utils_Tuple0),
 				entries));
 	});
-var $author$project$Main$localMoveEncoder = function (m) {
+var $elm$json$Json$Encode$bool = _Json_wrap;
+var $author$project$Local$Codec$localMoveEncoder = function (move) {
 	return $elm$json$Json$Encode$object(
 		_List_fromArray(
 			[
 				_Utils_Tuple2(
 				'playerId',
-				$elm$json$Json$Encode$string(m.playerId)),
+				$elm$json$Json$Encode$string(move.playerId)),
 				_Utils_Tuple2(
 				'from',
 				$elm$json$Json$Encode$object(
@@ -7244,10 +7297,10 @@ var $author$project$Main$localMoveEncoder = function (m) {
 						[
 							_Utils_Tuple2(
 							'x',
-							$elm$json$Json$Encode$int(m.from.x)),
+							$elm$json$Json$Encode$int(move.from.x)),
 							_Utils_Tuple2(
 							'y',
-							$elm$json$Json$Encode$int(m.from.y))
+							$elm$json$Json$Encode$int(move.from.y))
 						]))),
 				_Utils_Tuple2(
 				'to',
@@ -7256,33 +7309,33 @@ var $author$project$Main$localMoveEncoder = function (m) {
 						[
 							_Utils_Tuple2(
 							'x',
-							$elm$json$Json$Encode$int(m.to.x)),
+							$elm$json$Json$Encode$int(move.to.x)),
 							_Utils_Tuple2(
 							'y',
-							$elm$json$Json$Encode$int(m.to.y))
+							$elm$json$Json$Encode$int(move.to.y))
 						]))),
 				_Utils_Tuple2(
 				'segment',
-				$elm$json$Json$Encode$string(m.segment)),
+				$elm$json$Json$Encode$string(move.segment)),
 				_Utils_Tuple2(
 				'bounce',
-				$elm$json$Json$Encode$bool(m.bounce))
+				$elm$json$Json$Encode$bool(move.bounce))
 			]));
 };
 var $elm$json$Json$Encode$null = _Json_encodeNull;
-var $author$project$Main$localGameEncoder = function (g) {
+var $author$project$Local$Codec$localGameEncoder = function (game) {
 	return $elm$json$Json$Encode$object(
 		_List_fromArray(
 			[
 				_Utils_Tuple2(
 				'blueName',
-				$elm$json$Json$Encode$string(g.blueName)),
+				$elm$json$Json$Encode$string(game.blueName)),
 				_Utils_Tuple2(
 				'redName',
-				$elm$json$Json$Encode$string(g.redName)),
+				$elm$json$Json$Encode$string(game.redName)),
 				_Utils_Tuple2(
 				'turn',
-				$elm$json$Json$Encode$string(g.turn)),
+				$elm$json$Json$Encode$string(game.turn)),
 				_Utils_Tuple2(
 				'ball',
 				$elm$json$Json$Encode$object(
@@ -7290,84 +7343,100 @@ var $author$project$Main$localGameEncoder = function (g) {
 						[
 							_Utils_Tuple2(
 							'x',
-							$elm$json$Json$Encode$int(g.ball.x)),
+							$elm$json$Json$Encode$int(game.ball.x)),
 							_Utils_Tuple2(
 							'y',
-							$elm$json$Json$Encode$int(g.ball.y))
+							$elm$json$Json$Encode$int(game.ball.y))
 						]))),
 				_Utils_Tuple2(
 				'visited',
-				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$string, g.visited)),
+				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$string, game.visited)),
 				_Utils_Tuple2(
 				'segments',
-				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$string, g.segments)),
+				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$string, game.segments)),
 				_Utils_Tuple2(
 				'moves',
-				A2($elm$json$Json$Encode$list, $author$project$Main$localMoveEncoder, g.moves)),
+				A2($elm$json$Json$Encode$list, $author$project$Local$Codec$localMoveEncoder, game.moves)),
 				_Utils_Tuple2(
 				'scoreBlue',
-				$elm$json$Json$Encode$int(g.scoreBlue)),
+				$elm$json$Json$Encode$int(game.scoreBlue)),
 				_Utils_Tuple2(
 				'scoreRed',
-				$elm$json$Json$Encode$int(g.scoreRed)),
+				$elm$json$Json$Encode$int(game.scoreRed)),
 				_Utils_Tuple2(
 				'winner',
 				A2(
 					$elm$core$Maybe$withDefault,
 					$elm$json$Json$Encode$null,
-					A2($elm$core$Maybe$map, $elm$json$Json$Encode$string, g.winner))),
+					A2($elm$core$Maybe$map, $elm$json$Json$Encode$string, game.winner))),
 				_Utils_Tuple2(
 				'endReason',
 				A2(
 					$elm$core$Maybe$withDefault,
 					$elm$json$Json$Encode$null,
-					A2($elm$core$Maybe$map, $elm$json$Json$Encode$string, g.endReason))),
+					A2($elm$core$Maybe$map, $elm$json$Json$Encode$string, game.endReason))),
 				_Utils_Tuple2(
 				'moveTimerSeconds',
-				$elm$json$Json$Encode$int(g.moveTimerSeconds)),
+				$elm$json$Json$Encode$int(game.moveTimerSeconds)),
 				_Utils_Tuple2(
 				'turnStartedAtMs',
 				A2(
 					$elm$core$Maybe$withDefault,
 					$elm$json$Json$Encode$null,
-					A2($elm$core$Maybe$map, $elm$json$Json$Encode$int, g.turnStartedAtMs))),
+					A2($elm$core$Maybe$map, $elm$json$Json$Encode$int, game.turnStartedAtMs))),
 				_Utils_Tuple2(
 				'consecutiveTimeouts',
-				$elm$json$Json$Encode$int(g.consecutiveTimeouts))
+				$elm$json$Json$Encode$int(game.consecutiveTimeouts))
 			]));
 };
+var $author$project$Port$Commands$persistLocalRuntimeCommand = F3(
+	function (localGameEncoder, localGame, paused) {
+		return $elm$json$Json$Encode$object(
+			_List_fromArray(
+				[
+					_Utils_Tuple2(
+					'type',
+					$elm$json$Json$Encode$string('persistLocalRuntime')),
+					_Utils_Tuple2(
+					'localGame',
+					function () {
+						if (localGame.$ === 'Just') {
+							var game = localGame.a;
+							return localGameEncoder(game);
+						} else {
+							return $elm$json$Json$Encode$null;
+						}
+					}()),
+					_Utils_Tuple2(
+					'localPaused',
+					$elm$json$Json$Encode$bool(paused))
+				]));
+	});
 var $author$project$Main$persistLocalCmd = F2(
 	function (localGame, paused) {
 		return $author$project$Main$outgoingClientCommand(
-			$elm$json$Json$Encode$object(
-				_List_fromArray(
-					[
-						_Utils_Tuple2(
-						'type',
-						$elm$json$Json$Encode$string('persistLocalRuntime')),
-						_Utils_Tuple2(
-						'localGame',
-						function () {
-							if (localGame.$ === 'Just') {
-								var g = localGame.a;
-								return $author$project$Main$localGameEncoder(g);
-							} else {
-								return $elm$json$Json$Encode$null;
-							}
-						}()),
-						_Utils_Tuple2(
-						'localPaused',
-						$elm$json$Json$Encode$bool(paused))
-					])));
+			A3($author$project$Port$Commands$persistLocalRuntimeCommand, $author$project$Local$Codec$localGameEncoder, localGame, paused));
 	});
+var $author$project$Port$Commands$persistPlayerNameCommand = function (name) {
+	return $elm$json$Json$Encode$object(
+		_List_fromArray(
+			[
+				_Utils_Tuple2(
+				'type',
+				$elm$json$Json$Encode$string('persistPlayerName')),
+				_Utils_Tuple2(
+				'name',
+				$elm$json$Json$Encode$string(name))
+			]));
+};
 var $elm$time$Time$posixToMillis = function (_v0) {
 	var millis = _v0.a;
 	return millis;
 };
-var $author$project$Main$restartLocalRound = F2(
-	function (nowMs, lg) {
+var $author$project$Local$Game$restartLocalRound = F2(
+	function (nowMs, game) {
 		return _Utils_update(
-			lg,
+			game,
 			{
 				ball: {x: 4, y: 6},
 				consecutiveTimeouts: 0,
@@ -7375,12 +7444,19 @@ var $author$project$Main$restartLocalRound = F2(
 				moves: _List_Nil,
 				segments: _List_Nil,
 				turn: 'p1',
-				turnStartedAtMs: (lg.moveTimerSeconds > 0) ? $elm$core$Maybe$Just(nowMs) : $elm$core$Maybe$Nothing,
+				turnStartedAtMs: (game.moveTimerSeconds > 0) ? $elm$core$Maybe$Just(nowMs) : $elm$core$Maybe$Nothing,
 				visited: _List_fromArray(
 					['4,6']),
 				winner: $elm$core$Maybe$Nothing
 			});
 	});
+var $author$project$Port$Commands$resumeCommand = $elm$json$Json$Encode$object(
+	_List_fromArray(
+		[
+			_Utils_Tuple2(
+			'type',
+			$elm$json$Json$Encode$string('resume'))
+		]));
 var $elm$core$Basics$round = _Basics_round;
 var $author$project$Protocol$BoardNotFound = function (a) {
 	return {$: 'BoardNotFound', a: a};
@@ -8231,7 +8307,7 @@ var $author$project$Protocol$serverMessageDecoder = A2(
 	$elm$json$Json$Decode$andThen,
 	$author$project$Protocol$decodeByType,
 	A2($elm$json$Json$Decode$field, 'type', $elm$json$Json$Decode$string));
-var $author$project$Main$startLocalGame = F4(
+var $author$project$Local$Game$startLocalGame = F4(
 	function (nowMs, blueName_, redName_, moveTimerSeconds) {
 		return {
 			ball: {x: 4, y: 6},
@@ -8239,7 +8315,7 @@ var $author$project$Main$startLocalGame = F4(
 				$elm$core$String$trim(blueName_)) ? 'Blue' : $elm$core$String$trim(blueName_),
 			consecutiveTimeouts: 0,
 			endReason: $elm$core$Maybe$Nothing,
-			moveTimerSeconds: $author$project$Main$normalizeMoveTimerSeconds(moveTimerSeconds),
+			moveTimerSeconds: $author$project$Shared$Timer$normalizeMoveTimerSeconds(moveTimerSeconds),
 			moves: _List_Nil,
 			redName: $elm$core$String$isEmpty(
 				$elm$core$String$trim(redName_)) ? 'Red' : $elm$core$String$trim(redName_),
@@ -8254,6 +8330,18 @@ var $author$project$Main$startLocalGame = F4(
 		};
 	});
 var $elm$core$String$toLower = _String_toLower;
+var $author$project$Port$Commands$updateUrlCommand = function (url) {
+	return $elm$json$Json$Encode$object(
+		_List_fromArray(
+			[
+				_Utils_Tuple2(
+				'type',
+				$elm$json$Json$Encode$string('updateUrl')),
+				_Utils_Tuple2(
+				'url',
+				$elm$json$Json$Encode$string(url))
+			]));
+};
 var $author$project$Main$update = F2(
 	function (msg, model) {
 		switch (msg.$) {
@@ -8390,7 +8478,7 @@ var $author$project$Main$update = F2(
 									{currentTimeMs: nowMs})),
 							$elm$core$Platform$Cmd$none);
 					} else {
-						var _v5 = A2($author$project$Main$expireLocalTurnIfNeeded, nowMs, lg);
+						var _v5 = A2($author$project$Local$Game$expireLocalTurnIfNeeded, nowMs, lg);
 						if (_v5.$ === 'Just') {
 							var nextGame = _v5.a;
 							return _Utils_Tuple2(
@@ -8486,14 +8574,7 @@ var $author$project$Main$update = F2(
 						{
 							menuPanel: $elm$core$Maybe$Just('history')
 						}),
-					$author$project$Main$outgoingClientCommand(
-						$elm$json$Json$Encode$object(
-							_List_fromArray(
-								[
-									_Utils_Tuple2(
-									'type',
-									$elm$json$Json$Encode$string('fetchGameHistory'))
-								]))));
+					$author$project$Main$outgoingClientCommand($author$project$Port$Commands$fetchGameHistoryCommand));
 			case 'ShowRulesPanel':
 				return _Utils_Tuple2(
 					_Utils_update(
@@ -8515,7 +8596,7 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							gameHistory: $author$project$Main$decodeHistoryEntries(value),
+							gameHistory: $author$project$History$Codec$decodeHistoryEntries(value),
 							rawHistoryEntries: rawList
 						}),
 					$elm$core$Platform$Cmd$none);
@@ -8527,7 +8608,7 @@ var $author$project$Main$update = F2(
 					var rawEntry = _v6.a;
 					var _v7 = A2(
 						$elm$json$Json$Decode$decodeValue,
-						A2($elm$json$Json$Decode$field, 'game', $author$project$Main$historyLocalGameDecoder),
+						A2($elm$json$Json$Decode$field, 'game', $author$project$History$Codec$historyLocalGameDecoder),
 						rawEntry);
 					if (_v7.$ === 'Ok') {
 						var game = _v7.a;
@@ -8564,13 +8645,13 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							draftBoardCode: $author$project$Main$sanitizeBoardCode(raw),
+							draftBoardCode: $author$project$Shared$Validation$sanitizeBoardCode(raw),
 							error: $elm$core$Maybe$Nothing
 						}),
 					$elm$core$Platform$Cmd$none);
 			case 'SubmitWatchBoard':
-				var boardCode = $author$project$Main$sanitizeBoardCode(model.draftBoardCode);
-				return $author$project$Main$isValidBoardCode(boardCode) ? _Utils_Tuple2(
+				var boardCode = $author$project$Shared$Validation$sanitizeBoardCode(model.draftBoardCode);
+				return $author$project$Shared$Validation$isValidBoardCode(boardCode) ? _Utils_Tuple2(
 					_Utils_update(
 						model,
 						{board: $elm$core$Maybe$Nothing, boardCode: boardCode, connectionStatus: 'connecting', dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: boardCode, error: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, replayIndex: $elm$core$Maybe$Nothing, showLobby: false, version: 0}),
@@ -8579,16 +8660,7 @@ var $author$project$Main$update = F2(
 							[
 								A2($author$project$Main$watchBoardCommand, boardCode, model.clientId),
 								$author$project$Main$outgoingClientCommand(
-								$elm$json$Json$Encode$object(
-									_List_fromArray(
-										[
-											_Utils_Tuple2(
-											'type',
-											$elm$json$Json$Encode$string('updateUrl')),
-											_Utils_Tuple2(
-											'url',
-											$elm$json$Json$Encode$string('/?board=' + boardCode))
-										])))
+								$author$project$Port$Commands$updateUrlCommand('/?board=' + boardCode))
 							]))) : _Utils_Tuple2(
 					_Utils_update(
 						model,
@@ -8598,53 +8670,26 @@ var $author$project$Main$update = F2(
 					$elm$core$Platform$Cmd$none);
 			case 'UpdatePlayerName':
 				var raw = msg.a;
-				var name = $author$project$Main$limitNameInput(raw);
+				var name = $author$project$Shared$Names$limitNameInput(raw);
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
 						{error: $elm$core$Maybe$Nothing, playerName: name}),
 					$author$project$Main$outgoingClientCommand(
-						$elm$json$Json$Encode$object(
-							_List_fromArray(
-								[
-									_Utils_Tuple2(
-									'type',
-									$elm$json$Json$Encode$string('persistPlayerName')),
-									_Utils_Tuple2(
-									'name',
-									$elm$json$Json$Encode$string(
-										$author$project$Main$sanitizePlayerName(name)))
-								]))));
+						$author$project$Port$Commands$persistPlayerNameCommand(
+							$author$project$Shared$Names$sanitizePlayerName(name))));
 			case 'CopyBoardLink':
 				var roomId = msg.a;
-				return $author$project$Main$isValidBoardCode(roomId) ? _Utils_Tuple2(
+				return $author$project$Shared$Validation$isValidBoardCode(roomId) ? _Utils_Tuple2(
 					model,
 					$author$project$Main$outgoingClientCommand(
-						$elm$json$Json$Encode$object(
-							_List_fromArray(
-								[
-									_Utils_Tuple2(
-									'type',
-									$elm$json$Json$Encode$string('copyBoardLink')),
-									_Utils_Tuple2(
-									'roomId',
-									$elm$json$Json$Encode$string(roomId))
-								])))) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
+						$author$project$Port$Commands$copyBoardLinkCommand(roomId))) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 			case 'DeleteBoard':
 				var roomId = msg.a;
-				return $author$project$Main$isValidBoardCode(roomId) ? _Utils_Tuple2(
+				return $author$project$Shared$Validation$isValidBoardCode(roomId) ? _Utils_Tuple2(
 					model,
 					$author$project$Main$outgoingClientCommand(
-						$elm$json$Json$Encode$object(
-							_List_fromArray(
-								[
-									_Utils_Tuple2(
-									'type',
-									$elm$json$Json$Encode$string('deleteBoard')),
-									_Utils_Tuple2(
-									'roomId',
-									$elm$json$Json$Encode$string(roomId))
-								])))) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
+						$author$project$Port$Commands$deleteBoardCommand(roomId))) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 			case 'ClientNotice':
 				var message = msg.a;
 				return _Utils_Tuple2(
@@ -8659,14 +8704,7 @@ var $author$project$Main$update = F2(
 			case 'PauseOnlineGame':
 				return _Utils_Tuple2(
 					model,
-					$author$project$Main$outgoingClientCommand(
-						$elm$json$Json$Encode$object(
-							_List_fromArray(
-								[
-									_Utils_Tuple2(
-									'type',
-									$elm$json$Json$Encode$string('pause'))
-								]))));
+					$author$project$Main$outgoingClientCommand($author$project$Port$Commands$pauseCommand));
 			case 'ClaimSeat':
 				var seatId = msg.a;
 				var serverSeatId = (seatId === 'blue') ? 'p1' : ((seatId === 'red') ? 'p2' : seatId);
@@ -8745,14 +8783,7 @@ var $author$project$Main$update = F2(
 			case 'ResumeOnlinePause':
 				return _Utils_Tuple2(
 					model,
-					$author$project$Main$outgoingClientCommand(
-						$elm$json$Json$Encode$object(
-							_List_fromArray(
-								[
-									_Utils_Tuple2(
-									'type',
-									$elm$json$Json$Encode$string('resume'))
-								]))));
+					$author$project$Main$outgoingClientCommand($author$project$Port$Commands$resumeCommand));
 			case 'ClickLegalMove':
 				var point = msg.a;
 				if (!_Utils_eq(
@@ -8793,7 +8824,7 @@ var $author$project$Main$update = F2(
 									}),
 								$elm$core$Platform$Cmd$none);
 						} else {
-							var _v9 = A3($author$project$Main$applyLocalMove, model.currentTimeMs, lg, point);
+							var _v9 = A3($author$project$Local$Game$applyLocalMove, model.currentTimeMs, lg, point);
 							if (_v9.$ === 'Ok') {
 								var nextGame = _v9.a;
 								return _Utils_Tuple2(
@@ -8848,7 +8879,7 @@ var $author$project$Main$update = F2(
 				var _v10 = model.localGame;
 				if (_v10.$ === 'Just') {
 					var lg = _v10.a;
-					var nextGame = A2($author$project$Main$restartLocalRound, model.currentTimeMs, lg);
+					var nextGame = A2($author$project$Local$Game$restartLocalRound, model.currentTimeMs, lg);
 					return _Utils_Tuple2(
 						_Utils_update(
 							model,
@@ -8953,7 +8984,7 @@ var $author$project$Main$update = F2(
 							}),
 						$elm$core$Platform$Cmd$none);
 				} else {
-					var game = A4($author$project$Main$startLocalGame, model.currentTimeMs, model.localBlueName, model.localRedName, model.localMoveTimer);
+					var game = A4($author$project$Local$Game$startLocalGame, model.currentTimeMs, model.localBlueName, model.localRedName, model.localMoveTimer);
 					return _Utils_Tuple2(
 						_Utils_update(
 							model,
@@ -9008,7 +9039,7 @@ var $author$project$Main$update = F2(
 					var nextGame = nextPaused ? _Utils_update(
 						lg,
 						{turnStartedAtMs: $elm$core$Maybe$Nothing}) : A2(
-						$author$project$Main$restartLocalTurnClock,
+						$author$project$Local$Game$restartLocalTurnClock,
 						model.currentTimeMs,
 						_Utils_update(
 							lg,
@@ -9031,7 +9062,7 @@ var $author$project$Main$update = F2(
 				var _v12 = model.localGame;
 				if (_v12.$ === 'Just') {
 					var lg = _v12.a;
-					var nextGame = A2($author$project$Main$restartLocalRound, model.currentTimeMs, lg);
+					var nextGame = A2($author$project$Local$Game$restartLocalRound, model.currentTimeMs, lg);
 					return _Utils_Tuple2(
 						_Utils_update(
 							model,
@@ -9067,7 +9098,7 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							localBlueName: $author$project$Main$limitNameInput(raw)
+							localBlueName: $author$project$Shared$Names$limitNameInput(raw)
 						}),
 					$elm$core$Platform$Cmd$none);
 			case 'UpdateLocalRedName':
@@ -9076,7 +9107,7 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							localRedName: $author$project$Main$limitNameInput(raw)
+							localRedName: $author$project$Shared$Names$limitNameInput(raw)
 						}),
 					$elm$core$Platform$Cmd$none);
 			case 'ReceiveBoardList':
@@ -9087,7 +9118,7 @@ var $author$project$Main$update = F2(
 						A2(
 							$elm$json$Json$Decode$field,
 							'rooms',
-							$elm$json$Json$Decode$list($author$project$Main$boardSummaryDecoder)),
+							$elm$json$Json$Decode$list($author$project$Boards$Decode$boardSummaryDecoder)),
 						value);
 					if (_v13.$ === 'Ok') {
 						var list = _v13.a;
@@ -9095,7 +9126,7 @@ var $author$project$Main$update = F2(
 					} else {
 						var _v14 = A2(
 							$elm$json$Json$Decode$decodeValue,
-							$elm$json$Json$Decode$list($author$project$Main$boardSummaryDecoder),
+							$elm$json$Json$Decode$list($author$project$Boards$Decode$boardSummaryDecoder),
 							value);
 						if (_v14.$ === 'Ok') {
 							var list = _v14.a;
@@ -9112,11 +9143,11 @@ var $author$project$Main$update = F2(
 					$elm$core$Platform$Cmd$none);
 			case 'ReceiveBoardCreated':
 				var value = msg.a;
-				var _v15 = A2($elm$json$Json$Decode$decodeValue, $author$project$Main$createdBoardInfoDecoder, value);
+				var _v15 = A2($elm$json$Json$Decode$decodeValue, $author$project$Boards$Decode$createdBoardInfoDecoder, value);
 				if (_v15.$ === 'Ok') {
 					var info = _v15.a;
-					var sanitized = $author$project$Main$sanitizeBoardCode(info.roomId);
-					return $author$project$Main$isValidBoardCode(sanitized) ? _Utils_Tuple2(
+					var sanitized = $author$project$Shared$Validation$sanitizeBoardCode(info.roomId);
+					return $author$project$Shared$Validation$isValidBoardCode(sanitized) ? _Utils_Tuple2(
 						_Utils_update(
 							model,
 							{
@@ -9219,7 +9250,7 @@ var $author$project$Main$update = F2(
 					15,
 					A2(
 						$elm$core$Maybe$map,
-						$author$project$Main$normalizeMoveTimerSeconds,
+						$author$project$Shared$Timer$normalizeMoveTimerSeconds,
 						$elm$core$String$toInt(raw)));
 				return _Utils_Tuple2(
 					_Utils_update(
@@ -9233,7 +9264,7 @@ var $author$project$Main$update = F2(
 					15,
 					A2(
 						$elm$core$Maybe$map,
-						$author$project$Main$normalizeMoveTimerSeconds,
+						$author$project$Shared$Timer$normalizeMoveTimerSeconds,
 						$elm$core$String$toInt(raw)));
 				return _Utils_Tuple2(
 					_Utils_update(
@@ -9252,7 +9283,7 @@ var $author$project$Main$update = F2(
 								]))));
 			case 'SelectOnlineMoveTimer':
 				var seconds = msg.a;
-				var normalized = $author$project$Main$normalizeMoveTimerSeconds(seconds);
+				var normalized = $author$project$Shared$Timer$normalizeMoveTimerSeconds(seconds);
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
@@ -9270,7 +9301,7 @@ var $author$project$Main$update = F2(
 								]))));
 			case 'SelectLocalMoveTimer':
 				var seconds = msg.a;
-				var normalized = $author$project$Main$normalizeMoveTimerSeconds(seconds);
+				var normalized = $author$project$Shared$Timer$normalizeMoveTimerSeconds(seconds);
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
@@ -9302,6 +9333,8 @@ var $author$project$Main$update = F2(
 					$elm$core$Platform$Cmd$none);
 		}
 	});
+var $author$project$Main$CloseTimerSheet = {$: 'CloseTimerSheet'};
+var $author$project$Main$IgnoreSheetClick = {$: 'IgnoreSheetClick'};
 var $elm$virtual_dom$VirtualDom$attribute = F2(
 	function (key, value) {
 		return A2(
@@ -15014,6 +15047,19 @@ var $mdgriffith$elm_ui$Element$rgb255 = F3(
 		return A4($mdgriffith$elm_ui$Internal$Model$Rgba, red / 255, green / 255, blue / 255, 1);
 	});
 var $mdgriffith$elm_ui$Element$Font$sansSerif = $mdgriffith$elm_ui$Internal$Model$SansSerif;
+var $author$project$Main$SelectLocalMoveTimer = function (a) {
+	return {$: 'SelectLocalMoveTimer', a: a};
+};
+var $author$project$Main$SelectOnlineMoveTimer = function (a) {
+	return {$: 'SelectOnlineMoveTimer', a: a};
+};
+var $author$project$Main$timerSelectMsg = function (target) {
+	if (target.$ === 'OnlineTimer') {
+		return $author$project$Main$SelectOnlineMoveTimer;
+	} else {
+		return $author$project$Main$SelectLocalMoveTimer;
+	}
+};
 var $author$project$Main$timerValueFor = F2(
 	function (target, model) {
 		if (target.$ === 'OnlineTimer') {
@@ -15023,6 +15069,35 @@ var $author$project$Main$timerValueFor = F2(
 		}
 	});
 var $mdgriffith$elm_ui$Element$Font$typeface = $mdgriffith$elm_ui$Internal$Model$Typeface;
+var $author$project$Main$CopyBoardLink = function (a) {
+	return {$: 'CopyBoardLink', a: a};
+};
+var $author$project$Main$CreateBoard = {$: 'CreateBoard'};
+var $author$project$Main$DeleteBoard = function (a) {
+	return {$: 'DeleteBoard', a: a};
+};
+var $author$project$Main$LeaveLocalGame = {$: 'LeaveLocalGame'};
+var $author$project$Main$LocalTimer = {$: 'LocalTimer'};
+var $author$project$Main$OnlineTimer = {$: 'OnlineTimer'};
+var $author$project$Main$RequestBoardList = {$: 'RequestBoardList'};
+var $author$project$Main$SetLobbyTab = function (a) {
+	return {$: 'SetLobbyTab', a: a};
+};
+var $author$project$Main$StartLocalMatch = {$: 'StartLocalMatch'};
+var $author$project$Main$SubmitWatchBoard = {$: 'SubmitWatchBoard'};
+var $author$project$Main$ToggleLobby = {$: 'ToggleLobby'};
+var $author$project$Main$UpdateBoardCodeInput = function (a) {
+	return {$: 'UpdateBoardCodeInput', a: a};
+};
+var $author$project$Main$UpdateLocalBlueName = function (a) {
+	return {$: 'UpdateLocalBlueName', a: a};
+};
+var $author$project$Main$UpdateLocalRedName = function (a) {
+	return {$: 'UpdateLocalRedName', a: a};
+};
+var $author$project$Main$UpdatePlayerName = function (a) {
+	return {$: 'UpdatePlayerName', a: a};
+};
 var $mdgriffith$elm_ui$Internal$Model$AlignX = function (a) {
 	return {$: 'AlignX', a: a};
 };
@@ -15063,6 +15138,8 @@ var $mdgriffith$elm_ui$Element$maximum = F2(
 	function (i, l) {
 		return A2($mdgriffith$elm_ui$Internal$Model$Max, i, l);
 	});
+var $author$project$Main$OpenAppMenu = {$: 'OpenAppMenu'};
+var $author$project$Main$mobileHeaderActions = {openMenu: $author$project$Main$OpenAppMenu, toggleLobby: $author$project$Main$ToggleLobby};
 var $mdgriffith$elm_ui$Internal$Model$PaddingStyle = F5(
 	function (a, b, c, d, e) {
 		return {$: 'PaddingStyle', a: a, b: b, c: c, d: d, e: e};
@@ -15116,7 +15193,6 @@ var $mdgriffith$elm_ui$Element$spacing = function (x) {
 			x,
 			x));
 };
-var $author$project$Main$RequestBoardList = {$: 'RequestBoardList'};
 var $mdgriffith$elm_ui$Internal$Model$Right = {$: 'Right'};
 var $mdgriffith$elm_ui$Element$alignRight = $mdgriffith$elm_ui$Internal$Model$AlignX($mdgriffith$elm_ui$Internal$Model$Right);
 var $mdgriffith$elm_ui$Internal$Model$Class = F2(
@@ -15359,13 +15435,7 @@ var $mdgriffith$elm_ui$Internal$Model$Text = function (a) {
 var $mdgriffith$elm_ui$Element$text = function (content) {
 	return $mdgriffith$elm_ui$Internal$Model$Text(content);
 };
-var $author$project$Main$CopyBoardLink = function (a) {
-	return {$: 'CopyBoardLink', a: a};
-};
-var $author$project$Main$DeleteBoard = function (a) {
-	return {$: 'DeleteBoard', a: a};
-};
-var $author$project$Main$boardSummaryStateLabel = function (state) {
+var $author$project$Boards$View$boardSummaryStateLabel = function (state) {
 	switch (state) {
 		case 'WaitingForPlayers':
 			return 'Waiting for players';
@@ -15586,242 +15656,266 @@ var $mdgriffith$elm_ui$Element$Border$width = function (v) {
 			v,
 			v));
 };
-var $author$project$Main$viewBoardCard = function (board) {
-	return A2(
-		$mdgriffith$elm_ui$Element$row,
-		_List_fromArray(
-			[
-				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-				$mdgriffith$elm_ui$Element$spacing(10),
-				$mdgriffith$elm_ui$Element$Background$color(
-				A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.06)),
-				$mdgriffith$elm_ui$Element$Border$rounded(8),
-				$mdgriffith$elm_ui$Element$padding(10),
-				$mdgriffith$elm_ui$Element$htmlAttribute(
-				A2($elm$html$Html$Attributes$attribute, 'data-elm-board-card', board.roomId))
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$mdgriffith$elm_ui$Element$link,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-						$mdgriffith$elm_ui$Element$mouseOver(
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$Background$color(
-								A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.04))
-							])),
-						$mdgriffith$elm_ui$Element$Border$rounded(8),
-						A2($mdgriffith$elm_ui$Element$paddingXY, 2, 2)
-					]),
-				{
-					label: A2(
-						$mdgriffith$elm_ui$Element$column,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-								$mdgriffith$elm_ui$Element$spacing(6)
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$mdgriffith$elm_ui$Element$row,
+var $author$project$Boards$View$viewBoardCard = F2(
+	function (actions, board) {
+		return A2(
+			$mdgriffith$elm_ui$Element$row,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					$mdgriffith$elm_ui$Element$spacing(10),
+					$mdgriffith$elm_ui$Element$Background$color(
+					A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.06)),
+					$mdgriffith$elm_ui$Element$Border$rounded(8),
+					$mdgriffith$elm_ui$Element$padding(10),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'data-elm-board-card', board.roomId))
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$mdgriffith$elm_ui$Element$link,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+							$mdgriffith$elm_ui$Element$mouseOver(
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Background$color(
+									A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.04))
+								])),
+							$mdgriffith$elm_ui$Element$Border$rounded(8),
+							A2($mdgriffith$elm_ui$Element$paddingXY, 2, 2)
+						]),
+					{
+						label: A2(
+							$mdgriffith$elm_ui$Element$column,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+									$mdgriffith$elm_ui$Element$spacing(6)
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$mdgriffith$elm_ui$Element$row,
+									_List_fromArray(
+										[
+											$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+											$mdgriffith$elm_ui$Element$spacing(8)
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$mdgriffith$elm_ui$Element$el,
+											_List_fromArray(
+												[
+													$mdgriffith$elm_ui$Element$Font$bold,
+													$mdgriffith$elm_ui$Element$Font$size(14),
+													$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
+												]),
+											$mdgriffith$elm_ui$Element$text(board.roomId)),
+											A2(
+											$mdgriffith$elm_ui$Element$el,
+											_List_fromArray(
+												[
+													$mdgriffith$elm_ui$Element$Font$size(12),
+													$mdgriffith$elm_ui$Element$Font$color(
+													A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.5)),
+													$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$shrink)
+												]),
+											$mdgriffith$elm_ui$Element$text(
+												$elm$core$String$fromInt(board.occupiedCount) + '/2 seated'))
+										])),
+									A2(
+									$mdgriffith$elm_ui$Element$paragraph,
+									_List_fromArray(
+										[
+											$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+											$mdgriffith$elm_ui$Element$Font$size(12),
+											$mdgriffith$elm_ui$Element$Font$color(
+											A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.68))
+										]),
+									_List_fromArray(
+										[
+											$mdgriffith$elm_ui$Element$text(
+											$author$project$Boards$View$boardSummaryStateLabel(board.state))
+										]))
+								])),
+						url: '/?board=' + board.roomId
+					}),
+					A2(
+					$mdgriffith$elm_ui$Element$Input$button,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width(
+							$mdgriffith$elm_ui$Element$px(86)),
+							$mdgriffith$elm_ui$Element$height(
+							$mdgriffith$elm_ui$Element$px(44)),
+							$mdgriffith$elm_ui$Element$Border$rounded(14),
+							$mdgriffith$elm_ui$Element$Border$width(1),
+							$mdgriffith$elm_ui$Element$Border$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 98, 232, 248)),
+							$mdgriffith$elm_ui$Element$Background$color(
+							A4($mdgriffith$elm_ui$Element$rgba255, 9, 32, 18, 0.9)),
+							$mdgriffith$elm_ui$Element$Font$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 141, 255, 174)),
+							$mdgriffith$elm_ui$Element$Font$size(14),
+							$mdgriffith$elm_ui$Element$Font$bold,
+							$mdgriffith$elm_ui$Element$padding(0)
+						]),
+					{
+						label: A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
+							$mdgriffith$elm_ui$Element$text('Copy')),
+						onPress: $elm$core$Maybe$Just(
+							actions.onCopy(board.roomId))
+					}),
+					board.isOwner ? A2(
+					$mdgriffith$elm_ui$Element$Input$button,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width(
+							$mdgriffith$elm_ui$Element$px(86)),
+							$mdgriffith$elm_ui$Element$height(
+							$mdgriffith$elm_ui$Element$px(44)),
+							$mdgriffith$elm_ui$Element$Border$rounded(14),
+							$mdgriffith$elm_ui$Element$Border$width(1),
+							$mdgriffith$elm_ui$Element$Border$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 219, 80, 73)),
+							$mdgriffith$elm_ui$Element$Background$color(
+							A4($mdgriffith$elm_ui$Element$rgba255, 255, 59, 48, 36)),
+							$mdgriffith$elm_ui$Element$Font$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 255, 211, 208)),
+							$mdgriffith$elm_ui$Element$Font$size(14),
+							$mdgriffith$elm_ui$Element$Font$bold,
+							$mdgriffith$elm_ui$Element$padding(0)
+						]),
+					{
+						label: A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
+							$mdgriffith$elm_ui$Element$text('Delete')),
+						onPress: $elm$core$Maybe$Just(
+							actions.onDelete(board.roomId))
+					}) : $mdgriffith$elm_ui$Element$none
+				]));
+	});
+var $author$project$Boards$View$viewBoardListSection = F2(
+	function (actions, boardList) {
+		return A2(
+			$mdgriffith$elm_ui$Element$column,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					$mdgriffith$elm_ui$Element$Background$color(
+					A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 0.25)),
+					$mdgriffith$elm_ui$Element$Border$rounded(12),
+					$mdgriffith$elm_ui$Element$padding(12),
+					$mdgriffith$elm_ui$Element$spacing(8)
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$mdgriffith$elm_ui$Element$row,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$bold,
+									$mdgriffith$elm_ui$Element$Font$size(14),
+									$mdgriffith$elm_ui$Element$Font$color(
+									A3($mdgriffith$elm_ui$Element$rgb255, 140, 200, 140))
+								]),
+							$mdgriffith$elm_ui$Element$text('Live boards')),
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[$mdgriffith$elm_ui$Element$alignRight]),
+							A2(
+								$mdgriffith$elm_ui$Element$Input$button,
 								_List_fromArray(
 									[
-										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-										$mdgriffith$elm_ui$Element$spacing(8)
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$mdgriffith$elm_ui$Element$el,
-										_List_fromArray(
-											[
-												$mdgriffith$elm_ui$Element$Font$bold,
-												$mdgriffith$elm_ui$Element$Font$size(14),
-												$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
-											]),
-										$mdgriffith$elm_ui$Element$text(board.roomId)),
-										A2(
-										$mdgriffith$elm_ui$Element$el,
-										_List_fromArray(
-											[
-												$mdgriffith$elm_ui$Element$Font$size(12),
-												$mdgriffith$elm_ui$Element$Font$color(
-												A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.5)),
-												$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$shrink)
-											]),
-										$mdgriffith$elm_ui$Element$text(
-											$elm$core$String$fromInt(board.occupiedCount) + '/2 seated'))
-									])),
-								A2(
-								$mdgriffith$elm_ui$Element$paragraph,
-								_List_fromArray(
-									[
-										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-										$mdgriffith$elm_ui$Element$Font$size(12),
+										$mdgriffith$elm_ui$Element$width(
+										$mdgriffith$elm_ui$Element$px(48)),
+										$mdgriffith$elm_ui$Element$height(
+										$mdgriffith$elm_ui$Element$px(48)),
+										$mdgriffith$elm_ui$Element$Border$rounded(12),
+										$mdgriffith$elm_ui$Element$Border$width(2),
+										$mdgriffith$elm_ui$Element$Border$color(
+										A3($mdgriffith$elm_ui$Element$rgb255, 110, 180, 255)),
+										$mdgriffith$elm_ui$Element$Background$color(
+										A4($mdgriffith$elm_ui$Element$rgba255, 9, 32, 18, 0.9)),
 										$mdgriffith$elm_ui$Element$Font$color(
-										A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.68))
+										A3($mdgriffith$elm_ui$Element$rgb255, 141, 255, 174)),
+										$mdgriffith$elm_ui$Element$Font$size(24),
+										$mdgriffith$elm_ui$Element$Font$bold,
+										$mdgriffith$elm_ui$Element$padding(0),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$id('refreshBoards'))
 									]),
-								_List_fromArray(
-									[
-										$mdgriffith$elm_ui$Element$text(
-										$author$project$Main$boardSummaryStateLabel(board.state))
-									]))
-							])),
-					url: '/?board=' + board.roomId
-				}),
-				A2(
-				$mdgriffith$elm_ui$Element$Input$button,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width(
-						$mdgriffith$elm_ui$Element$px(86)),
-						$mdgriffith$elm_ui$Element$height(
-						$mdgriffith$elm_ui$Element$px(44)),
-						$mdgriffith$elm_ui$Element$Border$rounded(14),
-						$mdgriffith$elm_ui$Element$Border$width(1),
-						$mdgriffith$elm_ui$Element$Border$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 98, 232, 248)),
-						$mdgriffith$elm_ui$Element$Background$color(
-						A4($mdgriffith$elm_ui$Element$rgba255, 9, 32, 18, 0.9)),
-						$mdgriffith$elm_ui$Element$Font$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 141, 255, 174)),
-						$mdgriffith$elm_ui$Element$Font$size(14),
-						$mdgriffith$elm_ui$Element$Font$bold,
-						$mdgriffith$elm_ui$Element$padding(0)
-					]),
-				{
-					label: A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-						$mdgriffith$elm_ui$Element$text('Copy')),
-					onPress: $elm$core$Maybe$Just(
-						$author$project$Main$CopyBoardLink(board.roomId))
-				}),
-				board.isOwner ? A2(
-				$mdgriffith$elm_ui$Element$Input$button,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width(
-						$mdgriffith$elm_ui$Element$px(86)),
-						$mdgriffith$elm_ui$Element$height(
-						$mdgriffith$elm_ui$Element$px(44)),
-						$mdgriffith$elm_ui$Element$Border$rounded(14),
-						$mdgriffith$elm_ui$Element$Border$width(1),
-						$mdgriffith$elm_ui$Element$Border$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 219, 80, 73)),
-						$mdgriffith$elm_ui$Element$Background$color(
-						A4($mdgriffith$elm_ui$Element$rgba255, 255, 59, 48, 36)),
-						$mdgriffith$elm_ui$Element$Font$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 255, 211, 208)),
-						$mdgriffith$elm_ui$Element$Font$size(14),
-						$mdgriffith$elm_ui$Element$Font$bold,
-						$mdgriffith$elm_ui$Element$padding(0)
-					]),
-				{
-					label: A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-						$mdgriffith$elm_ui$Element$text('Delete')),
-					onPress: $elm$core$Maybe$Just(
-						$author$project$Main$DeleteBoard(board.roomId))
-				}) : $mdgriffith$elm_ui$Element$none
-			]));
-};
-var $author$project$Main$viewBoardListSection = function (model) {
+								{
+									label: A2(
+										$mdgriffith$elm_ui$Element$el,
+										_List_fromArray(
+											[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
+										$mdgriffith$elm_ui$Element$text('↻')),
+									onPress: $elm$core$Maybe$Just(actions.onRefresh)
+								}))
+						])),
+					$elm$core$List$isEmpty(boardList) ? A2(
+					$mdgriffith$elm_ui$Element$el,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$Font$size(13),
+							$mdgriffith$elm_ui$Element$Font$color(
+							A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.5))
+						]),
+					$mdgriffith$elm_ui$Element$text('No live boards. Create one!')) : A2(
+					$mdgriffith$elm_ui$Element$column,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+							$mdgriffith$elm_ui$Element$spacing(6)
+						]),
+					A2(
+						$elm$core$List$map,
+						$author$project$Boards$View$viewBoardCard(actions),
+						boardList))
+				]));
+	});
+var $author$project$View$Layout$viewDesktopApp = function (config) {
 	return A2(
 		$mdgriffith$elm_ui$Element$column,
 		_List_fromArray(
 			[
-				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-				$mdgriffith$elm_ui$Element$Background$color(
-				A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 0.25)),
-				$mdgriffith$elm_ui$Element$Border$rounded(12),
-				$mdgriffith$elm_ui$Element$padding(12),
-				$mdgriffith$elm_ui$Element$spacing(8)
+				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
 			]),
 		_List_fromArray(
 			[
-				A2(
-				$mdgriffith$elm_ui$Element$row,
+				config.header,
+				config.hasGame ? A2(
+				$mdgriffith$elm_ui$Element$column,
 				_List_fromArray(
 					[
 						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
 					]),
 				_List_fromArray(
-					[
-						A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$Font$bold,
-								$mdgriffith$elm_ui$Element$Font$size(14),
-								$mdgriffith$elm_ui$Element$Font$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 140, 200, 140))
-							]),
-						$mdgriffith$elm_ui$Element$text('Live boards')),
-						A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[$mdgriffith$elm_ui$Element$alignRight]),
-						A2(
-							$mdgriffith$elm_ui$Element$Input$button,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$width(
-									$mdgriffith$elm_ui$Element$px(48)),
-									$mdgriffith$elm_ui$Element$height(
-									$mdgriffith$elm_ui$Element$px(48)),
-									$mdgriffith$elm_ui$Element$Border$rounded(12),
-									$mdgriffith$elm_ui$Element$Border$width(2),
-									$mdgriffith$elm_ui$Element$Border$color(
-									A3($mdgriffith$elm_ui$Element$rgb255, 110, 180, 255)),
-									$mdgriffith$elm_ui$Element$Background$color(
-									A4($mdgriffith$elm_ui$Element$rgba255, 9, 32, 18, 0.9)),
-									$mdgriffith$elm_ui$Element$Font$color(
-									A3($mdgriffith$elm_ui$Element$rgb255, 141, 255, 174)),
-									$mdgriffith$elm_ui$Element$Font$size(24),
-									$mdgriffith$elm_ui$Element$Font$bold,
-									$mdgriffith$elm_ui$Element$padding(0),
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$id('refreshBoards'))
-								]),
-							{
-								label: A2(
-									$mdgriffith$elm_ui$Element$el,
-									_List_fromArray(
-										[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-									$mdgriffith$elm_ui$Element$text('↻')),
-								onPress: $elm$core$Maybe$Just($author$project$Main$RequestBoardList)
-							}))
-					])),
-				$elm$core$List$isEmpty(model.boardList) ? A2(
-				$mdgriffith$elm_ui$Element$el,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$Font$size(13),
-						$mdgriffith$elm_ui$Element$Font$color(
-						A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.5))
-					]),
-				$mdgriffith$elm_ui$Element$text('No live boards. Create one!')) : A2(
-				$mdgriffith$elm_ui$Element$column,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-						$mdgriffith$elm_ui$Element$spacing(6)
-					]),
-				A2($elm$core$List$map, $author$project$Main$viewBoardCard, model.boardList))
+					[config.content])) : config.content
 			]));
 };
-var $author$project$Main$OpenAppMenu = {$: 'OpenAppMenu'};
-var $author$project$Main$ToggleLobby = {$: 'ToggleLobby'};
-var $elm$html$Html$Attributes$alt = $elm$html$Html$Attributes$stringProperty('alt');
-var $elm$html$Html$button = _VirtualDom_node('button');
+var $author$project$Main$heroRoleClass = function (roleClass) {
+	return $elm$core$String$isEmpty(roleClass) ? 'hero-board-role' : ('hero-board-role ' + roleClass);
+};
 var $author$project$Main$derivedOwnSeat = F2(
 	function (model, board) {
 		var _v0 = A2($author$project$Main$retainJoinedSeat, model.joinedSeat, board);
@@ -15844,15 +15938,81 @@ var $author$project$Main$derivedOwnSeat = F2(
 			return _Utils_eq(
 				blueName,
 				$elm$core$Maybe$Just(
-					$author$project$Main$sanitizePlayerName(model.playerName))) ? $elm$core$Maybe$Just('blue') : (_Utils_eq(
+					$author$project$Shared$Names$sanitizePlayerName(model.playerName))) ? $elm$core$Maybe$Just('blue') : (_Utils_eq(
 				redName,
 				$elm$core$Maybe$Just(
-					$author$project$Main$sanitizePlayerName(model.playerName))) ? $elm$core$Maybe$Just('red') : $elm$core$Maybe$Nothing);
+					$author$project$Shared$Names$sanitizePlayerName(model.playerName))) ? $elm$core$Maybe$Just('red') : $elm$core$Maybe$Nothing);
 		}
 	});
-var $author$project$Main$heroRoleClass = function (roleClass) {
-	return $elm$core$String$isEmpty(roleClass) ? 'hero-board-role' : ('hero-board-role ' + roleClass);
+var $author$project$Main$turnColorLabel = function (t) {
+	return ((t === 'blue') || (t === 'p1')) ? 'Blue' : (((t === 'red') || (t === 'p2')) ? 'Red' : t);
 };
+var $author$project$Main$waitingStatusTextForBoard = function (board) {
+	var redVacant = $author$project$Main$seatIsVacant(board.red);
+	var blueVacant = $author$project$Main$seatIsVacant(board.blue);
+	return (blueVacant && redVacant) ? 'Board open - choose Blue or Red.' : (blueVacant ? 'Waiting for a Blue player.' : (redVacant ? 'Waiting for a Red player.' : 'Waiting for the next session.'));
+};
+var $author$project$Main$heroStatusFor = function (model) {
+	var _v0 = $author$project$Main$activeBoard(model);
+	if (_v0.$ === 'Just') {
+		var board = _v0.a;
+		var turn = A2(
+			$elm$core$Maybe$withDefault,
+			'',
+			A2(
+				$elm$core$Maybe$map,
+				function ($) {
+					return $.turn;
+				},
+				A2(
+					$elm$core$Maybe$andThen,
+					function ($) {
+						return $.round;
+					},
+					board.currentSession)));
+		var ownSeat = A2($author$project$Main$derivedOwnSeat, model, board);
+		return {
+			boardCode: board.code,
+			roleClass: A2(
+				$elm$core$Maybe$withDefault,
+				'',
+				A2($elm$core$Maybe$map, $author$project$Main$normalizeSeatId, ownSeat)),
+			roleText: function () {
+				if (ownSeat.$ === 'Just') {
+					var seatId = ownSeat.a;
+					return 'You are ' + $author$project$Main$turnColorLabel(seatId);
+				} else {
+					return 'Watching';
+				}
+			}(),
+			turnText: $elm$core$String$isEmpty(turn) ? $author$project$Main$waitingStatusTextForBoard(board) : ('Turn: ' + $author$project$Main$turnColorLabel(turn))
+		};
+	} else {
+		var _v2 = $author$project$Main$activeLocalGame(model);
+		if (_v2.$ === 'Just') {
+			var lg = _v2.a;
+			return {
+				boardCode: 'LOCAL',
+				roleClass: $author$project$Main$normalizeSeatId(lg.turn),
+				roleText: 'You are ' + $author$project$Main$turnColorLabel(lg.turn),
+				turnText: model.localPaused ? 'Paused' : ((!_Utils_eq(lg.winner, $elm$core$Maybe$Nothing)) ? 'Round complete' : ('Turn: ' + $author$project$Main$turnColorLabel(lg.turn)))
+			};
+		} else {
+			return {boardCode: '', roleClass: '', roleText: '', turnText: ''};
+		}
+	}
+};
+var $author$project$Main$gameHeaderConfig = function (model) {
+	var heroStatus = $author$project$Main$heroStatusFor(model);
+	return {
+		openMenu: $author$project$Main$OpenAppMenu,
+		roleContainerClass: $author$project$Main$heroRoleClass(heroStatus.roleClass),
+		status: heroStatus,
+		toggleLobby: $author$project$Main$ToggleLobby
+	};
+};
+var $elm$html$Html$Attributes$alt = $elm$html$Html$Attributes$stringProperty('alt');
+var $elm$html$Html$button = _VirtualDom_node('button');
 var $elm$html$Html$img = _VirtualDom_node('img');
 var $mdgriffith$elm_ui$Element$Font$semiBold = A2($mdgriffith$elm_ui$Internal$Model$Class, $mdgriffith$elm_ui$Internal$Flag$fontWeight, $mdgriffith$elm_ui$Internal$Style$classes.textSemiBold);
 var $elm$html$Html$span = _VirtualDom_node('span');
@@ -15862,66 +16022,8 @@ var $elm$html$Html$Attributes$src = function (url) {
 		'src',
 		_VirtualDom_noJavaScriptOrHtmlUri(url));
 };
-var $author$project$Main$turnColorLabel = function (t) {
-	return ((t === 'blue') || (t === 'p1')) ? 'Blue' : (((t === 'red') || (t === 'p2')) ? 'Red' : t);
-};
 var $elm$html$Html$Attributes$type_ = $elm$html$Html$Attributes$stringProperty('type');
-var $author$project$Main$waitingStatusTextForBoard = function (board) {
-	var redVacant = $author$project$Main$seatIsVacant(board.red);
-	var blueVacant = $author$project$Main$seatIsVacant(board.blue);
-	return (blueVacant && redVacant) ? 'Board open - choose Blue or Red.' : (blueVacant ? 'Waiting for a Blue player.' : (redVacant ? 'Waiting for a Red player.' : 'Waiting for the next session.'));
-};
-var $author$project$Main$viewGameHeader = function (model) {
-	var heroStatus = function () {
-		var _v0 = $author$project$Main$activeBoard(model);
-		if (_v0.$ === 'Just') {
-			var board = _v0.a;
-			var turn = A2(
-				$elm$core$Maybe$withDefault,
-				'',
-				A2(
-					$elm$core$Maybe$map,
-					function ($) {
-						return $.turn;
-					},
-					A2(
-						$elm$core$Maybe$andThen,
-						function ($) {
-							return $.round;
-						},
-						board.currentSession)));
-			var ownSeat = A2($author$project$Main$derivedOwnSeat, model, board);
-			return {
-				boardCode: board.code,
-				roleClass: A2(
-					$elm$core$Maybe$withDefault,
-					'',
-					A2($elm$core$Maybe$map, $author$project$Main$normalizeSeatId, ownSeat)),
-				roleText: function () {
-					if (ownSeat.$ === 'Just') {
-						var seatId = ownSeat.a;
-						return 'You are ' + $author$project$Main$turnColorLabel(seatId);
-					} else {
-						return 'Watching';
-					}
-				}(),
-				turnText: $elm$core$String$isEmpty(turn) ? $author$project$Main$waitingStatusTextForBoard(board) : ('Turn: ' + $author$project$Main$turnColorLabel(turn))
-			};
-		} else {
-			var _v2 = $author$project$Main$activeLocalGame(model);
-			if (_v2.$ === 'Just') {
-				var lg = _v2.a;
-				return {
-					boardCode: 'LOCAL',
-					roleClass: $author$project$Main$normalizeSeatId(lg.turn),
-					roleText: 'You are ' + $author$project$Main$turnColorLabel(lg.turn),
-					turnText: model.localPaused ? 'Paused' : ((!_Utils_eq(lg.winner, $elm$core$Maybe$Nothing)) ? 'Round complete' : ('Turn: ' + $author$project$Main$turnColorLabel(lg.turn)))
-				};
-			} else {
-				return {boardCode: '', roleClass: '', roleText: '', turnText: ''};
-			}
-		}
-	}();
+var $author$project$View$Header$viewDesktopGame = function (config) {
 	return A2(
 		$mdgriffith$elm_ui$Element$el,
 		_List_fromArray(
@@ -15957,14 +16059,13 @@ var $author$project$Main$viewGameHeader = function (model) {
 										A3($mdgriffith$elm_ui$Element$rgb255, 247, 255, 248)),
 										$mdgriffith$elm_ui$Element$Font$bold
 									]),
-								$mdgriffith$elm_ui$Element$text(heroStatus.boardCode)),
+								$mdgriffith$elm_ui$Element$text(config.status.boardCode)),
 								A2(
 								$mdgriffith$elm_ui$Element$el,
 								_List_fromArray(
 									[
 										$mdgriffith$elm_ui$Element$htmlAttribute(
-										$elm$html$Html$Attributes$class(
-											$author$project$Main$heroRoleClass(heroStatus.roleClass)))
+										$elm$html$Html$Attributes$class(config.roleContainerClass))
 									]),
 								A2(
 									$mdgriffith$elm_ui$Element$row,
@@ -15974,14 +16075,14 @@ var $author$project$Main$viewGameHeader = function (model) {
 											$mdgriffith$elm_ui$Element$centerY
 										]),
 									_Utils_ap(
-										$elm$core$String$isEmpty(heroStatus.roleClass) ? _List_Nil : _List_fromArray(
+										$elm$core$String$isEmpty(config.status.roleClass) ? _List_Nil : _List_fromArray(
 											[
 												A2(
 												$mdgriffith$elm_ui$Element$el,
 												_List_fromArray(
 													[
 														$mdgriffith$elm_ui$Element$htmlAttribute(
-														$elm$html$Html$Attributes$class('hero-role-dot ' + heroStatus.roleClass))
+														$elm$html$Html$Attributes$class('hero-role-dot ' + config.status.roleClass))
 													]),
 												$mdgriffith$elm_ui$Element$none)
 											]),
@@ -15996,7 +16097,7 @@ var $author$project$Main$viewGameHeader = function (model) {
 														A3($mdgriffith$elm_ui$Element$rgb255, 240, 248, 244)),
 														$mdgriffith$elm_ui$Element$Font$semiBold
 													]),
-												$mdgriffith$elm_ui$Element$text(heroStatus.roleText))
+												$mdgriffith$elm_ui$Element$text(config.status.roleText))
 											])))),
 								A2(
 								$mdgriffith$elm_ui$Element$el,
@@ -16009,7 +16110,7 @@ var $author$project$Main$viewGameHeader = function (model) {
 										A3($mdgriffith$elm_ui$Element$rgb255, 213, 230, 217)),
 										$mdgriffith$elm_ui$Element$Font$semiBold
 									]),
-								$mdgriffith$elm_ui$Element$text(heroStatus.turnText))
+								$mdgriffith$elm_ui$Element$text(config.status.turnText))
 							]))))
 			]),
 		A2(
@@ -16080,7 +16181,7 @@ var $author$project$Main$viewGameHeader = function (model) {
 								]),
 							{
 								label: $mdgriffith$elm_ui$Element$text('Lobby'),
-								onPress: $elm$core$Maybe$Just($author$project$Main$ToggleLobby)
+								onPress: $elm$core$Maybe$Just(config.toggleLobby)
 							}),
 							$mdgriffith$elm_ui$Element$html(
 							A2(
@@ -16090,7 +16191,7 @@ var $author$project$Main$viewGameHeader = function (model) {
 										$elm$html$Html$Attributes$type_('button'),
 										$elm$html$Html$Attributes$class('app-menu-button'),
 										A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open app menu'),
-										$elm$html$Html$Events$onClick($author$project$Main$OpenAppMenu)
+										$elm$html$Html$Events$onClick(config.openMenu)
 									]),
 								_List_fromArray(
 									[
@@ -16108,60 +16209,14 @@ var $author$project$Main$viewGameHeader = function (model) {
 						]))
 				])));
 };
+var $author$project$Main$viewGameHeader = function (model) {
+	return $author$project$View$Header$viewDesktopGame(
+		$author$project$Main$gameHeaderConfig(model));
+};
 var $elm$html$Html$h1 = _VirtualDom_node('h1');
 var $elm$html$Html$section = _VirtualDom_node('section');
-var $author$project$Main$viewHeaderHtml = F2(
-	function (model, hasGame) {
-		var heroStatus = function () {
-			var _v0 = $author$project$Main$activeBoard(model);
-			if (_v0.$ === 'Just') {
-				var board = _v0.a;
-				var turn = A2(
-					$elm$core$Maybe$withDefault,
-					'',
-					A2(
-						$elm$core$Maybe$map,
-						function ($) {
-							return $.turn;
-						},
-						A2(
-							$elm$core$Maybe$andThen,
-							function ($) {
-								return $.round;
-							},
-							board.currentSession)));
-				var ownSeat = A2($author$project$Main$derivedOwnSeat, model, board);
-				return {
-					boardCode: board.code,
-					roleClass: A2(
-						$elm$core$Maybe$withDefault,
-						'',
-						A2($elm$core$Maybe$map, $author$project$Main$normalizeSeatId, ownSeat)),
-					roleText: function () {
-						if (ownSeat.$ === 'Just') {
-							var seatId = ownSeat.a;
-							return 'You are ' + $author$project$Main$turnColorLabel(seatId);
-						} else {
-							return 'Watching';
-						}
-					}(),
-					turnText: $elm$core$String$isEmpty(turn) ? $author$project$Main$waitingStatusTextForBoard(board) : ('Turn: ' + $author$project$Main$turnColorLabel(turn))
-				};
-			} else {
-				var _v2 = $author$project$Main$activeLocalGame(model);
-				if (_v2.$ === 'Just') {
-					var lg = _v2.a;
-					return {
-						boardCode: 'LOCAL',
-						roleClass: $author$project$Main$normalizeSeatId(lg.turn),
-						roleText: 'You are ' + $author$project$Main$turnColorLabel(lg.turn),
-						turnText: model.localPaused ? 'Paused' : ((!_Utils_eq(lg.winner, $elm$core$Maybe$Nothing)) ? 'Round complete' : ('Turn: ' + $author$project$Main$turnColorLabel(lg.turn)))
-					};
-				} else {
-					return {boardCode: '', roleClass: '', roleText: '', turnText: ''};
-				}
-			}
-		}();
+var $author$project$View$Header$viewHtml = F2(
+	function (hasGame, config) {
 		return A2(
 			$elm$html$Html$section,
 			_List_fromArray(
@@ -16250,28 +16305,27 @@ var $author$project$Main$viewHeaderHtml = F2(
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text(heroStatus.boardCode)
+									$elm$html$Html$text(config.status.boardCode)
 								])),
 							A2(
 							$elm$html$Html$span,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class(
-									$author$project$Main$heroRoleClass(heroStatus.roleClass))
+									$elm$html$Html$Attributes$class(config.roleContainerClass)
 								]),
-							$elm$core$String$isEmpty(heroStatus.roleClass) ? _List_fromArray(
+							$elm$core$String$isEmpty(config.status.roleClass) ? _List_fromArray(
 								[
-									$elm$html$Html$text(heroStatus.roleText)
+									$elm$html$Html$text(config.status.roleText)
 								]) : _List_fromArray(
 								[
 									A2(
 									$elm$html$Html$span,
 									_List_fromArray(
 										[
-											$elm$html$Html$Attributes$class('hero-role-dot ' + heroStatus.roleClass)
+											$elm$html$Html$Attributes$class('hero-role-dot ' + config.status.roleClass)
 										]),
 									_List_Nil),
-									$elm$html$Html$text(heroStatus.roleText)
+									$elm$html$Html$text(config.status.roleText)
 								])),
 							A2(
 							$elm$html$Html$span,
@@ -16281,7 +16335,7 @@ var $author$project$Main$viewHeaderHtml = F2(
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text(heroStatus.turnText)
+									$elm$html$Html$text(config.status.turnText)
 								]))
 						])) : $elm$html$Html$text(''),
 					A2(
@@ -16298,7 +16352,7 @@ var $author$project$Main$viewHeaderHtml = F2(
 								[
 									$elm$html$Html$Attributes$type_('button'),
 									$elm$html$Html$Attributes$class('hero-lobby-btn'),
-									$elm$html$Html$Events$onClick($author$project$Main$ToggleLobby)
+									$elm$html$Html$Events$onClick(config.toggleLobby)
 								]),
 							_List_fromArray(
 								[
@@ -16311,7 +16365,7 @@ var $author$project$Main$viewHeaderHtml = F2(
 									$elm$html$Html$Attributes$type_('button'),
 									$elm$html$Html$Attributes$class('app-menu-button'),
 									A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open app menu'),
-									$elm$html$Html$Events$onClick($author$project$Main$OpenAppMenu)
+									$elm$html$Html$Events$onClick(config.openMenu)
 								]),
 							_List_fromArray(
 								[
@@ -16329,6 +16383,13 @@ var $author$project$Main$viewHeaderHtml = F2(
 						]))
 				]));
 	});
+var $author$project$Main$viewHeaderHtml = F2(
+	function (model, hasGame) {
+		return A2(
+			$author$project$View$Header$viewHtml,
+			hasGame,
+			$author$project$Main$gameHeaderConfig(model));
+	});
 var $author$project$Main$CloseHistoryReplay = {$: 'CloseHistoryReplay'};
 var $author$project$Main$replayShowsWinner = F2(
 	function (replayIndex, moveCount) {
@@ -16342,22 +16403,14 @@ var $author$project$Main$replayShowsWinner = F2(
 var $author$project$Main$ClaimSeat = function (a) {
 	return {$: 'ClaimSeat', a: a};
 };
-var $elm$html$Html$aside = _VirtualDom_node('aside');
-var $elm$html$Html$Attributes$classList = function (classes) {
-	return $elm$html$Html$Attributes$class(
-		A2(
-			$elm$core$String$join,
-			' ',
-			A2(
-				$elm$core$List$map,
-				$elm$core$Tuple$first,
-				A2($elm$core$List$filter, $elm$core$Tuple$second, classes))));
-};
-var $elm$html$Html$h2 = _VirtualDom_node('h2');
-var $elm$html$Html$strong = _VirtualDom_node('strong');
 var $author$project$Main$ClickLegalMove = function (a) {
 	return {$: 'ClickLegalMove', a: a};
 };
+var $author$project$Main$DismissWinnerBanner = {$: 'DismissWinnerBanner'};
+var $author$project$Main$ReplayStepBack = {$: 'ReplayStepBack'};
+var $author$project$Main$ReplayStepForward = {$: 'ReplayStepForward'};
+var $author$project$Main$ReplayToLive = {$: 'ReplayToLive'};
+var $author$project$Main$ReplayToStart = {$: 'ReplayToStart'};
 var $author$project$Board$View$allBoardPoints = _Utils_ap(
 	A2(
 		$elm$core$List$concatMap,
@@ -17509,7 +17562,17 @@ var $author$project$Board$View$viewBoard = F5(
 					A2($author$project$Board$View$viewBall, ball, ballDisplayY)
 				]));
 	});
-var $author$project$Main$viewBoardBadgeHtml = F4(
+var $elm$html$Html$Attributes$classList = function (classes) {
+	return $elm$html$Html$Attributes$class(
+		A2(
+			$elm$core$String$join,
+			' ',
+			A2(
+				$elm$core$List$map,
+				$elm$core$Tuple$first,
+				A2($elm$core$List$filter, $elm$core$Tuple$second, classes))));
+};
+var $author$project$Game$Screen$viewBoardBadgeHtml = F4(
 	function (position, color, name, score) {
 		return A2(
 			$elm$html$Html$div,
@@ -17546,45 +17609,46 @@ var $author$project$Main$viewBoardBadgeHtml = F4(
 						]))
 				]));
 	});
-var $author$project$Main$boardTurnWidgetData = function (config) {
-	return ((!_Utils_eq(config.board.state, $author$project$Board$Types$SessionActive)) || ((!_Utils_eq(config.replayIndex, $elm$core$Maybe$Nothing)) || config.isPaused)) ? $elm$core$Maybe$Nothing : A2(
-		$elm$core$Maybe$andThen,
-		function (turn) {
-			if ($elm$core$String$isEmpty(turn)) {
-				return $elm$core$Maybe$Nothing;
-			} else {
-				var clockSeconds = function () {
-					var _v0 = config.timerRemainingSecs;
-					if (_v0.$ === 'Just') {
-						var seconds = _v0.a;
-						return $elm$core$Maybe$Just(
-							A2($elm$core$Basics$max, 0, seconds));
-					} else {
-						return config.timerSecs;
-					}
-				}();
-				return $elm$core$Maybe$Just(
-					{
-						clockSeconds: clockSeconds,
-						hopSerial: config.turnHopSerial,
-						turnAtTop: config.boardFlipped ? ($author$project$Main$normalizeSeatId(turn) !== 'red') : ($author$project$Main$normalizeSeatId(turn) === 'red'),
-						turnIsRed: $author$project$Main$normalizeSeatId(turn) === 'red'
-					});
-			}
-		},
-		A2(
-			$elm$core$Maybe$map,
-			function ($) {
-				return $.turn;
+var $author$project$Game$Screen$boardTurnWidgetData = F2(
+	function (normalizeSeatId, config) {
+		return ((!_Utils_eq(config.board.state, $author$project$Board$Types$SessionActive)) || ((!_Utils_eq(config.replayIndex, $elm$core$Maybe$Nothing)) || config.isPaused)) ? $elm$core$Maybe$Nothing : A2(
+			$elm$core$Maybe$andThen,
+			function (turn) {
+				if ($elm$core$String$isEmpty(turn)) {
+					return $elm$core$Maybe$Nothing;
+				} else {
+					var clockSeconds = function () {
+						var _v0 = config.timerRemainingSecs;
+						if (_v0.$ === 'Just') {
+							var seconds = _v0.a;
+							return $elm$core$Maybe$Just(
+								A2($elm$core$Basics$max, 0, seconds));
+						} else {
+							return config.timerSecs;
+						}
+					}();
+					return $elm$core$Maybe$Just(
+						{
+							clockSeconds: clockSeconds,
+							hopSerial: config.turnHopSerial,
+							turnAtTop: config.boardFlipped ? (normalizeSeatId(turn) !== 'red') : (normalizeSeatId(turn) === 'red'),
+							turnIsRed: normalizeSeatId(turn) === 'red'
+						});
+				}
 			},
 			A2(
-				$elm$core$Maybe$andThen,
+				$elm$core$Maybe$map,
 				function ($) {
-					return $.round;
+					return $.turn;
 				},
-				config.board.currentSession)));
-};
-var $author$project$Main$viewBoardTurnChipHtml = F3(
+				A2(
+					$elm$core$Maybe$andThen,
+					function ($) {
+						return $.round;
+					},
+					config.board.currentSession)));
+	});
+var $author$project$Game$Screen$viewBoardTurnChipHtml = F3(
 	function (turnIsRed, turnAtTop, hopSerial) {
 		return A2(
 			$elm$html$Html$div,
@@ -17644,7 +17708,7 @@ var $elm$core$String$padLeft = F3(
 				$elm$core$String$fromChar(_char)),
 			string);
 	});
-var $author$project$Main$viewBoardTurnClockSlotHtml = F5(
+var $author$project$Game$Screen$viewBoardTurnClockSlotHtml = F5(
 	function (position, isActive, seconds, isWarning, isDanger) {
 		return A2(
 			$elm$html$Html$div,
@@ -17682,76 +17746,78 @@ var $author$project$Main$viewBoardTurnClockSlotHtml = F5(
 						]))
 				]));
 	});
-var $author$project$Main$viewBoardTurnWidgetsHtml = function (config) {
-	var _v0 = $author$project$Main$boardTurnWidgetData(config);
-	if (_v0.$ === 'Nothing') {
-		return $elm$html$Html$text('');
-	} else {
-		var widget = _v0.a;
-		var warningThreshold = A2(
-			$elm$core$Maybe$withDefault,
-			5,
-			A2(
-				$elm$core$Maybe$map,
-				function (limit) {
-					return A2(
-						$elm$core$Basics$min,
-						5,
-						A2(
-							$elm$core$Basics$max,
-							1,
-							$elm$core$Basics$round(limit * 0.34)));
-				},
-				config.timerSecs));
-		var isDanger = A2(
-			$elm$core$Maybe$withDefault,
-			false,
-			A2(
-				$elm$core$Maybe$map,
-				function (seconds) {
-					return seconds <= 3;
-				},
-				widget.clockSeconds));
-		var isWarning = (!isDanger) && A2(
-			$elm$core$Maybe$withDefault,
-			false,
-			A2(
-				$elm$core$Maybe$map,
-				function (seconds) {
-					return _Utils_cmp(seconds, warningThreshold) < 1;
-				},
-				widget.clockSeconds));
-		return A2(
-			$elm$html$Html$div,
-			_List_fromArray(
-				[
-					$elm$html$Html$Attributes$classList(
-					_List_fromArray(
-						[
-							_Utils_Tuple2('elm-board-turn-overlay', true),
-							_Utils_Tuple2('turn-red', widget.turnIsRed),
-							_Utils_Tuple2('turn-blue', !widget.turnIsRed)
-						]))
-				]),
-			A2(
-				$elm$core$List$cons,
-				A3($author$project$Main$viewBoardTurnChipHtml, widget.turnIsRed, widget.turnAtTop, widget.hopSerial),
-				function () {
-					var _v1 = widget.clockSeconds;
-					if (_v1.$ === 'Just') {
-						var seconds = _v1.a;
-						return _List_fromArray(
+var $author$project$Game$Screen$viewBoardTurnWidgetsHtml = F2(
+	function (normalizeSeatId, config) {
+		var _v0 = A2($author$project$Game$Screen$boardTurnWidgetData, normalizeSeatId, config);
+		if (_v0.$ === 'Nothing') {
+			return $elm$html$Html$text('');
+		} else {
+			var widget = _v0.a;
+			var warningThreshold = A2(
+				$elm$core$Maybe$withDefault,
+				5,
+				A2(
+					$elm$core$Maybe$map,
+					function (limit) {
+						return A2(
+							$elm$core$Basics$min,
+							5,
+							A2(
+								$elm$core$Basics$max,
+								1,
+								$elm$core$Basics$round(limit * 0.34)));
+					},
+					config.timerSecs));
+			var isDanger = A2(
+				$elm$core$Maybe$withDefault,
+				false,
+				A2(
+					$elm$core$Maybe$map,
+					function (seconds) {
+						return seconds <= 3;
+					},
+					widget.clockSeconds));
+			var isWarning = (!isDanger) && A2(
+				$elm$core$Maybe$withDefault,
+				false,
+				A2(
+					$elm$core$Maybe$map,
+					function (seconds) {
+						return _Utils_cmp(seconds, warningThreshold) < 1;
+					},
+					widget.clockSeconds));
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$classList(
+						_List_fromArray(
 							[
-								A5($author$project$Main$viewBoardTurnClockSlotHtml, 'top', widget.turnAtTop, seconds, isWarning, isDanger),
-								A5($author$project$Main$viewBoardTurnClockSlotHtml, 'bottom', !widget.turnAtTop, seconds, isWarning, isDanger)
-							]);
-					} else {
-						return _List_Nil;
-					}
-				}()));
-	}
-};
-var $author$project$Main$onClickAttributes = function (onPress) {
+								_Utils_Tuple2('elm-board-turn-overlay', true),
+								_Utils_Tuple2('turn-red', widget.turnIsRed),
+								_Utils_Tuple2('turn-blue', !widget.turnIsRed)
+							]))
+					]),
+				A2(
+					$elm$core$List$cons,
+					A3($author$project$Game$Screen$viewBoardTurnChipHtml, widget.turnIsRed, widget.turnAtTop, widget.hopSerial),
+					function () {
+						var _v1 = widget.clockSeconds;
+						if (_v1.$ === 'Just') {
+							var seconds = _v1.a;
+							return _List_fromArray(
+								[
+									A5($author$project$Game$Screen$viewBoardTurnClockSlotHtml, 'top', widget.turnAtTop, seconds, isWarning, isDanger),
+									A5($author$project$Game$Screen$viewBoardTurnClockSlotHtml, 'bottom', !widget.turnAtTop, seconds, isWarning, isDanger)
+								]);
+						} else {
+							return _List_Nil;
+						}
+					}()));
+		}
+	});
+var $elm$html$Html$h2 = _VirtualDom_node('h2');
+var $author$project$Game$Screen$onClickAttributes = function (onPress) {
 	if (onPress.$ === 'Just') {
 		var msg = onPress.a;
 		return _List_fromArray(
@@ -17762,7 +17828,7 @@ var $author$project$Main$onClickAttributes = function (onPress) {
 		return _List_Nil;
 	}
 };
-var $author$project$Main$viewPauseOverlayHtml = function (overlay) {
+var $author$project$Game$Screen$viewPauseOverlayHtml = function (overlay) {
 	return A2(
 		$elm$html$Html$div,
 		_List_fromArray(
@@ -17842,7 +17908,7 @@ var $author$project$Main$viewPauseOverlayHtml = function (overlay) {
 											_Utils_eq(overlay.resumeAction, $elm$core$Maybe$Nothing)),
 											A2($elm$html$Html$Attributes$attribute, 'data-elm-command', 'resume')
 										]),
-									$author$project$Main$onClickAttributes(overlay.resumeAction)),
+									$author$project$Game$Screen$onClickAttributes(overlay.resumeAction)),
 								_List_fromArray(
 									[
 										$elm$html$Html$text('Resume game')
@@ -17851,9 +17917,8 @@ var $author$project$Main$viewPauseOverlayHtml = function (overlay) {
 					]))
 			]));
 };
-var $author$project$Main$DismissWinnerBanner = {$: 'DismissWinnerBanner'};
-var $author$project$Main$viewWinnerOverlayHtml = F3(
-	function (isCompactLayout, winnerName, onNewRound) {
+var $author$project$Game$Screen$viewWinnerOverlayHtml = F4(
+	function (isCompactLayout, winnerName, onNewRound, onDismiss) {
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -17890,7 +17955,7 @@ var $author$project$Main$viewWinnerOverlayHtml = F3(
 											_Utils_eq(onNewRound, $elm$core$Maybe$Nothing) && (!isCompactLayout))
 										])),
 									A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Close winner banner'),
-									$elm$html$Html$Events$onClick($author$project$Main$DismissWinnerBanner)
+									$elm$html$Html$Events$onClick(onDismiss)
 								]),
 							_List_fromArray(
 								[
@@ -17924,7 +17989,7 @@ var $author$project$Main$viewWinnerOverlayHtml = F3(
 										$elm$html$Html$Attributes$type_('button'),
 										$elm$html$Html$Attributes$class('winner-new-round')
 									]),
-								$author$project$Main$onClickAttributes(onNewRound)),
+								$author$project$Game$Screen$onClickAttributes(onNewRound)),
 							_List_fromArray(
 								[
 									$elm$html$Html$text('New Round')
@@ -17932,10 +17997,10 @@ var $author$project$Main$viewWinnerOverlayHtml = F3(
 						]))
 				]));
 	});
-var $author$project$Main$viewBoardStageHtml = F7(
-	function (showWinnerOverlay, config, blueName, redName, blueScore, redScore, winnerName) {
-		var topSide = config.boardFlipped ? {color: 'blue', name: blueName, score: blueScore} : {color: 'red', name: redName, score: redScore};
-		var bottomSide = config.boardFlipped ? {color: 'red', name: redName, score: redScore} : {color: 'blue', name: blueName, score: blueScore};
+var $author$project$Game$Screen$viewBoardStageHtml = F4(
+	function (normalizeSeatId, showWinnerOverlay, config, render) {
+		var topSide = config.boardFlipped ? {color: 'blue', name: render.blueName, score: render.blueScore} : {color: 'red', name: render.redName, score: render.redScore};
+		var bottomSide = config.boardFlipped ? {color: 'red', name: render.redName, score: render.redScore} : {color: 'blue', name: render.blueName, score: render.blueScore};
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -17952,10 +18017,10 @@ var $author$project$Main$viewBoardStageHtml = F7(
 			_Utils_ap(
 				_List_fromArray(
 					[
-						A5($author$project$Board$View$viewBoard, $author$project$Main$ClickLegalMove, config.ownSeat, config.replayIndex, config.boardFlipped, config.board),
-						A4($author$project$Main$viewBoardBadgeHtml, 'top', topSide.color, topSide.name, topSide.score),
-						A4($author$project$Main$viewBoardBadgeHtml, 'bottom', bottomSide.color, bottomSide.name, bottomSide.score),
-						$author$project$Main$viewBoardTurnWidgetsHtml(config)
+						render.boardView,
+						A4($author$project$Game$Screen$viewBoardBadgeHtml, 'top', topSide.color, topSide.name, topSide.score),
+						A4($author$project$Game$Screen$viewBoardBadgeHtml, 'bottom', bottomSide.color, bottomSide.name, bottomSide.score),
+						A2($author$project$Game$Screen$viewBoardTurnWidgetsHtml, normalizeSeatId, config)
 					]),
 				_Utils_ap(
 					function () {
@@ -17964,7 +18029,7 @@ var $author$project$Main$viewBoardStageHtml = F7(
 							var overlay = _v0.a;
 							return _List_fromArray(
 								[
-									$author$project$Main$viewPauseOverlayHtml(overlay)
+									$author$project$Game$Screen$viewPauseOverlayHtml(overlay)
 								]);
 						} else {
 							return _List_Nil;
@@ -17972,11 +18037,12 @@ var $author$project$Main$viewBoardStageHtml = F7(
 					}(),
 					function () {
 						if (showWinnerOverlay && config.showWinnerOverlay) {
-							if (winnerName.$ === 'Just') {
-								var name = winnerName.a;
+							var _v1 = render.winnerName;
+							if (_v1.$ === 'Just') {
+								var name = _v1.a;
 								return _List_fromArray(
 									[
-										A3($author$project$Main$viewWinnerOverlayHtml, config.isCompactLayout, name, config.newRoundAction)
+										A4($author$project$Game$Screen$viewWinnerOverlayHtml, config.isCompactLayout, name, config.newRoundAction, render.onDismissWinner)
 									]);
 							} else {
 								return _List_Nil;
@@ -17986,7 +18052,9 @@ var $author$project$Main$viewBoardStageHtml = F7(
 						}
 					}())));
 	});
-var $author$project$Main$viewGhostButtonHtml = F4(
+var $elm$html$Html$aside = _VirtualDom_node('aside');
+var $elm$html$Html$strong = _VirtualDom_node('strong');
+var $author$project$Game$Screen$viewGhostButtonHtml = F4(
 	function (baseClass, isVisible, onPress, label) {
 		return A2(
 			$elm$html$Html$button,
@@ -18003,13 +18071,13 @@ var $author$project$Main$viewGhostButtonHtml = F4(
 								_Utils_Tuple2('hidden', !isVisible)
 							]))
 					]),
-				$author$project$Main$onClickAttributes(onPress)),
+				$author$project$Game$Screen$onClickAttributes(onPress)),
 			_List_fromArray(
 				[
 					$elm$html$Html$text(label)
 				]));
 	});
-var $author$project$Main$viewPausePanelHtml = function (overlay) {
+var $author$project$Game$Screen$viewPausePanelHtml = function (overlay) {
 	return A2(
 		$elm$html$Html$div,
 		_List_fromArray(
@@ -18078,7 +18146,7 @@ var $author$project$Main$viewPausePanelHtml = function (overlay) {
 												$elm$html$Html$Attributes$type_('button'),
 												A2($elm$html$Html$Attributes$attribute, 'data-elm-command', 'resume')
 											]),
-										$author$project$Main$onClickAttributes(
+										$author$project$Game$Screen$onClickAttributes(
 											$elm$core$Maybe$Just(resumeAction))),
 									_List_fromArray(
 										[
@@ -18091,136 +18159,8 @@ var $author$project$Main$viewPausePanelHtml = function (overlay) {
 				}
 			}()));
 };
-var $author$project$Main$ReplayStepBack = {$: 'ReplayStepBack'};
-var $author$project$Main$ReplayStepForward = {$: 'ReplayStepForward'};
-var $author$project$Main$ReplayToLive = {$: 'ReplayToLive'};
-var $author$project$Main$ReplayToStart = {$: 'ReplayToStart'};
-var $elm$virtual_dom$VirtualDom$style = _VirtualDom_style;
-var $elm$html$Html$Attributes$style = $elm$virtual_dom$VirtualDom$style;
-var $author$project$Main$viewReplayButton = F4(
-	function (enabled, onPress, icon, label) {
-		return A2(
-			$elm$html$Html$button,
-			_Utils_ap(
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$type_('button'),
-						$elm$html$Html$Attributes$disabled(!enabled),
-						A2($elm$html$Html$Attributes$attribute, 'aria-label', label)
-					]),
-				$author$project$Main$onClickAttributes(
-					enabled ? onPress : $elm$core$Maybe$Nothing)),
-			_List_fromArray(
-				[
-					A2(
-					$elm$html$Html$span,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('replay-btn-icon'),
-							A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text(icon)
-						])),
-					A2(
-					$elm$html$Html$span,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('replay-btn-label')
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text(label)
-						]))
-				]));
-	});
-var $author$project$Main$viewReplayHtml = F2(
-	function (replayIndex, moveCount) {
-		var isLive = _Utils_eq(replayIndex, $elm$core$Maybe$Nothing);
-		var currentIndex = A2($elm$core$Maybe$withDefault, moveCount, replayIndex);
-		var label = (!moveCount) ? 'Replay appears once moves are made.' : ('Move ' + ($elm$core$String$fromInt(currentIndex) + (' of ' + ($elm$core$String$fromInt(moveCount) + (isLive ? ' - live board' : '')))));
-		var replayProgress = (moveCount <= 0) ? '0%' : ($elm$core$String$fromFloat((currentIndex / moveCount) * 100) + '%');
-		return A2(
-			$elm$html$Html$div,
-			_List_fromArray(
-				[
-					$elm$html$Html$Attributes$class('board-replay replay')
-				]),
-			_List_fromArray(
-				[
-					A2(
-					$elm$html$Html$h2,
-					_List_Nil,
-					_List_fromArray(
-						[
-							$elm$html$Html$text('Replay')
-						])),
-					A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('replay-controls')
-						]),
-					_List_fromArray(
-						[
-							A4(
-							$author$project$Main$viewReplayButton,
-							moveCount > 0,
-							$elm$core$Maybe$Just($author$project$Main$ReplayToStart),
-							'⏮',
-							'Start'),
-							A4(
-							$author$project$Main$viewReplayButton,
-							moveCount > 0,
-							$elm$core$Maybe$Just($author$project$Main$ReplayStepBack),
-							'◀',
-							'Back'),
-							A4(
-							$author$project$Main$viewReplayButton,
-							moveCount > 0,
-							$elm$core$Maybe$Just($author$project$Main$ReplayStepForward),
-							'▶',
-							'Next'),
-							A4(
-							$author$project$Main$viewReplayButton,
-							moveCount > 0,
-							$elm$core$Maybe$Just($author$project$Main$ReplayToLive),
-							'⏭',
-							'Live')
-						])),
-					A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('replay-progress'),
-							A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-						]),
-					_List_fromArray(
-						[
-							A2(
-							$elm$html$Html$div,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('replay-progress-fill'),
-									A2($elm$html$Html$Attributes$style, 'width', replayProgress)
-								]),
-							_List_Nil)
-						])),
-					A2(
-					$elm$html$Html$p,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$id('replayText')
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text(label)
-						]))
-				]));
-	});
 var $elm$html$Html$h3 = _VirtualDom_node('h3');
-var $author$project$Main$viewRoundSummaryHtml = F4(
+var $author$project$Game$Screen$viewRoundSummaryHtml = F4(
 	function (winnerName, blueScore, redScore, onNewRound) {
 		return A2(
 			$elm$html$Html$section,
@@ -18258,10 +18198,10 @@ var $author$project$Main$viewRoundSummaryHtml = F4(
 							$elm$html$Html$text(
 							'Score: Blue ' + ($elm$core$String$fromInt(blueScore) + (' - Red ' + $elm$core$String$fromInt(redScore))))
 						])),
-					A4($author$project$Main$viewGhostButtonHtml, 'elm-match-continue', true, onNewRound, 'Continue / New Round')
+					A4($author$project$Game$Screen$viewGhostButtonHtml, 'elm-match-continue', true, onNewRound, 'Continue / New Round')
 				]));
 	});
-var $author$project$Main$shareIconSvg = A2(
+var $author$project$Game$Screen$shareIconSvg = A2(
 	$elm$svg$Svg$svg,
 	_List_fromArray(
 		[
@@ -18325,7 +18265,7 @@ var $author$project$Main$shareIconSvg = A2(
 				]),
 			_List_Nil)
 		]));
-var $author$project$Main$viewShareIconButtonHtml = F3(
+var $author$project$Game$Screen$viewShareIconButtonHtml = F3(
 	function (className, onPress, ariaLabel) {
 		return A2(
 			$elm$html$Html$button,
@@ -18345,11 +18285,11 @@ var $author$project$Main$viewShareIconButtonHtml = F3(
 						_Utils_eq(onPress, $elm$core$Maybe$Nothing)),
 						A2($elm$html$Html$Attributes$attribute, 'aria-label', ariaLabel)
 					]),
-				$author$project$Main$onClickAttributes(onPress)),
+				$author$project$Game$Screen$onClickAttributes(onPress)),
 			_List_fromArray(
-				[$author$project$Main$shareIconSvg]));
+				[$author$project$Game$Screen$shareIconSvg]));
 	});
-var $author$project$Main$viewSquareIconButtonHtml = F4(
+var $author$project$Game$Screen$viewSquareIconButtonHtml = F4(
 	function (className, onPress, icon, ariaLabel) {
 		return A2(
 			$elm$html$Html$button,
@@ -18373,7 +18313,7 @@ var $author$project$Main$viewSquareIconButtonHtml = F4(
 						'data-elm-command',
 						(ariaLabel === 'Pause game') ? 'pause' : ((ariaLabel === 'Resume game') ? 'resume' : ''))
 					]),
-				$author$project$Main$onClickAttributes(onPress)),
+				$author$project$Game$Screen$onClickAttributes(onPress)),
 			_List_fromArray(
 				[
 					A2(
@@ -18388,7 +18328,347 @@ var $author$project$Main$viewSquareIconButtonHtml = F4(
 						]))
 				]));
 	});
-var $author$project$Main$viewTimerPillHtml = F2(
+var $author$project$Game$Screen$viewDesktopMatchPanelHtml = F2(
+	function (config, render) {
+		return A2(
+			$elm$html$Html$aside,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('side mobile-page active'),
+					A2($elm$html$Html$Attributes$attribute, 'data-mobile-page', 'match')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('card scoreboard elm-match-panel')
+						]),
+					_Utils_ap(
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('elm-match-heading')
+									]),
+								_List_fromArray(
+									[
+										A2(
+										$elm$html$Html$h2,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('elm-match-heading-title')
+											]),
+										_List_fromArray(
+											[
+												$elm$html$Html$text('Match')
+											])),
+										A3($author$project$Game$Screen$viewShareIconButtonHtml, 'elm-match-icon share elm-match-share-corner', config.shareAction, 'Share board')
+									])),
+								A2(
+								$elm$html$Html$p,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('elm-match-subtitle')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text(config.matchSubtitle)
+									])),
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$id('status')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text(config.statusText)
+									])),
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('players score-strip'),
+										A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Room score')
+									]),
+								_List_fromArray(
+									[
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('score-name blue-name')
+											]),
+										_List_fromArray(
+											[
+												A2(
+												$elm$html$Html$span,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('dot blue')
+													]),
+												_List_Nil),
+												A2(
+												$elm$html$Html$strong,
+												_List_Nil,
+												_List_fromArray(
+													[
+														$elm$html$Html$text(render.blueName)
+													]))
+											])),
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('score-spacer'),
+												A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+											]),
+										_List_Nil),
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('score-name red-name')
+											]),
+										_List_fromArray(
+											[
+												A2(
+												$elm$html$Html$strong,
+												_List_Nil,
+												_List_fromArray(
+													[
+														$elm$html$Html$text(render.redName)
+													])),
+												A2(
+												$elm$html$Html$span,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('dot red')
+													]),
+												_List_Nil)
+											])),
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('score-number blue-score')
+											]),
+										_List_fromArray(
+											[
+												$elm$html$Html$text(
+												$elm$core$String$fromInt(render.blueScore))
+											])),
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('score-dash')
+											]),
+										_List_fromArray(
+											[
+												$elm$html$Html$text('-')
+											])),
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('score-number red-score')
+											]),
+										_List_fromArray(
+											[
+												$elm$html$Html$text(
+												$elm$core$String$fromInt(render.redScore))
+											]))
+									])),
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('elm-match-actions')
+									]),
+								_List_fromArray(
+									[
+										A4($author$project$Game$Screen$viewSquareIconButtonHtml, 'elm-match-icon danger', config.leaveAction, '✕', 'Leave game'),
+										A4(
+										$author$project$Game$Screen$viewSquareIconButtonHtml,
+										'elm-match-icon',
+										config.pauseAction,
+										config.isPaused ? '▶' : '⏸',
+										'Pause game'),
+										A4($author$project$Game$Screen$viewSquareIconButtonHtml, 'elm-match-icon success', config.newRoundAction, '↺', 'Start new round')
+									]))
+							]),
+						_Utils_ap(
+							function () {
+								var _v0 = config.pauseOverlay;
+								if (_v0.$ === 'Just') {
+									var overlay = _v0.a;
+									return _List_fromArray(
+										[
+											$author$project$Game$Screen$viewPausePanelHtml(overlay)
+										]);
+								} else {
+									return _List_Nil;
+								}
+							}(),
+							_Utils_ap(
+								function () {
+									var _v1 = render.winnerName;
+									if (_v1.$ === 'Just') {
+										var name = _v1.a;
+										return _List_fromArray(
+											[
+												A4($author$project$Game$Screen$viewRoundSummaryHtml, name, render.blueScore, render.redScore, config.newRoundAction)
+											]);
+									} else {
+										return _List_Nil;
+									}
+								}(),
+								_List_fromArray(
+									[
+										(config.showSeatActions && (config.showJoinBlue || config.showJoinRed)) ? A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('seat-actions')
+											]),
+										_List_fromArray(
+											[
+												A4($author$project$Game$Screen$viewGhostButtonHtml, 'ghost', config.showJoinBlue, render.joinBlueAction, 'Join Blue'),
+												A4($author$project$Game$Screen$viewGhostButtonHtml, 'ghost', config.showJoinRed, render.joinRedAction, 'Join Red')
+											])) : $elm$html$Html$text('')
+									])))))
+				]));
+	});
+var $elm$virtual_dom$VirtualDom$style = _VirtualDom_style;
+var $elm$html$Html$Attributes$style = $elm$virtual_dom$VirtualDom$style;
+var $author$project$Game$Screen$viewReplayButton = F4(
+	function (enabled, onPress, icon, label) {
+		return A2(
+			$elm$html$Html$button,
+			_Utils_ap(
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$type_('button'),
+						$elm$html$Html$Attributes$disabled(!enabled),
+						A2($elm$html$Html$Attributes$attribute, 'aria-label', label)
+					]),
+				$author$project$Game$Screen$onClickAttributes(
+					enabled ? onPress : $elm$core$Maybe$Nothing)),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('replay-btn-icon'),
+							A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(icon)
+						])),
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('replay-btn-label')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(label)
+						]))
+				]));
+	});
+var $author$project$Game$Screen$viewReplayHtml = F3(
+	function (actions, replayIndex, moveCount) {
+		var isLive = _Utils_eq(replayIndex, $elm$core$Maybe$Nothing);
+		var currentIndex = A2($elm$core$Maybe$withDefault, moveCount, replayIndex);
+		var label = (!moveCount) ? 'Replay appears once moves are made.' : ('Move ' + ($elm$core$String$fromInt(currentIndex) + (' of ' + ($elm$core$String$fromInt(moveCount) + (isLive ? ' - live board' : '')))));
+		var replayProgress = (moveCount <= 0) ? '0%' : ($elm$core$String$fromFloat((currentIndex / moveCount) * 100) + '%');
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('board-replay replay')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$h2,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Replay')
+						])),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('replay-controls')
+						]),
+					_List_fromArray(
+						[
+							A4(
+							$author$project$Game$Screen$viewReplayButton,
+							moveCount > 0,
+							$elm$core$Maybe$Just(actions.toStart),
+							'⏮',
+							'Start'),
+							A4(
+							$author$project$Game$Screen$viewReplayButton,
+							moveCount > 0,
+							$elm$core$Maybe$Just(actions.stepBack),
+							'◀',
+							'Back'),
+							A4(
+							$author$project$Game$Screen$viewReplayButton,
+							moveCount > 0,
+							$elm$core$Maybe$Just(actions.stepForward),
+							'▶',
+							'Next'),
+							A4(
+							$author$project$Game$Screen$viewReplayButton,
+							moveCount > 0,
+							$elm$core$Maybe$Just(actions.toLive),
+							'⏭',
+							'Live')
+						])),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('replay-progress'),
+							A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('replay-progress-fill'),
+									A2($elm$html$Html$Attributes$style, 'width', replayProgress)
+								]),
+							_List_Nil)
+						])),
+					A2(
+					$elm$html$Html$p,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$id('replayText')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(label)
+						]))
+				]));
+	});
+var $author$project$Game$Screen$viewTimerPillHtml = F2(
 	function (timerSecs, timerRemainingSecs) {
 		if (timerSecs.$ === 'Just') {
 			var secs = timerSecs.a;
@@ -18427,378 +18707,62 @@ var $author$project$Main$viewTimerPillHtml = F2(
 			return $elm$html$Html$text('');
 		}
 	});
-var $author$project$Main$turnOwnerName = F2(
-	function (board, turn) {
-		var _v0 = $author$project$Main$normalizeSeatId(turn);
-		switch (_v0) {
-			case 'blue':
-				return A2(
-					$elm$core$Maybe$withDefault,
-					'Blue',
+var $author$project$Game$Screen$viewDesktopBoardScreenHtml = F3(
+	function (normalizeSeatId, config, render) {
+		return A2(
+			$elm$html$Html$section,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('game-layout')
+				]),
+			_List_fromArray(
+				[
 					A2(
-						$elm$core$Maybe$map,
-						function ($) {
-							return $.displayName;
-						},
-						board.blue.player));
-			case 'red':
-				return A2(
-					$elm$core$Maybe$withDefault,
-					'Red',
-					A2(
-						$elm$core$Maybe$map,
-						function ($) {
-							return $.displayName;
-						},
-						board.red.player));
-			default:
-				return turn;
-		}
-	});
-var $author$project$Main$winnerDisplayName = F2(
-	function (board, winnerId) {
-		return A2($author$project$Main$turnOwnerName, board, winnerId);
-	});
-var $author$project$Main$viewDesktopBoardScreenHtml = function (config) {
-	var session = config.board.currentSession;
-	var round = A2(
-		$elm$core$Maybe$andThen,
-		function ($) {
-			return $.round;
-		},
-		session);
-	var winnerName = config.showWinnerOverlay ? A2(
-		$elm$core$Maybe$map,
-		$author$project$Main$winnerDisplayName(config.board),
-		A2(
-			$elm$core$Maybe$andThen,
-			function ($) {
-				return $.winner;
-			},
-			round)) : $elm$core$Maybe$Nothing;
-	var redScore = A2(
-		$elm$core$Maybe$withDefault,
-		0,
-		A2(
-			$elm$core$Maybe$map,
-			A2(
-				$elm$core$Basics$composeR,
-				function ($) {
-					return $.score;
-				},
-				function ($) {
-					return $.red;
-				}),
-			session));
-	var redName = A2(
-		$elm$core$Maybe$withDefault,
-		'Red',
-		A2(
-			$elm$core$Maybe$map,
-			function ($) {
-				return $.displayName;
-			},
-			config.board.red.player));
-	var blueScore = A2(
-		$elm$core$Maybe$withDefault,
-		0,
-		A2(
-			$elm$core$Maybe$map,
-			A2(
-				$elm$core$Basics$composeR,
-				function ($) {
-					return $.score;
-				},
-				function ($) {
-					return $.blue;
-				}),
-			session));
-	var blueName = A2(
-		$elm$core$Maybe$withDefault,
-		'Blue',
-		A2(
-			$elm$core$Maybe$map,
-			function ($) {
-				return $.displayName;
-			},
-			config.board.blue.player));
-	return A2(
-		$elm$html$Html$section,
-		_List_fromArray(
-			[
-				$elm$html$Html$Attributes$class('game-layout')
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('board-card mobile-page active'),
-						A2($elm$html$Html$Attributes$attribute, 'data-mobile-page', 'play')
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$id('playStatus'),
-								$elm$html$Html$Attributes$class('play-status')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(config.statusText)
-							])),
-						A2($author$project$Main$viewTimerPillHtml, config.timerSecs, config.timerRemainingSecs),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$classList(
-								_List_fromArray(
-									[
-										_Utils_Tuple2('turn-indicator', true),
-										_Utils_Tuple2('red', config.turnIndicatorIsRed)
-									]))
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(config.turnIndicatorText)
-							])),
-						A7($author$project$Main$viewBoardStageHtml, true, config, blueName, redName, blueScore, redScore, winnerName),
-						A2($author$project$Main$viewReplayHtml, config.replayIndex, config.moveCount)
-					])),
-				A2(
-				$elm$html$Html$aside,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('side mobile-page active'),
-						A2($elm$html$Html$Attributes$attribute, 'data-mobile-page', 'match')
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('card scoreboard elm-match-panel')
-							]),
-						_Utils_ap(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('board-card mobile-page active'),
+							A2($elm$html$Html$Attributes$attribute, 'data-mobile-page', 'play')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$div,
 							_List_fromArray(
 								[
-									A2(
-									$elm$html$Html$div,
+									$elm$html$Html$Attributes$id('playStatus'),
+									$elm$html$Html$Attributes$class('play-status')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(config.statusText)
+								])),
+							A2($author$project$Game$Screen$viewTimerPillHtml, config.timerSecs, config.timerRemainingSecs),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$classList(
 									_List_fromArray(
 										[
-											$elm$html$Html$Attributes$class('elm-match-heading')
-										]),
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$h2,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('elm-match-heading-title')
-												]),
-											_List_fromArray(
-												[
-													$elm$html$Html$text('Match')
-												])),
-											A3($author$project$Main$viewShareIconButtonHtml, 'elm-match-icon share elm-match-share-corner', config.shareAction, 'Share board')
-										])),
-									A2(
-									$elm$html$Html$p,
-									_List_fromArray(
-										[
-											$elm$html$Html$Attributes$class('elm-match-subtitle')
-										]),
-									_List_fromArray(
-										[
-											$elm$html$Html$text(config.matchSubtitle)
-										])),
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											$elm$html$Html$Attributes$id('status')
-										]),
-									_List_fromArray(
-										[
-											$elm$html$Html$text(config.statusText)
-										])),
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											$elm$html$Html$Attributes$class('players score-strip'),
-											A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Room score')
-										]),
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$div,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('score-name blue-name')
-												]),
-											_List_fromArray(
-												[
-													A2(
-													$elm$html$Html$span,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('dot blue')
-														]),
-													_List_Nil),
-													A2(
-													$elm$html$Html$strong,
-													_List_Nil,
-													_List_fromArray(
-														[
-															$elm$html$Html$text(blueName)
-														]))
-												])),
-											A2(
-											$elm$html$Html$div,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('score-spacer'),
-													A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-												]),
-											_List_Nil),
-											A2(
-											$elm$html$Html$div,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('score-name red-name')
-												]),
-											_List_fromArray(
-												[
-													A2(
-													$elm$html$Html$strong,
-													_List_Nil,
-													_List_fromArray(
-														[
-															$elm$html$Html$text(redName)
-														])),
-													A2(
-													$elm$html$Html$span,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('dot red')
-														]),
-													_List_Nil)
-												])),
-											A2(
-											$elm$html$Html$div,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('score-number blue-score')
-												]),
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													$elm$core$String$fromInt(blueScore))
-												])),
-											A2(
-											$elm$html$Html$div,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('score-dash')
-												]),
-											_List_fromArray(
-												[
-													$elm$html$Html$text('-')
-												])),
-											A2(
-											$elm$html$Html$div,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('score-number red-score')
-												]),
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													$elm$core$String$fromInt(redScore))
-												]))
-										])),
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											$elm$html$Html$Attributes$class('elm-match-actions')
-										]),
-									_List_fromArray(
-										[
-											A4($author$project$Main$viewSquareIconButtonHtml, 'elm-match-icon danger', config.leaveAction, '✕', 'Leave game'),
-											A4(
-											$author$project$Main$viewSquareIconButtonHtml,
-											'elm-match-icon',
-											config.pauseAction,
-											config.isPaused ? '▶' : '⏸',
-											'Pause game'),
-											A4($author$project$Main$viewSquareIconButtonHtml, 'elm-match-icon success', config.newRoundAction, '↺', 'Start new round')
+											_Utils_Tuple2('turn-indicator', true),
+											_Utils_Tuple2('red', config.turnIndicatorIsRed)
 										]))
 								]),
-							_Utils_ap(
-								function () {
-									var _v0 = config.pauseOverlay;
-									if (_v0.$ === 'Just') {
-										var overlay = _v0.a;
-										return _List_fromArray(
-											[
-												$author$project$Main$viewPausePanelHtml(overlay)
-											]);
-									} else {
-										return _List_Nil;
-									}
-								}(),
-								_Utils_ap(
-									function () {
-										if (winnerName.$ === 'Just') {
-											var name = winnerName.a;
-											return _List_fromArray(
-												[
-													A4($author$project$Main$viewRoundSummaryHtml, name, blueScore, redScore, config.newRoundAction)
-												]);
-										} else {
-											return _List_Nil;
-										}
-									}(),
-									_List_fromArray(
-										[
-											(config.showSeatActions && (config.showJoinBlue || config.showJoinRed)) ? A2(
-											$elm$html$Html$div,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('seat-actions')
-												]),
-											_List_fromArray(
-												[
-													A4(
-													$author$project$Main$viewGhostButtonHtml,
-													'ghost',
-													config.showJoinBlue,
-													$elm$core$Maybe$Just(
-														$author$project$Main$ClaimSeat('blue')),
-													'Join Blue'),
-													A4(
-													$author$project$Main$viewGhostButtonHtml,
-													'ghost',
-													config.showJoinRed,
-													$elm$core$Maybe$Just(
-														$author$project$Main$ClaimSeat('red')),
-													'Join Red')
-												])) : $elm$html$Html$text('')
-										])))))
-					]))
-			]));
-};
+							_List_fromArray(
+								[
+									$elm$html$Html$text(config.turnIndicatorText)
+								])),
+							A4($author$project$Game$Screen$viewBoardStageHtml, normalizeSeatId, true, config, render),
+							A3($author$project$Game$Screen$viewReplayHtml, render.replayActions, config.replayIndex, config.moveCount)
+						])),
+					A2($author$project$Game$Screen$viewDesktopMatchPanelHtml, config, render)
+				]));
+	});
 var $mdgriffith$elm_ui$Internal$Flag$overflow = $mdgriffith$elm_ui$Internal$Flag$flag(20);
 var $mdgriffith$elm_ui$Element$clip = A2($mdgriffith$elm_ui$Internal$Model$Class, $mdgriffith$elm_ui$Internal$Flag$overflow, $mdgriffith$elm_ui$Internal$Style$classes.clip);
 var $mdgriffith$elm_ui$Element$fillPortion = $mdgriffith$elm_ui$Internal$Model$Fill;
-var $author$project$Main$mobileCard = function (children) {
+var $author$project$Game$Screen$mobileCard = function (children) {
 	return A2(
 		$mdgriffith$elm_ui$Element$column,
 		_List_fromArray(
@@ -18818,7 +18782,7 @@ var $author$project$Main$mobileCard = function (children) {
 			]),
 		children);
 };
-var $author$project$Main$viewMobileReplayButton = F4(
+var $author$project$Game$Screen$viewMobileReplayButton = F4(
 	function (enabled, onPress, icon, label) {
 		return A2(
 			$mdgriffith$elm_ui$Element$Input$button,
@@ -18848,12 +18812,12 @@ var $author$project$Main$viewMobileReplayButton = F4(
 				onPress: enabled ? onPress : $elm$core$Maybe$Nothing
 			});
 	});
-var $author$project$Main$viewMobileReplayCard = F2(
-	function (replayIndex, moveCount) {
+var $author$project$Game$Screen$viewMobileReplayCard = F3(
+	function (actions, replayIndex, moveCount) {
 		var currentIndex = A2($elm$core$Maybe$withDefault, moveCount, replayIndex);
 		var label = (!moveCount) ? 'Replay appears once moves are made.' : ('Move ' + ($elm$core$String$fromInt(currentIndex) + (' of ' + ($elm$core$String$fromInt(moveCount) + (_Utils_eq(replayIndex, $elm$core$Maybe$Nothing) ? ' - live board' : '')))));
 		var progress = (moveCount <= 0) ? 0 : $elm$core$Basics$round((currentIndex / moveCount) * 100);
-		return $author$project$Main$mobileCard(
+		return $author$project$Game$Screen$mobileCard(
 			_List_fromArray(
 				[
 					A2(
@@ -18876,27 +18840,27 @@ var $author$project$Main$viewMobileReplayCard = F2(
 					_List_fromArray(
 						[
 							A4(
-							$author$project$Main$viewMobileReplayButton,
+							$author$project$Game$Screen$viewMobileReplayButton,
 							moveCount > 0,
-							$elm$core$Maybe$Just($author$project$Main$ReplayToStart),
+							$elm$core$Maybe$Just(actions.toStart),
 							'⏮',
 							'Start'),
 							A4(
-							$author$project$Main$viewMobileReplayButton,
+							$author$project$Game$Screen$viewMobileReplayButton,
 							moveCount > 0,
-							$elm$core$Maybe$Just($author$project$Main$ReplayStepBack),
+							$elm$core$Maybe$Just(actions.stepBack),
 							'◀',
 							'Back'),
 							A4(
-							$author$project$Main$viewMobileReplayButton,
+							$author$project$Game$Screen$viewMobileReplayButton,
 							moveCount > 0,
-							$elm$core$Maybe$Just($author$project$Main$ReplayStepForward),
+							$elm$core$Maybe$Just(actions.stepForward),
 							'▶',
 							'Next'),
 							A4(
-							$author$project$Main$viewMobileReplayButton,
+							$author$project$Game$Screen$viewMobileReplayButton,
 							moveCount > 0,
-							$elm$core$Maybe$Just($author$project$Main$ReplayToLive),
+							$elm$core$Maybe$Just(actions.toLive),
 							'⏭',
 							'Live')
 						])),
@@ -18951,7 +18915,7 @@ var $mdgriffith$elm_ui$Element$Font$letterSpacing = function (offset) {
 			'letter-spacing',
 			$elm$core$String$fromFloat(offset) + 'px'));
 };
-var $author$project$Main$viewMobileActionButton = F4(
+var $author$project$Game$Screen$viewMobileActionButton = F4(
 	function (isDanger, msg, icon, label) {
 		return A2(
 			$mdgriffith$elm_ui$Element$Input$button,
@@ -18986,7 +18950,7 @@ var $author$project$Main$viewMobileActionButton = F4(
 				onPress: $elm$core$Maybe$Just(msg)
 			});
 	});
-var $author$project$Main$viewMobileJoinSeatButton = F2(
+var $author$project$Game$Screen$viewMobileJoinSeatButton = F2(
 	function (seat, msg) {
 		var seatLabel = (seat === 'red') ? 'Red' : 'Blue';
 		var dotColor = (seat === 'red') ? A3($mdgriffith$elm_ui$Element$rgb255, 255, 88, 80) : A3($mdgriffith$elm_ui$Element$rgb255, 58, 151, 255);
@@ -19033,7 +18997,7 @@ var $author$project$Main$viewMobileJoinSeatButton = F2(
 				onPress: $elm$core$Maybe$Just(msg)
 			});
 	});
-var $author$project$Main$viewMobilePrimaryActionButton = F3(
+var $author$project$Game$Screen$viewMobilePrimaryActionButton = F3(
 	function (msg, icon, label) {
 		return A2(
 			$mdgriffith$elm_ui$Element$Input$button,
@@ -19061,7 +19025,7 @@ var $author$project$Main$viewMobilePrimaryActionButton = F3(
 			});
 	});
 var $mdgriffith$elm_ui$Element$clipX = A2($mdgriffith$elm_ui$Internal$Model$Class, $mdgriffith$elm_ui$Internal$Flag$overflow, $mdgriffith$elm_ui$Internal$Style$classes.clipX);
-var $author$project$Main$viewMobileEllipsisText = F3(
+var $author$project$Game$Screen$viewMobileEllipsisText = F3(
 	function (alignEnd, size, label) {
 		return A2(
 			$mdgriffith$elm_ui$Element$el,
@@ -19087,7 +19051,7 @@ var $author$project$Main$viewMobileEllipsisText = F3(
 				]),
 			$mdgriffith$elm_ui$Element$text(label));
 	});
-var $author$project$Main$viewMobileScorePill = F3(
+var $author$project$Game$Screen$viewMobileScorePill = F3(
 	function (color, name, score) {
 		var scoreRow = (color === 'blue') ? A2(
 			$mdgriffith$elm_ui$Element$row,
@@ -19146,7 +19110,7 @@ var $author$project$Main$viewMobileScorePill = F3(
 							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 							$mdgriffith$elm_ui$Element$alignRight
 						]),
-					A3($author$project$Main$viewMobileEllipsisText, true, 12, name)),
+					A3($author$project$Game$Screen$viewMobileEllipsisText, true, 12, name)),
 					A2(
 					$mdgriffith$elm_ui$Element$el,
 					_List_fromArray(
@@ -19181,7 +19145,7 @@ var $author$project$Main$viewMobileScorePill = F3(
 						[
 							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
 						]),
-					A3($author$project$Main$viewMobileEllipsisText, false, 12, name))
+					A3($author$project$Game$Screen$viewMobileEllipsisText, false, 12, name))
 				]));
 		return A2(
 			$mdgriffith$elm_ui$Element$column,
@@ -19203,7 +19167,7 @@ var $author$project$Main$viewMobileScorePill = F3(
 			_List_fromArray(
 				[nameRow, scoreRow]));
 	});
-var $author$project$Main$viewMobileTimerChip = F2(
+var $author$project$Game$Screen$viewMobileTimerChip = F2(
 	function (timerSecs, timerRemainingSecs) {
 		if (timerSecs.$ === 'Just') {
 			var secs = timerSecs.a;
@@ -19251,7 +19215,7 @@ var $author$project$Main$viewMobileTimerChip = F2(
 			return $mdgriffith$elm_ui$Element$none;
 		}
 	});
-var $author$project$Main$viewShareMobileButton = function (shareMsg) {
+var $author$project$Game$Screen$viewShareMobileButton = function (shareMsg) {
 	return A2(
 		$mdgriffith$elm_ui$Element$Input$button,
 		_List_fromArray(
@@ -19276,7 +19240,7 @@ var $author$project$Main$viewShareMobileButton = function (shareMsg) {
 				$mdgriffith$elm_ui$Element$el,
 				_List_fromArray(
 					[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-				$mdgriffith$elm_ui$Element$html($author$project$Main$shareIconSvg)),
+				$mdgriffith$elm_ui$Element$html($author$project$Game$Screen$shareIconSvg)),
 			onPress: $elm$core$Maybe$Just(shareMsg)
 		});
 };
@@ -19468,9 +19432,9 @@ var $mdgriffith$elm_ui$Element$wrappedRow = F2(
 			}
 		}
 	});
-var $author$project$Main$viewMobileTopCard = F6(
-	function (config, statusBanner, blueName, redName, blueScore, redScore) {
-		return (!_Utils_eq(config.newRoundAction, $elm$core$Maybe$Nothing)) ? $author$project$Main$mobileCard(
+var $author$project$Game$Screen$viewMobileTopCard = F2(
+	function (config, render) {
+		return (!_Utils_eq(config.newRoundAction, $elm$core$Maybe$Nothing)) ? $author$project$Game$Screen$mobileCard(
 			_List_fromArray(
 				[
 					A2(
@@ -19515,8 +19479,8 @@ var $author$project$Main$viewMobileTopCard = F6(
 						]),
 					_List_fromArray(
 						[
-							A3($author$project$Main$viewMobileScorePill, 'blue', blueName, blueScore),
-							A3($author$project$Main$viewMobileScorePill, 'red', redName, redScore)
+							A3($author$project$Game$Screen$viewMobileScorePill, 'blue', render.blueName, render.blueScore),
+							A3($author$project$Game$Screen$viewMobileScorePill, 'red', render.redName, render.redScore)
 						])),
 					A2(
 					$mdgriffith$elm_ui$Element$row,
@@ -19533,17 +19497,17 @@ var $author$project$Main$viewMobileTopCard = F6(
 								A2(
 								$elm$core$Maybe$map,
 								function (msg) {
-									return A3($author$project$Main$viewMobilePrimaryActionButton, msg, '▶', 'Continue');
+									return A3($author$project$Game$Screen$viewMobilePrimaryActionButton, msg, '▶', 'Continue');
 								},
 								config.newRoundAction),
 								A2(
 								$elm$core$Maybe$map,
 								function (msg) {
-									return A4($author$project$Main$viewMobileActionButton, true, msg, '✕', 'Leave');
+									return A4($author$project$Game$Screen$viewMobileActionButton, true, msg, '✕', 'Leave');
 								},
 								config.leaveAction)
 							])))
-				])) : $author$project$Main$mobileCard(
+				])) : $author$project$Game$Screen$mobileCard(
 			_List_fromArray(
 				[
 					A2(
@@ -19555,7 +19519,7 @@ var $author$project$Main$viewMobileTopCard = F6(
 						]),
 					_List_fromArray(
 						[
-							A2($author$project$Main$viewMobileTimerChip, config.timerSecs, config.timerRemainingSecs),
+							A2($author$project$Game$Screen$viewMobileTimerChip, config.timerSecs, config.timerRemainingSecs),
 							A2(
 							$mdgriffith$elm_ui$Element$el,
 							_List_fromArray(
@@ -19590,7 +19554,7 @@ var $author$project$Main$viewMobileTopCard = F6(
 						_List_Nil,
 						_List_fromArray(
 							[
-								$mdgriffith$elm_ui$Element$text(statusBanner)
+								$mdgriffith$elm_ui$Element$text(render.statusBanner)
 							]))),
 					A2(
 					$mdgriffith$elm_ui$Element$row,
@@ -19602,8 +19566,8 @@ var $author$project$Main$viewMobileTopCard = F6(
 						]),
 					_List_fromArray(
 						[
-							A3($author$project$Main$viewMobileScorePill, 'blue', blueName, blueScore),
-							A3($author$project$Main$viewMobileScorePill, 'red', redName, redScore)
+							A3($author$project$Game$Screen$viewMobileScorePill, 'blue', render.blueName, render.blueScore),
+							A3($author$project$Game$Screen$viewMobileScorePill, 'red', render.redName, render.redScore)
 						])),
 					A2(
 					$mdgriffith$elm_ui$Element$wrappedRow,
@@ -19617,37 +19581,30 @@ var $author$project$Main$viewMobileTopCard = F6(
 						$elm$core$Basics$identity,
 						_List_fromArray(
 							[
-								(config.showSeatActions && config.showJoinBlue) ? $elm$core$Maybe$Just(
 								A2(
-									$author$project$Main$viewMobileJoinSeatButton,
-									'blue',
-									$author$project$Main$ClaimSeat('blue'))) : $elm$core$Maybe$Nothing,
-								(config.showSeatActions && config.showJoinRed) ? $elm$core$Maybe$Just(
+								$elm$core$Maybe$map,
+								$author$project$Game$Screen$viewMobileJoinSeatButton('blue'),
+								render.joinBlueAction),
 								A2(
-									$author$project$Main$viewMobileJoinSeatButton,
-									'red',
-									$author$project$Main$ClaimSeat('red'))) : $elm$core$Maybe$Nothing,
+								$elm$core$Maybe$map,
+								$author$project$Game$Screen$viewMobileJoinSeatButton('red'),
+								render.joinRedAction),
 								A2(
 								$elm$core$Maybe$map,
 								function (msg) {
 									return A4(
-										$author$project$Main$viewMobileActionButton,
+										$author$project$Game$Screen$viewMobileActionButton,
 										false,
 										msg,
 										config.isPaused ? '▶' : '⏸',
 										config.isPaused ? 'Resume' : 'Pause');
 								},
 								config.pauseAction),
+								A2($elm$core$Maybe$map, $author$project$Game$Screen$viewShareMobileButton, config.shareAction),
 								A2(
 								$elm$core$Maybe$map,
 								function (msg) {
-									return $author$project$Main$viewShareMobileButton(msg);
-								},
-								config.shareAction),
-								A2(
-								$elm$core$Maybe$map,
-								function (msg) {
-									return A4($author$project$Main$viewMobileActionButton, true, msg, '✕', 'Leave');
+									return A4($author$project$Game$Screen$viewMobileActionButton, true, msg, '✕', 'Leave');
 								},
 								config.leaveAction)
 							]))),
@@ -19662,14 +19619,80 @@ var $author$project$Main$viewMobileTopCard = F6(
 									$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
 								]),
 							$mdgriffith$elm_ui$Element$html(
-								$author$project$Main$viewPausePanelHtml(overlay)));
+								$author$project$Game$Screen$viewPausePanelHtml(overlay)));
 					} else {
 						return $mdgriffith$elm_ui$Element$none;
 					}
 				}()
 				]));
 	});
-var $author$project$Main$viewMobileBoardScreen = function (config) {
+var $author$project$Game$Screen$viewMobileBoardScreen = F3(
+	function (normalizeSeatId, config, render) {
+		return A2(
+			$mdgriffith$elm_ui$Element$column,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					$mdgriffith$elm_ui$Element$spacing(12)
+				]),
+			_List_fromArray(
+				[
+					A2($author$project$Game$Screen$viewMobileTopCard, config, render),
+					A2(
+					$mdgriffith$elm_ui$Element$el,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+							$mdgriffith$elm_ui$Element$centerX
+						]),
+					$mdgriffith$elm_ui$Element$html(
+						A4($author$project$Game$Screen$viewBoardStageHtml, normalizeSeatId, true, config, render))),
+					A3($author$project$Game$Screen$viewMobileReplayCard, render.replayActions, config.replayIndex, config.moveCount)
+				]));
+	});
+var $author$project$Game$Screen$viewBoardScreenHtml = F3(
+	function (normalizeSeatId, config, render) {
+		return config.isCompactLayout ? A2(
+			$mdgriffith$elm_ui$Element$layout,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
+				]),
+			A3($author$project$Game$Screen$viewMobileBoardScreen, normalizeSeatId, config, render)) : A3($author$project$Game$Screen$viewDesktopBoardScreenHtml, normalizeSeatId, config, render);
+	});
+var $author$project$Main$turnOwnerName = F2(
+	function (board, turn) {
+		var _v0 = $author$project$Main$normalizeSeatId(turn);
+		switch (_v0) {
+			case 'blue':
+				return A2(
+					$elm$core$Maybe$withDefault,
+					'Blue',
+					A2(
+						$elm$core$Maybe$map,
+						function ($) {
+							return $.displayName;
+						},
+						board.blue.player));
+			case 'red':
+				return A2(
+					$elm$core$Maybe$withDefault,
+					'Red',
+					A2(
+						$elm$core$Maybe$map,
+						function ($) {
+							return $.displayName;
+						},
+						board.red.player));
+			default:
+				return turn;
+		}
+	});
+var $author$project$Main$winnerDisplayName = F2(
+	function (board, winnerId) {
+		return A2($author$project$Main$turnOwnerName, board, winnerId);
+	});
+var $author$project$Main$viewBoardScreenHtml = function (config) {
 	var session = config.board.currentSession;
 	var round = A2(
 		$elm$core$Maybe$andThen,
@@ -19740,36 +19763,25 @@ var $author$project$Main$viewMobileBoardScreen = function (config) {
 				return $.displayName;
 			},
 			config.board.blue.player));
-	return A2(
-		$mdgriffith$elm_ui$Element$column,
-		_List_fromArray(
-			[
-				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-				$mdgriffith$elm_ui$Element$spacing(12)
-			]),
-		_List_fromArray(
-			[
-				A6($author$project$Main$viewMobileTopCard, config, statusBanner, blueName, redName, blueScore, redScore),
-				A2(
-				$mdgriffith$elm_ui$Element$el,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-						$mdgriffith$elm_ui$Element$centerX
-					]),
-				$mdgriffith$elm_ui$Element$html(
-					A7($author$project$Main$viewBoardStageHtml, true, config, blueName, redName, blueScore, redScore, winnerName))),
-				A2($author$project$Main$viewMobileReplayCard, config.replayIndex, config.moveCount)
-			]));
-};
-var $author$project$Main$viewBoardScreenHtml = function (config) {
-	return config.isCompactLayout ? A2(
-		$mdgriffith$elm_ui$Element$layout,
-		_List_fromArray(
-			[
-				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
-			]),
-		$author$project$Main$viewMobileBoardScreen(config)) : $author$project$Main$viewDesktopBoardScreenHtml(config);
+	return A3(
+		$author$project$Game$Screen$viewBoardScreenHtml,
+		$author$project$Main$normalizeSeatId,
+		config,
+		{
+			blueName: blueName,
+			blueScore: blueScore,
+			boardView: A5($author$project$Board$View$viewBoard, $author$project$Main$ClickLegalMove, config.ownSeat, config.replayIndex, config.boardFlipped, config.board),
+			joinBlueAction: (config.showSeatActions && config.showJoinBlue) ? $elm$core$Maybe$Just(
+				$author$project$Main$ClaimSeat('blue')) : $elm$core$Maybe$Nothing,
+			joinRedAction: (config.showSeatActions && config.showJoinRed) ? $elm$core$Maybe$Just(
+				$author$project$Main$ClaimSeat('red')) : $elm$core$Maybe$Nothing,
+			onDismissWinner: $author$project$Main$DismissWinnerBanner,
+			redName: redName,
+			redScore: redScore,
+			replayActions: {stepBack: $author$project$Main$ReplayStepBack, stepForward: $author$project$Main$ReplayStepForward, toLive: $author$project$Main$ReplayToLive, toStart: $author$project$Main$ReplayToStart},
+			statusBanner: statusBanner,
+			winnerName: winnerName
+		});
 };
 var $author$project$Main$viewHistoryReplayHtml = F2(
 	function (model, lg) {
@@ -19816,10 +19828,7 @@ var $author$project$Main$viewHistoryReplayHtml = F2(
 				turnIndicatorText: lg.blueName + (' vs ' + lg.redName)
 			});
 	});
-var $author$project$Main$SetLobbyTab = function (a) {
-	return {$: 'SetLobbyTab', a: a};
-};
-var $author$project$Main$gradientTabButton = F3(
+var $author$project$Lobby$View$gradientTabButton = F3(
 	function (label, active, onPress) {
 		return A2(
 			$mdgriffith$elm_ui$Element$Input$button,
@@ -19848,32 +19857,193 @@ var $author$project$Main$gradientTabButton = F3(
 				onPress: $elm$core$Maybe$Just(onPress)
 			});
 	});
-var $author$project$Main$LeaveLocalGame = {$: 'LeaveLocalGame'};
-var $author$project$Main$LocalTimer = {$: 'LocalTimer'};
-var $author$project$Main$StartLocalMatch = {$: 'StartLocalMatch'};
-var $author$project$Main$UpdateLocalBlueName = function (a) {
-	return {$: 'UpdateLocalBlueName', a: a};
+var $author$project$Lobby$View$viewLobbyCard = function (config) {
+	return A2(
+		$mdgriffith$elm_ui$Element$column,
+		_List_fromArray(
+			[
+				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+				$mdgriffith$elm_ui$Element$Background$color(
+				A3($mdgriffith$elm_ui$Element$rgb255, 14, 44, 22)),
+				$mdgriffith$elm_ui$Element$Border$width(1),
+				$mdgriffith$elm_ui$Element$Border$color(
+				A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
+				$mdgriffith$elm_ui$Element$Border$rounded(24),
+				$mdgriffith$elm_ui$Element$padding(20),
+				$mdgriffith$elm_ui$Element$spacing(16)
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$mdgriffith$elm_ui$Element$el,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$Font$bold,
+						$mdgriffith$elm_ui$Element$Font$size(20)
+					]),
+				$mdgriffith$elm_ui$Element$text(
+					config.localTabActive ? 'Local same-screen PvP' : 'Online game')),
+				A2(
+				$mdgriffith$elm_ui$Element$paragraph,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$Font$size(13),
+						$mdgriffith$elm_ui$Element$Font$color(
+						A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 100)),
+						$mdgriffith$elm_ui$Element$spacing(4)
+					]),
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$text(
+						config.localTabActive ? 'Players face each other and play on this device. The pitch stays fixed for local play.' : 'Open a board as watcher, then choose an open seat when you are ready to play.')
+					])),
+				A2(
+				$mdgriffith$elm_ui$Element$row,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$Background$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 14, 44, 22)),
+						$mdgriffith$elm_ui$Element$Border$width(1),
+						$mdgriffith$elm_ui$Element$Border$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
+						$mdgriffith$elm_ui$Element$Border$rounded(28),
+						$mdgriffith$elm_ui$Element$padding(4),
+						$mdgriffith$elm_ui$Element$spacing(0)
+					]),
+				_List_fromArray(
+					[
+						A3($author$project$Lobby$View$gradientTabButton, 'Online', !config.localTabActive, config.onOnlineTab),
+						A3($author$project$Lobby$View$gradientTabButton, 'Local', config.localTabActive, config.onLocalTab)
+					])),
+				config.localTabActive ? config.localContent : config.onlineContent
+			]));
 };
-var $author$project$Main$UpdateLocalRedName = function (a) {
-	return {$: 'UpdateLocalRedName', a: a};
+var $author$project$Main$LocalNewRound = {$: 'LocalNewRound'};
+var $author$project$Main$ToggleLocalPause = {$: 'ToggleLocalPause'};
+var $author$project$Main$activeTimerRemainingSeconds = F2(
+	function (nowMs, board) {
+		return (nowMs <= 0) ? $elm$core$Maybe$Nothing : A2(
+			$elm$core$Maybe$map,
+			function (deadlineAt) {
+				return A2($elm$core$Basics$max, 0, (((deadlineAt - nowMs) + 999) / 1000) | 0);
+			},
+			A2(
+				$elm$core$Maybe$andThen,
+				function ($) {
+					return $.deadlineAt;
+				},
+				A2(
+					$elm$core$Maybe$andThen,
+					function ($) {
+						return $.round;
+					},
+					board.currentSession)));
+	});
+var $author$project$Main$positiveMaybe = function (value) {
+	return (value > 0) ? $elm$core$Maybe$Just(value) : $elm$core$Maybe$Nothing;
 };
-var $author$project$Main$formFieldAttrs = _List_fromArray(
+var $author$project$Main$timerSentence = function (timerSecs) {
+	if (timerSecs.$ === 'Just') {
+		var secs = timerSecs.a;
+		return ' - ' + ($elm$core$String$fromInt(secs) + 's timer.');
+	} else {
+		return '.';
+	}
+};
+var $author$project$Main$localStatusText = F4(
+	function (model, board, turn, winnerName) {
+		if (winnerName.$ === 'Just') {
+			var name = winnerName.a;
+			return name + ' wins. Round complete.';
+		} else {
+			return model.localPaused ? ('Paused. ' + (A2($author$project$Main$turnOwnerName, board, turn) + ' moves next.')) : (A2($author$project$Main$turnOwnerName, board, turn) + ('\'s turn' + $author$project$Main$timerSentence(
+				A2(
+					$elm$core$Maybe$andThen,
+					$author$project$Main$positiveMaybe,
+					A2(
+						$elm$core$Maybe$andThen,
+						function ($) {
+							return $.moveTimeLimitSeconds;
+						},
+						board.currentSession)))));
+		}
+	});
+var $author$project$Main$localTurnIndicatorText = F4(
+	function (model, _v0, turn, winnerName) {
+		if (winnerName.$ === 'Just') {
+			var name = winnerName.a;
+			return name + ' wins the round';
+		} else {
+			return model.localPaused ? 'Game paused' : ($author$project$Main$turnColorLabel(turn) + ' to move');
+		}
+	});
+var $author$project$Main$viewLocalGameHtml = F2(
+	function (model, lg) {
+		var timerSecs = $author$project$Main$positiveMaybe(lg.moveTimerSeconds);
+		var board = $author$project$Main$localGameToBoard(lg);
+		var pauseOverlay = model.localPaused ? $elm$core$Maybe$Just(
+			{
+				message: 'Paused. Resume when ready.',
+				resumeAction: $elm$core$Maybe$Just($author$project$Main$ToggleLocalPause),
+				title: 'Game paused',
+				turnText: 'Next: ' + A2($author$project$Main$turnOwnerName, board, lg.turn)
+			}) : $elm$core$Maybe$Nothing;
+		var timerRemainingSecs = A2($author$project$Main$activeTimerRemainingSeconds, model.currentTimeMs, board);
+		var winnerName = A2(
+			$author$project$Main$replayShowsWinner,
+			model.replayIndex,
+			$elm$core$List$length(lg.moves)) ? A2(
+			$elm$core$Maybe$map,
+			$author$project$Main$winnerDisplayName(board),
+			lg.winner) : $elm$core$Maybe$Nothing;
+		return $author$project$Main$viewBoardScreenHtml(
+			{
+				board: board,
+				boardFlipped: false,
+				isCompactLayout: model.viewportWidth <= 640,
+				isPaused: model.localPaused,
+				leaveAction: $elm$core$Maybe$Just($author$project$Main$LeaveLocalGame),
+				matchSubtitle: 'Board LOCAL',
+				moveCount: $elm$core$List$length(lg.moves),
+				newRoundAction: (!_Utils_eq(winnerName, $elm$core$Maybe$Nothing)) ? $elm$core$Maybe$Just($author$project$Main$LocalNewRound) : $elm$core$Maybe$Nothing,
+				ownSeat: $elm$core$Maybe$Just(lg.turn),
+				pauseAction: $elm$core$Maybe$Just($author$project$Main$ToggleLocalPause),
+				pauseOverlay: pauseOverlay,
+				replayIndex: model.replayIndex,
+				shareAction: $elm$core$Maybe$Nothing,
+				showJoinBlue: false,
+				showJoinRed: false,
+				showSeatActions: false,
+				showWinnerOverlay: !_Utils_eq(
+					$author$project$Main$winnerKeyForBoard(board),
+					model.dismissedWinnerKey),
+				statusText: A4($author$project$Main$localStatusText, model, board, lg.turn, winnerName),
+				timerRemainingSecs: timerRemainingSecs,
+				timerSecs: timerSecs,
+				turnHopSerial: 0,
+				turnIndicatorIsRed: $author$project$Main$normalizeSeatId(lg.turn) === 'red',
+				turnIndicatorText: A4($author$project$Main$localTurnIndicatorText, model, board, lg.turn, winnerName)
+			});
+	});
+var $author$project$Lobby$View$formFieldAttrs = _List_fromArray(
 	[
 		$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-		A2($mdgriffith$elm_ui$Element$paddingXY, 14, 14),
-		$mdgriffith$elm_ui$Element$Border$width(1),
-		$mdgriffith$elm_ui$Element$Border$rounded(14),
-		$mdgriffith$elm_ui$Element$Border$color(
-		A3($mdgriffith$elm_ui$Element$rgb255, 92, 132, 99)),
 		$mdgriffith$elm_ui$Element$Background$color(
-		A4($mdgriffith$elm_ui$Element$rgba255, 31, 72, 41, 226)),
+		A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 0.35)),
+		$mdgriffith$elm_ui$Element$Border$width(1),
+		$mdgriffith$elm_ui$Element$Border$color(
+		A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.14)),
+		$mdgriffith$elm_ui$Element$Border$rounded(10),
 		$mdgriffith$elm_ui$Element$Font$color(
-		A3($mdgriffith$elm_ui$Element$rgb255, 242, 255, 245))
+		A3($mdgriffith$elm_ui$Element$rgb255, 224, 255, 224)),
+		A2($mdgriffith$elm_ui$Element$paddingXY, 14, 12)
 	]);
-var $author$project$Main$formPlaceholderAttrs = _List_fromArray(
+var $author$project$Lobby$View$formPlaceholderAttrs = _List_fromArray(
 	[
 		$mdgriffith$elm_ui$Element$Font$color(
-		A4($mdgriffith$elm_ui$Element$rgba255, 228, 244, 232, 138))
+		A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.35))
 	]);
 var $mdgriffith$elm_ui$Element$Input$HiddenLabel = function (a) {
 	return {$: 'HiddenLabel', a: a};
@@ -20719,139 +20889,180 @@ var $mdgriffith$elm_ui$Element$Input$text = $mdgriffith$elm_ui$Element$Input$tex
 		spellchecked: false,
 		type_: $mdgriffith$elm_ui$Element$Input$TextInputNode('text')
 	});
-var $author$project$Main$OpenTimerSheet = function (a) {
-	return {$: 'OpenTimerSheet', a: a};
-};
-var $author$project$Main$moveTimerLabel = function (seconds) {
-	return (seconds <= 0) ? 'Off' : ($elm$core$String$fromInt(seconds) + ' seconds');
-};
-var $elm$html$Html$option = _VirtualDom_node('option');
-var $elm$html$Html$select = _VirtualDom_node('select');
-var $elm$html$Html$Attributes$selected = $elm$html$Html$Attributes$boolProperty('selected');
-var $author$project$Main$timerSelectId = function (target) {
-	if (target.$ === 'OnlineTimer') {
-		return 'onlineMoveTimer';
-	} else {
-		return 'localMoveTimer';
-	}
-};
-var $author$project$Main$UpdateLocalMoveTimer = function (a) {
-	return {$: 'UpdateLocalMoveTimer', a: a};
-};
-var $author$project$Main$UpdateOnlineMoveTimer = function (a) {
-	return {$: 'UpdateOnlineMoveTimer', a: a};
-};
-var $author$project$Main$timerUpdateMsg = function (target) {
-	if (target.$ === 'OnlineTimer') {
-		return $author$project$Main$UpdateOnlineMoveTimer;
-	} else {
-		return $author$project$Main$UpdateLocalMoveTimer;
-	}
-};
-var $author$project$Main$viewTimerSelect = F2(
-	function (target, current) {
-		return $mdgriffith$elm_ui$Element$html(
-			A2(
-				$elm$html$Html$select,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$id(
-						$author$project$Main$timerSelectId(target)),
-						A2($elm$html$Html$Attributes$style, 'background', 'rgba(0,0,0,0.5)'),
-						A2($elm$html$Html$Attributes$style, 'color', '#e0ffe0'),
-						A2($elm$html$Html$Attributes$style, 'border', '1px solid rgba(255,255,255,0.1)'),
-						A2($elm$html$Html$Attributes$style, 'border-radius', '10px'),
-						A2($elm$html$Html$Attributes$style, 'padding', '12px 14px'),
-						A2($elm$html$Html$Attributes$style, 'font-size', '14px'),
-						A2($elm$html$Html$Attributes$style, 'cursor', 'pointer'),
-						A2($elm$html$Html$Attributes$style, 'width', '100%'),
-						$elm$html$Html$Events$onInput(
-						$author$project$Main$timerUpdateMsg(target))
-					]),
-				A2(
-					$elm$core$List$map,
-					function (s) {
-						return A2(
-							$elm$html$Html$option,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$value(
-									$elm$core$String$fromInt(s)),
-									$elm$html$Html$Attributes$selected(
-									_Utils_eq(s, current))
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text(
-									(!s) ? 'Off' : ($elm$core$String$fromInt(s) + ' seconds'))
-								]));
-					},
-					$author$project$Main$timerOptions)));
-	});
-var $author$project$Main$viewTimerControl = F3(
-	function (target, current, model) {
-		return (model.viewportWidth <= 640) ? A2(
-			$mdgriffith$elm_ui$Element$Input$button,
-			_Utils_ap(
-				$author$project$Main$formFieldAttrs,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$Border$rounded(16),
-						A2($mdgriffith$elm_ui$Element$paddingXY, 14, 12),
-						$mdgriffith$elm_ui$Element$Font$size(14)
-					])),
-			{
-				label: A2(
-					$mdgriffith$elm_ui$Element$row,
+var $author$project$Lobby$View$viewPausedLocalGameCard = F2(
+	function (config, localGame) {
+		return (config.viewportWidth <= 640) ? A2(
+			$mdgriffith$elm_ui$Element$column,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					$mdgriffith$elm_ui$Element$Background$color(
+					A3($mdgriffith$elm_ui$Element$rgb255, 14, 44, 22)),
+					$mdgriffith$elm_ui$Element$Border$rounded(18),
+					$mdgriffith$elm_ui$Element$Border$width(1),
+					$mdgriffith$elm_ui$Element$Border$color(
+					A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
+					$mdgriffith$elm_ui$Element$padding(14),
+					$mdgriffith$elm_ui$Element$spacing(12)
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$mdgriffith$elm_ui$Element$column,
 					_List_fromArray(
 						[
 							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$centerY
+							$mdgriffith$elm_ui$Element$spacing(4)
 						]),
 					_List_fromArray(
 						[
 							A2(
-							$mdgriffith$elm_ui$Element$column,
+							$mdgriffith$elm_ui$Element$el,
 							_List_fromArray(
 								[
-									$mdgriffith$elm_ui$Element$spacing(2)
+									$mdgriffith$elm_ui$Element$Font$bold,
+									$mdgriffith$elm_ui$Element$Font$size(15),
+									$mdgriffith$elm_ui$Element$Font$color(
+									A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
 								]),
-							_List_fromArray(
-								[
-									A2(
-									$mdgriffith$elm_ui$Element$el,
-									_List_fromArray(
-										[
-											$mdgriffith$elm_ui$Element$Font$size(11),
-											$mdgriffith$elm_ui$Element$Font$color(
-											A3($mdgriffith$elm_ui$Element$rgb255, 185, 212, 191)),
-											$mdgriffith$elm_ui$Element$Font$semiBold
-										]),
-									$mdgriffith$elm_ui$Element$text('Selected timer')),
-									A2(
-									$mdgriffith$elm_ui$Element$el,
-									_List_fromArray(
-										[$mdgriffith$elm_ui$Element$Font$bold]),
-									$mdgriffith$elm_ui$Element$text(
-										$author$project$Main$moveTimerLabel(current)))
-								])),
+							$mdgriffith$elm_ui$Element$text('Paused local game')),
 							A2(
 							$mdgriffith$elm_ui$Element$el,
 							_List_fromArray(
 								[
-									$mdgriffith$elm_ui$Element$alignRight,
+									$mdgriffith$elm_ui$Element$Font$size(13),
 									$mdgriffith$elm_ui$Element$Font$color(
-									A3($mdgriffith$elm_ui$Element$rgb255, 141, 255, 174)),
-									$mdgriffith$elm_ui$Element$Font$bold,
-									$mdgriffith$elm_ui$Element$Font$size(12)
+									A3($mdgriffith$elm_ui$Element$rgb255, 199, 220, 204))
 								]),
-							$mdgriffith$elm_ui$Element$text('Change'))
+							$mdgriffith$elm_ui$Element$text(localGame.blueName + (' vs ' + localGame.redName)))
 						])),
-				onPress: $elm$core$Maybe$Just(
-					$author$project$Main$OpenTimerSheet(target))
-			}) : A2($author$project$Main$viewTimerSelect, target, current);
+					A2(
+					$mdgriffith$elm_ui$Element$Input$button,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+							$mdgriffith$elm_ui$Element$htmlAttribute(
+							A2($elm$html$Html$Attributes$style, 'background', 'linear-gradient(135deg, #27c050 0%, #1da0ea 100%)')),
+							$mdgriffith$elm_ui$Element$Border$rounded(16),
+							A2($mdgriffith$elm_ui$Element$paddingXY, 0, 12),
+							$mdgriffith$elm_ui$Element$Font$bold,
+							$mdgriffith$elm_ui$Element$Font$size(14),
+							$mdgriffith$elm_ui$Element$Font$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 10, 20, 10))
+						]),
+					{
+						label: A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[$mdgriffith$elm_ui$Element$centerX]),
+							$mdgriffith$elm_ui$Element$text('Resume saved game')),
+						onPress: $elm$core$Maybe$Just(config.onResumeSavedGame)
+					}),
+					A2(
+					$mdgriffith$elm_ui$Element$Input$button,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+							$mdgriffith$elm_ui$Element$Background$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 56, 70, 57)),
+							$mdgriffith$elm_ui$Element$Border$rounded(16),
+							A2($mdgriffith$elm_ui$Element$paddingXY, 0, 12),
+							$mdgriffith$elm_ui$Element$Font$size(14),
+							$mdgriffith$elm_ui$Element$Font$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 240, 245, 241))
+						]),
+					{
+						label: A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[$mdgriffith$elm_ui$Element$centerX]),
+							$mdgriffith$elm_ui$Element$text('Discard')),
+						onPress: $elm$core$Maybe$Just(config.onDiscardSavedGame)
+					})
+				])) : A2(
+			$mdgriffith$elm_ui$Element$row,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					$mdgriffith$elm_ui$Element$Background$color(
+					A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 28)),
+					$mdgriffith$elm_ui$Element$Border$rounded(10),
+					$mdgriffith$elm_ui$Element$padding(14),
+					$mdgriffith$elm_ui$Element$spacing(10)
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$mdgriffith$elm_ui$Element$column,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+							$mdgriffith$elm_ui$Element$spacing(4)
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$bold,
+									$mdgriffith$elm_ui$Element$Font$size(14)
+								]),
+							$mdgriffith$elm_ui$Element$text('Paused local game')),
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$size(13),
+									$mdgriffith$elm_ui$Element$Font$color(
+									A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 100))
+								]),
+							$mdgriffith$elm_ui$Element$text(localGame.blueName + (' vs ' + localGame.redName)))
+						])),
+					A2(
+					$mdgriffith$elm_ui$Element$column,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$spacing(8),
+							$mdgriffith$elm_ui$Element$alignRight
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$mdgriffith$elm_ui$Element$Input$button,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									A2($elm$html$Html$Attributes$style, 'background', 'linear-gradient(135deg, #27c050 0%, #1da0ea 100%)')),
+									$mdgriffith$elm_ui$Element$Border$rounded(20),
+									A2($mdgriffith$elm_ui$Element$paddingXY, 16, 9),
+									$mdgriffith$elm_ui$Element$Font$bold,
+									$mdgriffith$elm_ui$Element$Font$size(13),
+									$mdgriffith$elm_ui$Element$Font$color(
+									A3($mdgriffith$elm_ui$Element$rgb255, 10, 20, 10))
+								]),
+							{
+								label: $mdgriffith$elm_ui$Element$text('Resume saved game'),
+								onPress: $elm$core$Maybe$Just(config.onResumeSavedGame)
+							}),
+							A2(
+							$mdgriffith$elm_ui$Element$Input$button,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Background$color(
+									A4($mdgriffith$elm_ui$Element$rgba255, 50, 70, 50, 180)),
+									$mdgriffith$elm_ui$Element$Border$rounded(20),
+									A2($mdgriffith$elm_ui$Element$paddingXY, 16, 9),
+									$mdgriffith$elm_ui$Element$Font$size(13)
+								]),
+							{
+								label: $mdgriffith$elm_ui$Element$text('Discard'),
+								onPress: $elm$core$Maybe$Just(config.onDiscardSavedGame)
+							})
+						]))
+				]));
 	});
-var $author$project$Main$viewLocalLobbyContent = function (model) {
+var $author$project$Lobby$View$viewLocalLobbyContent = function (config) {
 	return A2(
 		$mdgriffith$elm_ui$Element$column,
 		_List_fromArray(
@@ -20862,208 +21073,39 @@ var $author$project$Main$viewLocalLobbyContent = function (model) {
 		_List_fromArray(
 			[
 				function () {
-				var _v0 = model.localGame;
+				var _v0 = config.localGame;
 				if (_v0.$ === 'Just') {
-					var lg = _v0.a;
-					return (model.viewportWidth <= 640) ? A2(
-						$mdgriffith$elm_ui$Element$column,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-								$mdgriffith$elm_ui$Element$Background$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 14, 44, 22)),
-								$mdgriffith$elm_ui$Element$Border$rounded(18),
-								$mdgriffith$elm_ui$Element$Border$width(1),
-								$mdgriffith$elm_ui$Element$Border$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
-								$mdgriffith$elm_ui$Element$padding(14),
-								$mdgriffith$elm_ui$Element$spacing(12)
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$mdgriffith$elm_ui$Element$column,
-								_List_fromArray(
-									[
-										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-										$mdgriffith$elm_ui$Element$spacing(4)
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$mdgriffith$elm_ui$Element$el,
-										_List_fromArray(
-											[
-												$mdgriffith$elm_ui$Element$Font$bold,
-												$mdgriffith$elm_ui$Element$Font$size(15),
-												$mdgriffith$elm_ui$Element$Font$color(
-												A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
-											]),
-										$mdgriffith$elm_ui$Element$text('Paused local game')),
-										A2(
-										$mdgriffith$elm_ui$Element$el,
-										_List_fromArray(
-											[
-												$mdgriffith$elm_ui$Element$Font$size(13),
-												$mdgriffith$elm_ui$Element$Font$color(
-												A3($mdgriffith$elm_ui$Element$rgb255, 199, 220, 204))
-											]),
-										$mdgriffith$elm_ui$Element$text(lg.blueName + (' vs ' + lg.redName)))
-									])),
-								A2(
-								$mdgriffith$elm_ui$Element$Input$button,
-								_List_fromArray(
-									[
-										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-										$mdgriffith$elm_ui$Element$htmlAttribute(
-										A2($elm$html$Html$Attributes$style, 'background', 'linear-gradient(135deg, #27c050 0%, #1da0ea 100%)')),
-										$mdgriffith$elm_ui$Element$Border$rounded(16),
-										A2($mdgriffith$elm_ui$Element$paddingXY, 0, 12),
-										$mdgriffith$elm_ui$Element$Font$bold,
-										$mdgriffith$elm_ui$Element$Font$size(14),
-										$mdgriffith$elm_ui$Element$Font$color(
-										A3($mdgriffith$elm_ui$Element$rgb255, 10, 20, 10))
-									]),
-								{
-									label: A2(
-										$mdgriffith$elm_ui$Element$el,
-										_List_fromArray(
-											[$mdgriffith$elm_ui$Element$centerX]),
-										$mdgriffith$elm_ui$Element$text('Resume saved game')),
-									onPress: $elm$core$Maybe$Just($author$project$Main$ToggleLobby)
-								}),
-								A2(
-								$mdgriffith$elm_ui$Element$Input$button,
-								_List_fromArray(
-									[
-										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-										$mdgriffith$elm_ui$Element$Background$color(
-										A3($mdgriffith$elm_ui$Element$rgb255, 56, 70, 57)),
-										$mdgriffith$elm_ui$Element$Border$rounded(16),
-										A2($mdgriffith$elm_ui$Element$paddingXY, 0, 12),
-										$mdgriffith$elm_ui$Element$Font$size(14),
-										$mdgriffith$elm_ui$Element$Font$color(
-										A3($mdgriffith$elm_ui$Element$rgb255, 240, 245, 241))
-									]),
-								{
-									label: A2(
-										$mdgriffith$elm_ui$Element$el,
-										_List_fromArray(
-											[$mdgriffith$elm_ui$Element$centerX]),
-										$mdgriffith$elm_ui$Element$text('Discard')),
-									onPress: $elm$core$Maybe$Just($author$project$Main$LeaveLocalGame)
-								})
-							])) : A2(
-						$mdgriffith$elm_ui$Element$row,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-								$mdgriffith$elm_ui$Element$Background$color(
-								A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 28)),
-								$mdgriffith$elm_ui$Element$Border$rounded(10),
-								$mdgriffith$elm_ui$Element$padding(14),
-								$mdgriffith$elm_ui$Element$spacing(10)
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$mdgriffith$elm_ui$Element$column,
-								_List_fromArray(
-									[
-										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-										$mdgriffith$elm_ui$Element$spacing(4)
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$mdgriffith$elm_ui$Element$el,
-										_List_fromArray(
-											[
-												$mdgriffith$elm_ui$Element$Font$bold,
-												$mdgriffith$elm_ui$Element$Font$size(14)
-											]),
-										$mdgriffith$elm_ui$Element$text('Paused local game')),
-										A2(
-										$mdgriffith$elm_ui$Element$el,
-										_List_fromArray(
-											[
-												$mdgriffith$elm_ui$Element$Font$size(13),
-												$mdgriffith$elm_ui$Element$Font$color(
-												A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 100))
-											]),
-										$mdgriffith$elm_ui$Element$text(lg.blueName + (' vs ' + lg.redName)))
-									])),
-								A2(
-								$mdgriffith$elm_ui$Element$column,
-								_List_fromArray(
-									[
-										$mdgriffith$elm_ui$Element$spacing(8),
-										$mdgriffith$elm_ui$Element$alignRight
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$mdgriffith$elm_ui$Element$Input$button,
-										_List_fromArray(
-											[
-												$mdgriffith$elm_ui$Element$htmlAttribute(
-												A2($elm$html$Html$Attributes$style, 'background', 'linear-gradient(135deg, #27c050 0%, #1da0ea 100%)')),
-												$mdgriffith$elm_ui$Element$Border$rounded(20),
-												A2($mdgriffith$elm_ui$Element$paddingXY, 16, 9),
-												$mdgriffith$elm_ui$Element$Font$bold,
-												$mdgriffith$elm_ui$Element$Font$size(13),
-												$mdgriffith$elm_ui$Element$Font$color(
-												A3($mdgriffith$elm_ui$Element$rgb255, 10, 20, 10))
-											]),
-										{
-											label: $mdgriffith$elm_ui$Element$text('Resume saved game'),
-											onPress: $elm$core$Maybe$Just($author$project$Main$ToggleLobby)
-										}),
-										A2(
-										$mdgriffith$elm_ui$Element$Input$button,
-										_List_fromArray(
-											[
-												$mdgriffith$elm_ui$Element$Background$color(
-												A4($mdgriffith$elm_ui$Element$rgba255, 50, 70, 50, 180)),
-												$mdgriffith$elm_ui$Element$Border$rounded(20),
-												A2($mdgriffith$elm_ui$Element$paddingXY, 16, 9),
-												$mdgriffith$elm_ui$Element$Font$size(13)
-											]),
-										{
-											label: $mdgriffith$elm_ui$Element$text('Discard'),
-											onPress: $elm$core$Maybe$Just($author$project$Main$LeaveLocalGame)
-										})
-									]))
-							]));
+					var localGame = _v0.a;
+					return A2($author$project$Lobby$View$viewPausedLocalGameCard, config, localGame);
 				} else {
 					return $mdgriffith$elm_ui$Element$none;
 				}
 			}(),
 				A2(
 				$mdgriffith$elm_ui$Element$Input$text,
-				$author$project$Main$formFieldAttrs,
+				$author$project$Lobby$View$formFieldAttrs,
 				{
 					label: $mdgriffith$elm_ui$Element$Input$labelHidden('Blue'),
-					onChange: $author$project$Main$UpdateLocalBlueName,
+					onChange: config.onBlueName,
 					placeholder: $elm$core$Maybe$Just(
 						A2(
 							$mdgriffith$elm_ui$Element$Input$placeholder,
-							$author$project$Main$formPlaceholderAttrs,
+							$author$project$Lobby$View$formPlaceholderAttrs,
 							$mdgriffith$elm_ui$Element$text('Blue'))),
-					text: model.localBlueName
+					text: config.localBlueName
 				}),
 				A2(
 				$mdgriffith$elm_ui$Element$Input$text,
-				$author$project$Main$formFieldAttrs,
+				$author$project$Lobby$View$formFieldAttrs,
 				{
 					label: $mdgriffith$elm_ui$Element$Input$labelHidden('Red'),
-					onChange: $author$project$Main$UpdateLocalRedName,
+					onChange: config.onRedName,
 					placeholder: $elm$core$Maybe$Just(
 						A2(
 							$mdgriffith$elm_ui$Element$Input$placeholder,
-							$author$project$Main$formPlaceholderAttrs,
+							$author$project$Lobby$View$formPlaceholderAttrs,
 							$mdgriffith$elm_ui$Element$text('Red'))),
-					text: model.localRedName
+					text: config.localRedName
 				}),
 				A2(
 				$mdgriffith$elm_ui$Element$column,
@@ -21088,9 +21130,9 @@ var $author$project$Main$viewLocalLobbyContent = function (model) {
 							[
 								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
 							]),
-						A3($author$project$Main$viewTimerControl, $author$project$Main$LocalTimer, model.localMoveTimer, model))
+						config.timerControl)
 					])),
-				(!_Utils_eq(model.board, $elm$core$Maybe$Nothing)) ? A2(
+				config.hasOnlineBoard ? A2(
 				$mdgriffith$elm_ui$Element$column,
 				_List_fromArray(
 					[
@@ -21125,7 +21167,7 @@ var $author$project$Main$viewLocalLobbyContent = function (model) {
 								A3($mdgriffith$elm_ui$Element$rgb255, 239, 243, 225))
 							]),
 						$mdgriffith$elm_ui$Element$text(
-							model.confirmLeaveOnlineForLocal ? 'Press the button again to confirm. The online board will be disconnected and the URL will be cleared.' : 'Your online seat and board route stay active until local play starts.'))
+							config.confirmLeaveOnlineForLocal ? 'Press the button again to confirm. The online board will be disconnected and the URL will be cleared.' : 'Your online seat and board route stay active until local play starts.'))
 					])) : $mdgriffith$elm_ui$Element$none,
 				A2(
 				$mdgriffith$elm_ui$Element$Input$button,
@@ -21147,497 +21189,44 @@ var $author$project$Main$viewLocalLobbyContent = function (model) {
 						_List_fromArray(
 							[$mdgriffith$elm_ui$Element$centerX]),
 						$mdgriffith$elm_ui$Element$text(
-							((!_Utils_eq(model.board, $elm$core$Maybe$Nothing)) && model.confirmLeaveOnlineForLocal) ? 'Leave online board and start local match' : 'Start local match')),
-					onPress: $elm$core$Maybe$Just($author$project$Main$StartLocalMatch)
+							(config.hasOnlineBoard && config.confirmLeaveOnlineForLocal) ? 'Leave online board and start local match' : 'Start local match')),
+					onPress: $elm$core$Maybe$Just(config.onStartLocalMatch)
 				})
 			]));
 };
-var $author$project$Main$CreateBoard = {$: 'CreateBoard'};
-var $author$project$Main$OnlineTimer = {$: 'OnlineTimer'};
-var $author$project$Main$SubmitWatchBoard = {$: 'SubmitWatchBoard'};
-var $author$project$Main$UpdateBoardCodeInput = function (a) {
-	return {$: 'UpdateBoardCodeInput', a: a};
-};
-var $author$project$Main$UpdatePlayerName = function (a) {
-	return {$: 'UpdatePlayerName', a: a};
-};
-var $author$project$Main$formSubpanelAttrs = _List_fromArray(
-	[
-		$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-		$mdgriffith$elm_ui$Element$Background$color(
-		A4($mdgriffith$elm_ui$Element$rgba255, 17, 53, 27, 214)),
-		$mdgriffith$elm_ui$Element$Border$rounded(18),
-		$mdgriffith$elm_ui$Element$Border$width(1),
-		$mdgriffith$elm_ui$Element$Border$color(
-		A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
-		$mdgriffith$elm_ui$Element$padding(14)
-	]);
-var $elm$html$Html$Attributes$for = $elm$html$Html$Attributes$stringProperty('htmlFor');
-var $elm$html$Html$input = _VirtualDom_node('input');
-var $elm$html$Html$label = _VirtualDom_node('label');
-var $elm$html$Html$Attributes$readonly = $elm$html$Html$Attributes$boolProperty('readOnly');
-var $author$project$Main$viewInviteCard = F2(
-	function (boardCode, inviteUrl) {
-		return $mdgriffith$elm_ui$Element$html(
-			A2(
-				$elm$html$Html$section,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('invite'),
-						$elm$html$Html$Attributes$id('inviteCard')
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$img,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$src('/api/qr?room=' + boardCode),
-								$elm$html$Html$Attributes$alt('QR code for board ' + boardCode)
-							]),
-						_List_Nil),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('invite-copy-panel')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$label,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$for('inviteUrl')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text('Share this board')
-									])),
-								A2(
-								$elm$html$Html$input,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$id('inviteUrl'),
-										$elm$html$Html$Attributes$type_('text'),
-										$elm$html$Html$Attributes$readonly(true),
-										$elm$html$Html$Attributes$value(inviteUrl)
-									]),
-								_List_Nil),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('invite-actions')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$button,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$id('copyInviteCard'),
-												$elm$html$Html$Attributes$type_('button'),
-												$elm$html$Html$Attributes$class('compact'),
-												$elm$html$Html$Events$onClick(
-												$author$project$Main$CopyBoardLink(boardCode))
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Copy link')
-											])),
-										A2(
-										$elm$html$Html$button,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$id('openCreatedBoard'),
-												$elm$html$Html$Attributes$type_('button'),
-												$elm$html$Html$Attributes$class('compact primary'),
-												$elm$html$Html$Events$onClick($author$project$Main$ToggleLobby)
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Open game now')
-											]))
-									]))
-							]))
-					])));
-	});
-var $author$project$Main$viewOnlineLobbyContent = function (model) {
-	return A2(
-		$mdgriffith$elm_ui$Element$column,
-		_List_fromArray(
-			[
-				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-				$mdgriffith$elm_ui$Element$spacing(14)
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$mdgriffith$elm_ui$Element$column,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-						$mdgriffith$elm_ui$Element$spacing(6)
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$Font$size(13),
-								$mdgriffith$elm_ui$Element$Font$bold
-							]),
-						$mdgriffith$elm_ui$Element$text('Your name')),
-						A2(
-						$mdgriffith$elm_ui$Element$Input$text,
-						_Utils_ap(
-							$author$project$Main$formFieldAttrs,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$id('playerNameInput'))
-								])),
-						{
-							label: $mdgriffith$elm_ui$Element$Input$labelHidden('Your name'),
-							onChange: $author$project$Main$UpdatePlayerName,
-							placeholder: $elm$core$Maybe$Just(
-								A2(
-									$mdgriffith$elm_ui$Element$Input$placeholder,
-									$author$project$Main$formPlaceholderAttrs,
-									$mdgriffith$elm_ui$Element$text('Your name'))),
-							text: model.playerName
-						})
-					])),
-				function () {
-				var _v0 = model.inviteUrl;
-				if (_v0.$ === 'Just') {
-					var inviteUrl = _v0.a;
-					return A2($author$project$Main$viewInviteCard, model.boardCode, inviteUrl);
-				} else {
-					return $mdgriffith$elm_ui$Element$none;
-				}
-			}(),
-				A2(
-				$mdgriffith$elm_ui$Element$column,
-				_Utils_ap(
-					$author$project$Main$formSubpanelAttrs,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$spacing(10)
-						])),
-				_List_fromArray(
-					[
-						A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$Font$size(13),
-								$mdgriffith$elm_ui$Element$Font$bold
-							]),
-						$mdgriffith$elm_ui$Element$text('Open board as watcher')),
-						A2(
-						$mdgriffith$elm_ui$Element$Input$text,
-						_Utils_ap(
-							$author$project$Main$formFieldAttrs,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$id('boardCodeInput'))
-								])),
-						{
-							label: $mdgriffith$elm_ui$Element$Input$labelHidden('Board code'),
-							onChange: $author$project$Main$UpdateBoardCodeInput,
-							placeholder: $elm$core$Maybe$Just(
-								A2(
-									$mdgriffith$elm_ui$Element$Input$placeholder,
-									$author$project$Main$formPlaceholderAttrs,
-									$mdgriffith$elm_ui$Element$text('Board code'))),
-							text: model.draftBoardCode
-						}),
-						A2(
-						$mdgriffith$elm_ui$Element$Input$button,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-								$mdgriffith$elm_ui$Element$padding(15),
-								$mdgriffith$elm_ui$Element$Border$rounded(10),
-								$mdgriffith$elm_ui$Element$Font$bold,
-								$mdgriffith$elm_ui$Element$Font$size(15),
-								$mdgriffith$elm_ui$Element$Font$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 8, 18, 8)),
-								$mdgriffith$elm_ui$Element$htmlAttribute(
-								A2($elm$html$Html$Attributes$style, 'background', '#17d2e6'))
-							]),
-						{
-							label: A2(
-								$mdgriffith$elm_ui$Element$el,
-								_List_fromArray(
-									[$mdgriffith$elm_ui$Element$centerX]),
-								$mdgriffith$elm_ui$Element$text('Watch board')),
-							onPress: $elm$core$Maybe$Just($author$project$Main$SubmitWatchBoard)
-						}),
-						A2(
-						$mdgriffith$elm_ui$Element$Input$button,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-								$mdgriffith$elm_ui$Element$padding(15),
-								$mdgriffith$elm_ui$Element$Border$rounded(10),
-								$mdgriffith$elm_ui$Element$Font$bold,
-								$mdgriffith$elm_ui$Element$Font$size(15),
-								$mdgriffith$elm_ui$Element$Font$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 8, 18, 8)),
-								$mdgriffith$elm_ui$Element$htmlAttribute(
-								A2($elm$html$Html$Attributes$style, 'background', '#11c2d8')),
-								$mdgriffith$elm_ui$Element$htmlAttribute(
-								$elm$html$Html$Attributes$id('elmCreateBoard'))
-							]),
-						{
-							label: A2(
-								$mdgriffith$elm_ui$Element$el,
-								_List_fromArray(
-									[$mdgriffith$elm_ui$Element$centerX]),
-								$mdgriffith$elm_ui$Element$text('Create board as Blue')),
-							onPress: $elm$core$Maybe$Just($author$project$Main$CreateBoard)
-						})
-					])),
-				A2(
-				$mdgriffith$elm_ui$Element$column,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-						$mdgriffith$elm_ui$Element$spacing(6)
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$Font$size(13),
-								$mdgriffith$elm_ui$Element$Font$bold
-							]),
-						$mdgriffith$elm_ui$Element$text('Move timer')),
-						A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
-							]),
-						A3($author$project$Main$viewTimerControl, $author$project$Main$OnlineTimer, model.onlineMoveTimer, model))
-					])),
-				A2(
-				$mdgriffith$elm_ui$Element$el,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$Font$size(12),
-						$mdgriffith$elm_ui$Element$Font$color(
-						A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 55))
-					]),
-				$mdgriffith$elm_ui$Element$text('Connection: ' + model.connectionStatus)),
-				function () {
-				var _v1 = model.error;
-				if (_v1.$ === 'Just') {
-					var e = _v1.a;
-					return A2(
-						$mdgriffith$elm_ui$Element$el,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$Font$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 255, 100, 80)),
-								$mdgriffith$elm_ui$Element$Font$size(13)
-							]),
-						$mdgriffith$elm_ui$Element$text(e));
-				} else {
-					return $mdgriffith$elm_ui$Element$none;
-				}
-			}()
-			]));
-};
-var $author$project$Main$viewLobbyCard = function (model) {
-	return A2(
-		$mdgriffith$elm_ui$Element$column,
-		_List_fromArray(
-			[
-				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-				$mdgriffith$elm_ui$Element$Background$color(
-				A3($mdgriffith$elm_ui$Element$rgb255, 14, 44, 22)),
-				$mdgriffith$elm_ui$Element$Border$width(1),
-				$mdgriffith$elm_ui$Element$Border$color(
-				A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
-				$mdgriffith$elm_ui$Element$Border$rounded(24),
-				$mdgriffith$elm_ui$Element$padding(20),
-				$mdgriffith$elm_ui$Element$spacing(16)
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$mdgriffith$elm_ui$Element$el,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$Font$bold,
-						$mdgriffith$elm_ui$Element$Font$size(20)
-					]),
-				$mdgriffith$elm_ui$Element$text(
-					model.localLobbyTab ? 'Local same-screen PvP' : 'Online game')),
-				A2(
-				$mdgriffith$elm_ui$Element$paragraph,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-						$mdgriffith$elm_ui$Element$Font$size(13),
-						$mdgriffith$elm_ui$Element$Font$color(
-						A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 100)),
-						$mdgriffith$elm_ui$Element$spacing(4)
-					]),
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$text(
-						model.localLobbyTab ? 'Players face each other and play on this device. The pitch stays fixed for local play.' : 'Open a board as watcher, then choose an open seat when you are ready to play.')
-					])),
-				A2(
-				$mdgriffith$elm_ui$Element$row,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-						$mdgriffith$elm_ui$Element$Background$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 14, 44, 22)),
-						$mdgriffith$elm_ui$Element$Border$width(1),
-						$mdgriffith$elm_ui$Element$Border$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
-						$mdgriffith$elm_ui$Element$Border$rounded(28),
-						$mdgriffith$elm_ui$Element$padding(4),
-						$mdgriffith$elm_ui$Element$spacing(0)
-					]),
-				_List_fromArray(
-					[
-						A3(
-						$author$project$Main$gradientTabButton,
-						'Online',
-						!model.localLobbyTab,
-						$author$project$Main$SetLobbyTab(false)),
-						A3(
-						$author$project$Main$gradientTabButton,
-						'Local',
-						model.localLobbyTab,
-						$author$project$Main$SetLobbyTab(true))
-					])),
-				model.localLobbyTab ? $author$project$Main$viewLocalLobbyContent(model) : $author$project$Main$viewOnlineLobbyContent(model)
-			]));
-};
-var $author$project$Main$LocalNewRound = {$: 'LocalNewRound'};
-var $author$project$Main$ToggleLocalPause = {$: 'ToggleLocalPause'};
-var $author$project$Main$activeTimerRemainingSeconds = F2(
-	function (nowMs, board) {
-		return (nowMs <= 0) ? $elm$core$Maybe$Nothing : A2(
-			$elm$core$Maybe$map,
-			function (deadlineAt) {
-				return A2($elm$core$Basics$max, 0, (((deadlineAt - nowMs) + 999) / 1000) | 0);
-			},
-			A2(
-				$elm$core$Maybe$andThen,
-				function ($) {
-					return $.deadlineAt;
-				},
-				A2(
-					$elm$core$Maybe$andThen,
-					function ($) {
-						return $.round;
-					},
-					board.currentSession)));
-	});
-var $author$project$Main$positiveMaybe = function (value) {
-	return (value > 0) ? $elm$core$Maybe$Just(value) : $elm$core$Maybe$Nothing;
-};
-var $author$project$Main$timerSentence = function (timerSecs) {
-	if (timerSecs.$ === 'Just') {
-		var secs = timerSecs.a;
-		return ' - ' + ($elm$core$String$fromInt(secs) + 's timer.');
-	} else {
-		return '.';
-	}
-};
-var $author$project$Main$localStatusText = F4(
-	function (model, board, turn, winnerName) {
-		if (winnerName.$ === 'Just') {
-			var name = winnerName.a;
-			return name + ' wins. Round complete.';
-		} else {
-			return model.localPaused ? ('Paused. ' + (A2($author$project$Main$turnOwnerName, board, turn) + ' moves next.')) : (A2($author$project$Main$turnOwnerName, board, turn) + ('\'s turn' + $author$project$Main$timerSentence(
-				A2(
-					$elm$core$Maybe$andThen,
-					$author$project$Main$positiveMaybe,
-					A2(
-						$elm$core$Maybe$andThen,
-						function ($) {
-							return $.moveTimeLimitSeconds;
-						},
-						board.currentSession)))));
-		}
-	});
-var $author$project$Main$localTurnIndicatorText = F4(
-	function (model, _v0, turn, winnerName) {
-		if (winnerName.$ === 'Just') {
-			var name = winnerName.a;
-			return name + ' wins the round';
-		} else {
-			return model.localPaused ? 'Game paused' : ($author$project$Main$turnColorLabel(turn) + ' to move');
-		}
-	});
-var $author$project$Main$viewLocalGameHtml = F2(
-	function (model, lg) {
-		var timerSecs = $author$project$Main$positiveMaybe(lg.moveTimerSeconds);
-		var board = $author$project$Main$localGameToBoard(lg);
-		var pauseOverlay = model.localPaused ? $elm$core$Maybe$Just(
-			{
-				message: 'Paused. Resume when ready.',
-				resumeAction: $elm$core$Maybe$Just($author$project$Main$ToggleLocalPause),
-				title: 'Game paused',
-				turnText: 'Next: ' + A2($author$project$Main$turnOwnerName, board, lg.turn)
-			}) : $elm$core$Maybe$Nothing;
-		var timerRemainingSecs = A2($author$project$Main$activeTimerRemainingSeconds, model.currentTimeMs, board);
-		var winnerName = A2(
-			$author$project$Main$replayShowsWinner,
-			model.replayIndex,
-			$elm$core$List$length(lg.moves)) ? A2(
-			$elm$core$Maybe$map,
-			$author$project$Main$winnerDisplayName(board),
-			lg.winner) : $elm$core$Maybe$Nothing;
-		return $author$project$Main$viewBoardScreenHtml(
-			{
-				board: board,
-				boardFlipped: false,
-				isCompactLayout: model.viewportWidth <= 640,
-				isPaused: model.localPaused,
-				leaveAction: $elm$core$Maybe$Just($author$project$Main$LeaveLocalGame),
-				matchSubtitle: 'Board LOCAL',
-				moveCount: $elm$core$List$length(lg.moves),
-				newRoundAction: (!_Utils_eq(winnerName, $elm$core$Maybe$Nothing)) ? $elm$core$Maybe$Just($author$project$Main$LocalNewRound) : $elm$core$Maybe$Nothing,
-				ownSeat: $elm$core$Maybe$Just(lg.turn),
-				pauseAction: $elm$core$Maybe$Just($author$project$Main$ToggleLocalPause),
-				pauseOverlay: pauseOverlay,
-				replayIndex: model.replayIndex,
-				shareAction: $elm$core$Maybe$Nothing,
-				showJoinBlue: false,
-				showJoinRed: false,
-				showSeatActions: false,
-				showWinnerOverlay: !_Utils_eq(
-					$author$project$Main$winnerKeyForBoard(board),
-					model.dismissedWinnerKey),
-				statusText: A4($author$project$Main$localStatusText, model, board, lg.turn, winnerName),
-				timerRemainingSecs: timerRemainingSecs,
-				timerSecs: timerSecs,
-				turnHopSerial: 0,
-				turnIndicatorIsRed: $author$project$Main$normalizeSeatId(lg.turn) === 'red',
-				turnIndicatorText: A4($author$project$Main$localTurnIndicatorText, model, board, lg.turn, winnerName)
-			});
-	});
 var $author$project$Main$SetMainTab = function (a) {
 	return {$: 'SetMainTab', a: a};
 };
-var $author$project$Main$viewMainTabs = function (model) {
+var $author$project$View$Layout$gradientTabButton = F3(
+	function (label, active, onPress) {
+		return A2(
+			$mdgriffith$elm_ui$Element$Input$button,
+			_Utils_ap(
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						A2($mdgriffith$elm_ui$Element$paddingXY, 0, 11),
+						$mdgriffith$elm_ui$Element$Border$rounded(24),
+						$mdgriffith$elm_ui$Element$Font$bold,
+						$mdgriffith$elm_ui$Element$Font$size(15),
+						$mdgriffith$elm_ui$Element$Font$color(
+						active ? A3($mdgriffith$elm_ui$Element$rgb255, 10, 20, 10) : A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 140))
+					]),
+				active ? _List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$htmlAttribute(
+						A2($elm$html$Html$Attributes$style, 'background', 'linear-gradient(135deg, #27c050 0%, #1da0ea 100%)'))
+					]) : _List_Nil),
+			{
+				label: A2(
+					$mdgriffith$elm_ui$Element$el,
+					_List_fromArray(
+						[$mdgriffith$elm_ui$Element$centerX]),
+					$mdgriffith$elm_ui$Element$text(label)),
+				onPress: $elm$core$Maybe$Just(onPress)
+			});
+	});
+var $author$project$View$Layout$viewMainTabs = function (config) {
 	return A2(
 		$mdgriffith$elm_ui$Element$row,
 		_List_fromArray(
@@ -21654,168 +21243,106 @@ var $author$project$Main$viewMainTabs = function (model) {
 			]),
 		_List_fromArray(
 			[
-				A3(
-				$author$project$Main$gradientTabButton,
-				'Setup',
-				model.mainTab === 'game',
-				$author$project$Main$SetMainTab('game')),
-				A3(
-				$author$project$Main$gradientTabButton,
-				'Boards',
-				model.mainTab === 'boards',
-				$author$project$Main$SetMainTab('boards'))
+				A3($author$project$View$Layout$gradientTabButton, 'Setup', config.setupActive, config.showSetup),
+				A3($author$project$View$Layout$gradientTabButton, 'Boards', config.boardsActive, config.showBoards)
 			]));
 };
-var $author$project$Main$viewMobileGameHeader = A2(
-	$mdgriffith$elm_ui$Element$row,
-	_List_fromArray(
-		[
-			$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-			$mdgriffith$elm_ui$Element$centerY,
-			A2($mdgriffith$elm_ui$Element$paddingXY, 10, 8),
-			$mdgriffith$elm_ui$Element$spacing(8),
-			$mdgriffith$elm_ui$Element$Border$rounded(22),
-			$mdgriffith$elm_ui$Element$Border$width(1),
-			$mdgriffith$elm_ui$Element$Border$color(
-			A4($mdgriffith$elm_ui$Element$rgba255, 115, 176, 132, 60)),
-			$mdgriffith$elm_ui$Element$Background$color(
-			A4($mdgriffith$elm_ui$Element$rgba255, 1, 22, 8, 240)),
-			$mdgriffith$elm_ui$Element$Font$color(
-			A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
-		]),
-	_List_fromArray(
-		[
-			A2(
-			$mdgriffith$elm_ui$Element$Input$button,
-			_List_fromArray(
-				[
-					$mdgriffith$elm_ui$Element$width(
-					$mdgriffith$elm_ui$Element$px(42)),
-					$mdgriffith$elm_ui$Element$height(
-					$mdgriffith$elm_ui$Element$px(42)),
-					$mdgriffith$elm_ui$Element$Border$rounded(16),
-					$mdgriffith$elm_ui$Element$Border$width(1),
-					$mdgriffith$elm_ui$Element$Border$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 64, 88, 69)),
-					$mdgriffith$elm_ui$Element$Background$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 10, 36, 18)),
-					$mdgriffith$elm_ui$Element$Font$size(22),
-					$mdgriffith$elm_ui$Element$Font$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
-				]),
-			{
-				label: A2(
-					$mdgriffith$elm_ui$Element$el,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$centerX,
-							$mdgriffith$elm_ui$Element$centerY,
-							$mdgriffith$elm_ui$Element$Font$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246)),
-							$mdgriffith$elm_ui$Element$htmlAttribute(
-							A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open lobby'))
-						]),
-					$mdgriffith$elm_ui$Element$text('←')),
-				onPress: $elm$core$Maybe$Just($author$project$Main$ToggleLobby)
-			}),
-			A2(
-			$mdgriffith$elm_ui$Element$el,
-			_List_fromArray(
-				[
-					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-					$mdgriffith$elm_ui$Element$centerX,
-					$mdgriffith$elm_ui$Element$Font$size(16),
-					$mdgriffith$elm_ui$Element$Font$bold,
-					$mdgriffith$elm_ui$Element$Font$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
-				]),
-			$mdgriffith$elm_ui$Element$text('Game')),
-			A2(
-			$mdgriffith$elm_ui$Element$Input$button,
-			_List_fromArray(
-				[
-					$mdgriffith$elm_ui$Element$width(
-					$mdgriffith$elm_ui$Element$px(42)),
-					$mdgriffith$elm_ui$Element$height(
-					$mdgriffith$elm_ui$Element$px(42)),
-					$mdgriffith$elm_ui$Element$Border$rounded(16),
-					$mdgriffith$elm_ui$Element$Border$width(1),
-					$mdgriffith$elm_ui$Element$Border$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 64, 88, 69)),
-					$mdgriffith$elm_ui$Element$Background$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 10, 36, 18)),
-					$mdgriffith$elm_ui$Element$Font$size(20),
-					$mdgriffith$elm_ui$Element$Font$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
-				]),
-			{
-				label: A2(
-					$mdgriffith$elm_ui$Element$el,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$centerX,
-							$mdgriffith$elm_ui$Element$centerY,
-							$mdgriffith$elm_ui$Element$Font$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246)),
-							$mdgriffith$elm_ui$Element$htmlAttribute(
-							A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open app menu'))
-						]),
-					$mdgriffith$elm_ui$Element$text('☰')),
-				onPress: $elm$core$Maybe$Just($author$project$Main$OpenAppMenu)
-			})
-		]));
-var $author$project$Main$viewMobileLobbyHeader = A2(
-	$mdgriffith$elm_ui$Element$row,
-	_List_fromArray(
-		[
-			$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-			$mdgriffith$elm_ui$Element$centerY,
-			A2($mdgriffith$elm_ui$Element$paddingXY, 10, 8),
-			$mdgriffith$elm_ui$Element$spacing(10),
-			$mdgriffith$elm_ui$Element$Border$rounded(22),
-			$mdgriffith$elm_ui$Element$Border$width(1),
-			$mdgriffith$elm_ui$Element$Border$color(
-			A4($mdgriffith$elm_ui$Element$rgba255, 115, 176, 132, 60)),
-			$mdgriffith$elm_ui$Element$Background$color(
-			A4($mdgriffith$elm_ui$Element$rgba255, 1, 22, 8, 240))
-		]),
-	_List_fromArray(
-		[
-			A2(
-			$mdgriffith$elm_ui$Element$row,
-			_List_fromArray(
-				[
-					$mdgriffith$elm_ui$Element$spacing(10),
-					$mdgriffith$elm_ui$Element$centerY
-				]),
-			_List_fromArray(
-				[
-					$mdgriffith$elm_ui$Element$html(
-					A2(
-						$elm$html$Html$img,
+var $author$project$Main$viewMainTabs = function (model) {
+	return $author$project$View$Layout$viewMainTabs(
+		{
+			boardsActive: model.mainTab === 'boards',
+			setupActive: model.mainTab === 'game',
+			showBoards: $author$project$Main$SetMainTab('boards'),
+			showSetup: $author$project$Main$SetMainTab('game')
+		});
+};
+var $author$project$View$Layout$viewMobileApp = function (config) {
+	return A2(
+		$mdgriffith$elm_ui$Element$column,
+		_List_fromArray(
+			[
+				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
+			]),
+		_List_fromArray(
+			[
+				config.header,
+				config.showGame ? config.gameContent : A2(
+				$mdgriffith$elm_ui$Element$column,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$spacing(8)
+					]),
+				_List_fromArray(
+					[config.openGameStrip, config.lobbyContent]))
+			]));
+};
+var $author$project$View$Header$viewMobileGame = function (actions) {
+	return A2(
+		$mdgriffith$elm_ui$Element$row,
+		_List_fromArray(
+			[
+				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+				$mdgriffith$elm_ui$Element$centerY,
+				A2($mdgriffith$elm_ui$Element$paddingXY, 10, 8),
+				$mdgriffith$elm_ui$Element$spacing(8),
+				$mdgriffith$elm_ui$Element$Border$rounded(22),
+				$mdgriffith$elm_ui$Element$Border$width(1),
+				$mdgriffith$elm_ui$Element$Border$color(
+				A4($mdgriffith$elm_ui$Element$rgba255, 115, 176, 132, 60)),
+				$mdgriffith$elm_ui$Element$Background$color(
+				A4($mdgriffith$elm_ui$Element$rgba255, 1, 22, 8, 240)),
+				$mdgriffith$elm_ui$Element$Font$color(
+				A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$mdgriffith$elm_ui$Element$Input$button,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width(
+						$mdgriffith$elm_ui$Element$px(42)),
+						$mdgriffith$elm_ui$Element$height(
+						$mdgriffith$elm_ui$Element$px(42)),
+						$mdgriffith$elm_ui$Element$Border$rounded(16),
+						$mdgriffith$elm_ui$Element$Border$width(1),
+						$mdgriffith$elm_ui$Element$Border$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 64, 88, 69)),
+						$mdgriffith$elm_ui$Element$Background$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 10, 36, 18)),
+						$mdgriffith$elm_ui$Element$Font$size(22),
+						$mdgriffith$elm_ui$Element$Font$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
+					]),
+				{
+					label: A2(
+						$mdgriffith$elm_ui$Element$el,
 						_List_fromArray(
 							[
-								$elm$html$Html$Attributes$class('hero-icon'),
-								$elm$html$Html$Attributes$src('/icon.svg'),
-								$elm$html$Html$Attributes$alt('')
+								$mdgriffith$elm_ui$Element$centerX,
+								$mdgriffith$elm_ui$Element$centerY,
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246)),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open lobby'))
 							]),
-						_List_Nil)),
-					A2(
-					$mdgriffith$elm_ui$Element$el,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$Font$size(17),
-							$mdgriffith$elm_ui$Element$Font$bold,
-							$mdgriffith$elm_ui$Element$Font$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
-						]),
-					$mdgriffith$elm_ui$Element$text('Traceball Arena'))
-				])),
-			A2(
-			$mdgriffith$elm_ui$Element$el,
-			_List_fromArray(
-				[$mdgriffith$elm_ui$Element$alignRight]),
-			A2(
+						$mdgriffith$elm_ui$Element$text('←')),
+					onPress: $elm$core$Maybe$Just(actions.toggleLobby)
+				}),
+				A2(
+				$mdgriffith$elm_ui$Element$el,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$centerX,
+						$mdgriffith$elm_ui$Element$Font$size(16),
+						$mdgriffith$elm_ui$Element$Font$bold,
+						$mdgriffith$elm_ui$Element$Font$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
+					]),
+				$mdgriffith$elm_ui$Element$text('Game')),
+				A2(
 				$mdgriffith$elm_ui$Element$Input$button,
 				_List_fromArray(
 					[
@@ -21846,83 +21373,148 @@ var $author$project$Main$viewMobileLobbyHeader = A2(
 								A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open app menu'))
 							]),
 						$mdgriffith$elm_ui$Element$text('☰')),
-					onPress: $elm$core$Maybe$Just($author$project$Main$OpenAppMenu)
-				}))
-		]));
-var $author$project$Main$viewMobileOpenGameStrip = A2(
-	$mdgriffith$elm_ui$Element$row,
-	_List_fromArray(
-		[
-			$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-			$mdgriffith$elm_ui$Element$spacing(10),
-			$mdgriffith$elm_ui$Element$centerY,
-			A2($mdgriffith$elm_ui$Element$paddingXY, 12, 10),
-			$mdgriffith$elm_ui$Element$Border$rounded(18),
-			$mdgriffith$elm_ui$Element$Border$width(1),
-			$mdgriffith$elm_ui$Element$Border$color(
-			A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
-			$mdgriffith$elm_ui$Element$Background$color(
-			A3($mdgriffith$elm_ui$Element$rgb255, 14, 44, 22))
-		]),
-	_List_fromArray(
-		[
-			A2(
-			$mdgriffith$elm_ui$Element$el,
-			_List_fromArray(
-				[
-					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-					$mdgriffith$elm_ui$Element$Font$size(13),
-					$mdgriffith$elm_ui$Element$Font$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 210, 230, 212)),
-					$mdgriffith$elm_ui$Element$Font$semiBold
-				]),
-			$mdgriffith$elm_ui$Element$text('Game in progress')),
-			A2(
-			$mdgriffith$elm_ui$Element$Input$button,
-			_List_fromArray(
-				[
-					A2($mdgriffith$elm_ui$Element$paddingXY, 12, 8),
-					$mdgriffith$elm_ui$Element$Border$rounded(14),
-					$mdgriffith$elm_ui$Element$Background$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 33, 194, 216)),
-					$mdgriffith$elm_ui$Element$Border$width(1),
-					$mdgriffith$elm_ui$Element$Border$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 98, 232, 248)),
-					$mdgriffith$elm_ui$Element$Font$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 6, 22, 10)),
-					$mdgriffith$elm_ui$Element$Font$bold,
-					$mdgriffith$elm_ui$Element$Font$size(13)
-				]),
-			{
-				label: $mdgriffith$elm_ui$Element$text('Open Game'),
-				onPress: $elm$core$Maybe$Just($author$project$Main$ToggleLobby)
-			})
-		]));
-var $author$project$Main$viewMobileApp = F4(
-	function (model, hasGame, lobbyLayout, gameView) {
-		return A2(
-			$mdgriffith$elm_ui$Element$column,
-			_List_fromArray(
-				[
-					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
-				]),
-			_List_fromArray(
-				[
-					(hasGame && (!model.showLobby)) ? $author$project$Main$viewMobileGameHeader : $author$project$Main$viewMobileLobbyHeader,
-					(hasGame && (!model.showLobby)) ? gameView : A2(
-					$mdgriffith$elm_ui$Element$column,
+					onPress: $elm$core$Maybe$Just(actions.openMenu)
+				})
+			]));
+};
+var $author$project$View$Header$viewMobileLobby = function (actions) {
+	return A2(
+		$mdgriffith$elm_ui$Element$row,
+		_List_fromArray(
+			[
+				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+				$mdgriffith$elm_ui$Element$centerY,
+				A2($mdgriffith$elm_ui$Element$paddingXY, 10, 8),
+				$mdgriffith$elm_ui$Element$spacing(10),
+				$mdgriffith$elm_ui$Element$Border$rounded(22),
+				$mdgriffith$elm_ui$Element$Border$width(1),
+				$mdgriffith$elm_ui$Element$Border$color(
+				A4($mdgriffith$elm_ui$Element$rgba255, 115, 176, 132, 60)),
+				$mdgriffith$elm_ui$Element$Background$color(
+				A4($mdgriffith$elm_ui$Element$rgba255, 1, 22, 8, 240))
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$mdgriffith$elm_ui$Element$row,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$spacing(10),
+						$mdgriffith$elm_ui$Element$centerY
+					]),
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$html(
+						A2(
+							$elm$html$Html$img,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('hero-icon'),
+									$elm$html$Html$Attributes$src('/icon.svg'),
+									$elm$html$Html$Attributes$alt('')
+								]),
+							_List_Nil)),
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$size(17),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
+							]),
+						$mdgriffith$elm_ui$Element$text('Traceball Arena'))
+					])),
+				A2(
+				$mdgriffith$elm_ui$Element$el,
+				_List_fromArray(
+					[$mdgriffith$elm_ui$Element$alignRight]),
+				A2(
+					$mdgriffith$elm_ui$Element$Input$button,
 					_List_fromArray(
 						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$spacing(8)
+							$mdgriffith$elm_ui$Element$width(
+							$mdgriffith$elm_ui$Element$px(42)),
+							$mdgriffith$elm_ui$Element$height(
+							$mdgriffith$elm_ui$Element$px(42)),
+							$mdgriffith$elm_ui$Element$Border$rounded(16),
+							$mdgriffith$elm_ui$Element$Border$width(1),
+							$mdgriffith$elm_ui$Element$Border$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 64, 88, 69)),
+							$mdgriffith$elm_ui$Element$Background$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 10, 36, 18)),
+							$mdgriffith$elm_ui$Element$Font$size(20),
+							$mdgriffith$elm_ui$Element$Font$color(
+							A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
 						]),
-					_List_fromArray(
-						[
-							hasGame ? $author$project$Main$viewMobileOpenGameStrip : $mdgriffith$elm_ui$Element$none,
-							lobbyLayout
-						]))
-				]));
-	});
+					{
+						label: A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$centerX,
+									$mdgriffith$elm_ui$Element$centerY,
+									$mdgriffith$elm_ui$Element$Font$color(
+									A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246)),
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open app menu'))
+								]),
+							$mdgriffith$elm_ui$Element$text('☰')),
+						onPress: $elm$core$Maybe$Just(actions.openMenu)
+					}))
+			]));
+};
+var $author$project$View$Header$viewMobileOpenGameStrip = function (actions) {
+	return A2(
+		$mdgriffith$elm_ui$Element$row,
+		_List_fromArray(
+			[
+				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+				$mdgriffith$elm_ui$Element$spacing(10),
+				$mdgriffith$elm_ui$Element$centerY,
+				A2($mdgriffith$elm_ui$Element$paddingXY, 12, 10),
+				$mdgriffith$elm_ui$Element$Border$rounded(18),
+				$mdgriffith$elm_ui$Element$Border$width(1),
+				$mdgriffith$elm_ui$Element$Border$color(
+				A3($mdgriffith$elm_ui$Element$rgb255, 72, 106, 82)),
+				$mdgriffith$elm_ui$Element$Background$color(
+				A3($mdgriffith$elm_ui$Element$rgb255, 14, 44, 22))
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$mdgriffith$elm_ui$Element$el,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$Font$size(13),
+						$mdgriffith$elm_ui$Element$Font$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 210, 230, 212)),
+						$mdgriffith$elm_ui$Element$Font$semiBold
+					]),
+				$mdgriffith$elm_ui$Element$text('Game in progress')),
+				A2(
+				$mdgriffith$elm_ui$Element$Input$button,
+				_List_fromArray(
+					[
+						A2($mdgriffith$elm_ui$Element$paddingXY, 12, 8),
+						$mdgriffith$elm_ui$Element$Border$rounded(14),
+						$mdgriffith$elm_ui$Element$Background$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 33, 194, 216)),
+						$mdgriffith$elm_ui$Element$Border$width(1),
+						$mdgriffith$elm_ui$Element$Border$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 98, 232, 248)),
+						$mdgriffith$elm_ui$Element$Font$color(
+						A3($mdgriffith$elm_ui$Element$rgb255, 6, 22, 10)),
+						$mdgriffith$elm_ui$Element$Font$bold,
+						$mdgriffith$elm_ui$Element$Font$size(13)
+					]),
+				{
+					label: $mdgriffith$elm_ui$Element$text('Open Game'),
+					onPress: $elm$core$Maybe$Just(actions.toggleLobby)
+				})
+			]));
+};
 var $author$project$Main$LeaveSeat = {$: 'LeaveSeat'};
 var $author$project$Main$PauseOnlineGame = {$: 'PauseOnlineGame'};
 var $author$project$Main$ResumeOnlinePause = {$: 'ResumeOnlinePause'};
@@ -22100,6 +21692,450 @@ var $author$project$Main$viewOnlineGameHtml = F2(
 				turnIndicatorText: A3($author$project$Main$onlineTurnIndicatorText, board, turn, winnerName)
 			});
 	});
+var $author$project$Lobby$View$formSubpanelAttrs = _List_fromArray(
+	[
+		$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+		$mdgriffith$elm_ui$Element$Background$color(
+		A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 0.18)),
+		$mdgriffith$elm_ui$Element$Border$rounded(12),
+		$mdgriffith$elm_ui$Element$padding(12)
+	]);
+var $elm$html$Html$Attributes$for = $elm$html$Html$Attributes$stringProperty('htmlFor');
+var $elm$html$Html$input = _VirtualDom_node('input');
+var $elm$html$Html$label = _VirtualDom_node('label');
+var $elm$html$Html$Attributes$readonly = $elm$html$Html$Attributes$boolProperty('readOnly');
+var $author$project$Lobby$View$viewInviteCard = function (config) {
+	return $mdgriffith$elm_ui$Element$html(
+		A2(
+			$elm$html$Html$section,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('invite'),
+					$elm$html$Html$Attributes$id('inviteCard')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$img,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$src('/api/qr?room=' + config.boardCode),
+							$elm$html$Html$Attributes$alt('QR code for board ' + config.boardCode)
+						]),
+					_List_Nil),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('invite-copy-panel')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$label,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$for('inviteUrl')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Share this board')
+								])),
+							A2(
+							$elm$html$Html$input,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$id('inviteUrl'),
+									$elm$html$Html$Attributes$type_('text'),
+									$elm$html$Html$Attributes$readonly(true),
+									$elm$html$Html$Attributes$value(config.inviteUrl)
+								]),
+							_List_Nil),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('invite-actions')
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$button,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('copyInviteCard'),
+											$elm$html$Html$Attributes$type_('button'),
+											$elm$html$Html$Attributes$class('compact'),
+											$elm$html$Html$Events$onClick(
+											config.onCopyBoardLink(config.boardCode))
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Copy link')
+										])),
+									A2(
+									$elm$html$Html$button,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$id('openCreatedBoard'),
+											$elm$html$Html$Attributes$type_('button'),
+											$elm$html$Html$Attributes$class('compact primary'),
+											$elm$html$Html$Events$onClick(config.onOpenCreatedBoard)
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Open game now')
+										]))
+								]))
+						]))
+				])));
+};
+var $author$project$Lobby$View$viewOnlineLobbyContent = function (config) {
+	return A2(
+		$mdgriffith$elm_ui$Element$column,
+		_List_fromArray(
+			[
+				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+				$mdgriffith$elm_ui$Element$spacing(14)
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$mdgriffith$elm_ui$Element$column,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$spacing(6)
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$size(13),
+								$mdgriffith$elm_ui$Element$Font$bold
+							]),
+						$mdgriffith$elm_ui$Element$text('Your name')),
+						A2(
+						$mdgriffith$elm_ui$Element$Input$text,
+						_Utils_ap(
+							$author$project$Lobby$View$formFieldAttrs,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									$elm$html$Html$Attributes$id('playerNameInput'))
+								])),
+						{
+							label: $mdgriffith$elm_ui$Element$Input$labelHidden('Your name'),
+							onChange: config.onPlayerName,
+							placeholder: $elm$core$Maybe$Just(
+								A2(
+									$mdgriffith$elm_ui$Element$Input$placeholder,
+									$author$project$Lobby$View$formPlaceholderAttrs,
+									$mdgriffith$elm_ui$Element$text('Your name'))),
+							text: config.playerName
+						})
+					])),
+				function () {
+				var _v0 = config.inviteUrl;
+				if (_v0.$ === 'Just') {
+					var inviteUrl = _v0.a;
+					return $author$project$Lobby$View$viewInviteCard(
+						{boardCode: config.boardCode, inviteUrl: inviteUrl, onCopyBoardLink: config.onCopyBoardLink, onOpenCreatedBoard: config.onOpenCreatedBoard});
+				} else {
+					return $mdgriffith$elm_ui$Element$none;
+				}
+			}(),
+				A2(
+				$mdgriffith$elm_ui$Element$column,
+				_Utils_ap(
+					$author$project$Lobby$View$formSubpanelAttrs,
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$spacing(10)
+						])),
+				_List_fromArray(
+					[
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$size(13),
+								$mdgriffith$elm_ui$Element$Font$bold
+							]),
+						$mdgriffith$elm_ui$Element$text('Open board as watcher')),
+						A2(
+						$mdgriffith$elm_ui$Element$Input$text,
+						_Utils_ap(
+							$author$project$Lobby$View$formFieldAttrs,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									$elm$html$Html$Attributes$id('boardCodeInput'))
+								])),
+						{
+							label: $mdgriffith$elm_ui$Element$Input$labelHidden('Board code'),
+							onChange: config.onBoardCode,
+							placeholder: $elm$core$Maybe$Just(
+								A2(
+									$mdgriffith$elm_ui$Element$Input$placeholder,
+									$author$project$Lobby$View$formPlaceholderAttrs,
+									$mdgriffith$elm_ui$Element$text('Board code'))),
+							text: config.draftBoardCode
+						}),
+						A2(
+						$mdgriffith$elm_ui$Element$Input$button,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$padding(15),
+								$mdgriffith$elm_ui$Element$Border$rounded(10),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$Font$size(15),
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 8, 18, 8)),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								A2($elm$html$Html$Attributes$style, 'background', '#17d2e6'))
+							]),
+						{
+							label: A2(
+								$mdgriffith$elm_ui$Element$el,
+								_List_fromArray(
+									[$mdgriffith$elm_ui$Element$centerX]),
+								$mdgriffith$elm_ui$Element$text('Watch board')),
+							onPress: $elm$core$Maybe$Just(config.onWatchBoard)
+						}),
+						A2(
+						$mdgriffith$elm_ui$Element$Input$button,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$padding(15),
+								$mdgriffith$elm_ui$Element$Border$rounded(10),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$Font$size(15),
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 8, 18, 8)),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								A2($elm$html$Html$Attributes$style, 'background', '#11c2d8')),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								$elm$html$Html$Attributes$id('elmCreateBoard'))
+							]),
+						{
+							label: A2(
+								$mdgriffith$elm_ui$Element$el,
+								_List_fromArray(
+									[$mdgriffith$elm_ui$Element$centerX]),
+								$mdgriffith$elm_ui$Element$text('Create board as Blue')),
+							onPress: $elm$core$Maybe$Just(config.onCreateBoard)
+						})
+					])),
+				A2(
+				$mdgriffith$elm_ui$Element$column,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$spacing(6)
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$size(13),
+								$mdgriffith$elm_ui$Element$Font$bold
+							]),
+						$mdgriffith$elm_ui$Element$text('Move timer')),
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
+							]),
+						config.timerControl)
+					])),
+				A2(
+				$mdgriffith$elm_ui$Element$el,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$Font$size(12),
+						$mdgriffith$elm_ui$Element$Font$color(
+						A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 55))
+					]),
+				$mdgriffith$elm_ui$Element$text('Connection: ' + config.connectionStatus)),
+				function () {
+				var _v1 = config.error;
+				if (_v1.$ === 'Just') {
+					var e = _v1.a;
+					return A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 255, 100, 80)),
+								$mdgriffith$elm_ui$Element$Font$size(13)
+							]),
+						$mdgriffith$elm_ui$Element$text(e));
+				} else {
+					return $mdgriffith$elm_ui$Element$none;
+				}
+			}()
+			]));
+};
+var $author$project$Main$OpenTimerSheet = function (a) {
+	return {$: 'OpenTimerSheet', a: a};
+};
+var $author$project$Main$formFieldAttrs = _List_fromArray(
+	[
+		$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+		A2($mdgriffith$elm_ui$Element$paddingXY, 14, 14),
+		$mdgriffith$elm_ui$Element$Border$width(1),
+		$mdgriffith$elm_ui$Element$Border$rounded(14),
+		$mdgriffith$elm_ui$Element$Border$color(
+		A3($mdgriffith$elm_ui$Element$rgb255, 92, 132, 99)),
+		$mdgriffith$elm_ui$Element$Background$color(
+		A4($mdgriffith$elm_ui$Element$rgba255, 31, 72, 41, 226)),
+		$mdgriffith$elm_ui$Element$Font$color(
+		A3($mdgriffith$elm_ui$Element$rgb255, 242, 255, 245))
+	]);
+var $author$project$Main$timerSelectId = function (target) {
+	if (target.$ === 'OnlineTimer') {
+		return 'onlineMoveTimer';
+	} else {
+		return 'localMoveTimer';
+	}
+};
+var $author$project$Main$UpdateLocalMoveTimer = function (a) {
+	return {$: 'UpdateLocalMoveTimer', a: a};
+};
+var $author$project$Main$UpdateOnlineMoveTimer = function (a) {
+	return {$: 'UpdateOnlineMoveTimer', a: a};
+};
+var $author$project$Main$timerUpdateMsg = function (target) {
+	if (target.$ === 'OnlineTimer') {
+		return $author$project$Main$UpdateOnlineMoveTimer;
+	} else {
+		return $author$project$Main$UpdateLocalMoveTimer;
+	}
+};
+var $author$project$Shared$Timer$moveTimerLabel = function (seconds) {
+	return (seconds <= 0) ? 'Off' : ($elm$core$String$fromInt(seconds) + ' seconds');
+};
+var $elm$html$Html$option = _VirtualDom_node('option');
+var $elm$html$Html$select = _VirtualDom_node('select');
+var $elm$html$Html$Attributes$selected = $elm$html$Html$Attributes$boolProperty('selected');
+var $author$project$View$Timer$viewSelect = function (config) {
+	return $mdgriffith$elm_ui$Element$html(
+		A2(
+			$elm$html$Html$select,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$id(config.selectId),
+					A2($elm$html$Html$Attributes$style, 'background', 'rgba(0,0,0,0.5)'),
+					A2($elm$html$Html$Attributes$style, 'color', '#e0ffe0'),
+					A2($elm$html$Html$Attributes$style, 'border', '1px solid rgba(255,255,255,0.1)'),
+					A2($elm$html$Html$Attributes$style, 'border-radius', '10px'),
+					A2($elm$html$Html$Attributes$style, 'padding', '12px 14px'),
+					A2($elm$html$Html$Attributes$style, 'font-size', '14px'),
+					A2($elm$html$Html$Attributes$style, 'cursor', 'pointer'),
+					A2($elm$html$Html$Attributes$style, 'width', '100%'),
+					$elm$html$Html$Events$onInput(config.onInput)
+				]),
+			A2(
+				$elm$core$List$map,
+				function (s) {
+					return A2(
+						$elm$html$Html$option,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$value(
+								$elm$core$String$fromInt(s)),
+								$elm$html$Html$Attributes$selected(
+								_Utils_eq(s, config.current))
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								(!s) ? 'Off' : ($elm$core$String$fromInt(s) + ' seconds'))
+							]));
+				},
+				$author$project$Shared$Timer$timerOptions)));
+};
+var $author$project$View$Timer$viewControl = function (config) {
+	return config.isMobile ? A2(
+		$mdgriffith$elm_ui$Element$Input$button,
+		_Utils_ap(
+			config.fieldAttrs,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$Border$rounded(16),
+					A2($mdgriffith$elm_ui$Element$paddingXY, 14, 12),
+					$mdgriffith$elm_ui$Element$Font$size(14)
+				])),
+		{
+			label: A2(
+				$mdgriffith$elm_ui$Element$row,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$centerY
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$mdgriffith$elm_ui$Element$column,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$spacing(2)
+							]),
+						_List_fromArray(
+							[
+								A2(
+								$mdgriffith$elm_ui$Element$el,
+								_List_fromArray(
+									[
+										$mdgriffith$elm_ui$Element$Font$size(11),
+										$mdgriffith$elm_ui$Element$Font$color(
+										A3($mdgriffith$elm_ui$Element$rgb255, 185, 212, 191)),
+										$mdgriffith$elm_ui$Element$Font$semiBold
+									]),
+								$mdgriffith$elm_ui$Element$text('Selected timer')),
+								A2(
+								$mdgriffith$elm_ui$Element$el,
+								_List_fromArray(
+									[$mdgriffith$elm_ui$Element$Font$bold]),
+								$mdgriffith$elm_ui$Element$text(
+									$author$project$Shared$Timer$moveTimerLabel(config.current)))
+							])),
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$alignRight,
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 141, 255, 174)),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$Font$size(12)
+							]),
+						$mdgriffith$elm_ui$Element$text('Change'))
+					])),
+			onPress: $elm$core$Maybe$Just(config.openSheet)
+		}) : $author$project$View$Timer$viewSelect(config);
+};
+var $author$project$Main$viewTimerControl = F3(
+	function (target, current, model) {
+		return $author$project$View$Timer$viewControl(
+			{
+				current: current,
+				fieldAttrs: $author$project$Main$formFieldAttrs,
+				isMobile: model.viewportWidth <= 640,
+				onInput: $author$project$Main$timerUpdateMsg(target),
+				openSheet: $author$project$Main$OpenTimerSheet(target),
+				selectId: $author$project$Main$timerSelectId(target)
+			});
+	});
 var $author$project$Main$viewApp = function (model) {
 	var lobbyLayout = A2(
 		$mdgriffith$elm_ui$Element$el,
@@ -22124,7 +22160,46 @@ var $author$project$Main$viewApp = function (model) {
 			_List_fromArray(
 				[
 					$author$project$Main$viewMainTabs(model),
-					(model.mainTab === 'boards') ? $author$project$Main$viewBoardListSection(model) : $author$project$Main$viewLobbyCard(model)
+					(model.mainTab === 'boards') ? A2(
+					$author$project$Boards$View$viewBoardListSection,
+					{onCopy: $author$project$Main$CopyBoardLink, onDelete: $author$project$Main$DeleteBoard, onRefresh: $author$project$Main$RequestBoardList},
+					model.boardList) : $author$project$Lobby$View$viewLobbyCard(
+					{
+						localContent: $author$project$Lobby$View$viewLocalLobbyContent(
+							{
+								confirmLeaveOnlineForLocal: model.confirmLeaveOnlineForLocal,
+								hasOnlineBoard: !_Utils_eq(model.board, $elm$core$Maybe$Nothing),
+								localBlueName: model.localBlueName,
+								localGame: model.localGame,
+								localRedName: model.localRedName,
+								onBlueName: $author$project$Main$UpdateLocalBlueName,
+								onDiscardSavedGame: $author$project$Main$LeaveLocalGame,
+								onRedName: $author$project$Main$UpdateLocalRedName,
+								onResumeSavedGame: $author$project$Main$ToggleLobby,
+								onStartLocalMatch: $author$project$Main$StartLocalMatch,
+								timerControl: A3($author$project$Main$viewTimerControl, $author$project$Main$LocalTimer, model.localMoveTimer, model),
+								viewportWidth: model.viewportWidth
+							}),
+						localTabActive: model.localLobbyTab,
+						onLocalTab: $author$project$Main$SetLobbyTab(true),
+						onOnlineTab: $author$project$Main$SetLobbyTab(false),
+						onlineContent: $author$project$Lobby$View$viewOnlineLobbyContent(
+							{
+								boardCode: model.boardCode,
+								connectionStatus: model.connectionStatus,
+								draftBoardCode: model.draftBoardCode,
+								error: model.error,
+								inviteUrl: model.inviteUrl,
+								onBoardCode: $author$project$Main$UpdateBoardCodeInput,
+								onCopyBoardLink: $author$project$Main$CopyBoardLink,
+								onCreateBoard: $author$project$Main$CreateBoard,
+								onOpenCreatedBoard: $author$project$Main$ToggleLobby,
+								onPlayerName: $author$project$Main$UpdatePlayerName,
+								onWatchBoard: $author$project$Main$SubmitWatchBoard,
+								playerName: model.playerName,
+								timerControl: A3($author$project$Main$viewTimerControl, $author$project$Main$OnlineTimer, model.onlineMoveTimer, model)
+							})
+					})
 				])));
 	var isMobile = model.viewportWidth <= 640;
 	var hasGame = (!_Utils_eq(model.historyReplayGame, $elm$core$Maybe$Nothing)) || ((!_Utils_eq(model.localGame, $elm$core$Maybe$Nothing)) || (!_Utils_eq(model.board, $elm$core$Maybe$Nothing)));
@@ -22158,38 +22233,242 @@ var $author$project$Main$viewApp = function (model) {
 					}
 				}
 			}()));
-	return isMobile ? A4($author$project$Main$viewMobileApp, model, hasGame, lobbyLayout, gameView) : A2(
-		$mdgriffith$elm_ui$Element$column,
-		_List_fromArray(
-			[
-				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
-			]),
-		_List_fromArray(
-			[
-				hasGame ? $author$project$Main$viewGameHeader(model) : A2(
+	return isMobile ? $author$project$View$Layout$viewMobileApp(
+		{
+			gameContent: gameView,
+			header: (hasGame && (!model.showLobby)) ? $author$project$View$Header$viewMobileGame($author$project$Main$mobileHeaderActions) : $author$project$View$Header$viewMobileLobby($author$project$Main$mobileHeaderActions),
+			lobbyContent: lobbyLayout,
+			openGameStrip: hasGame ? $author$project$View$Header$viewMobileOpenGameStrip($author$project$Main$mobileHeaderActions) : $mdgriffith$elm_ui$Element$none,
+			showGame: hasGame && (!model.showLobby)
+		}) : $author$project$View$Layout$viewDesktopApp(
+		{
+			content: (hasGame && (!model.showLobby)) ? gameView : lobbyLayout,
+			hasGame: hasGame,
+			header: hasGame ? $author$project$Main$viewGameHeader(model) : A2(
 				$mdgriffith$elm_ui$Element$el,
 				_List_fromArray(
 					[
 						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
 					]),
 				$mdgriffith$elm_ui$Element$html(
-					A2($author$project$Main$viewHeaderHtml, model, false))),
-				hasGame ? A2(
-				$mdgriffith$elm_ui$Element$column,
-				_List_fromArray(
-					[
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
-					]),
-				model.showLobby ? _List_fromArray(
-					[lobbyLayout]) : _List_fromArray(
-					[gameView])) : lobbyLayout
-			]));
+					A2($author$project$Main$viewHeaderHtml, model, false)))
+		});
+};
+var $author$project$View$Timer$viewSheetOption = F2(
+	function (config, optionSeconds) {
+		var isSelected = _Utils_eq(config.current, optionSeconds);
+		var borderColor = isSelected ? 'rgba(23, 210, 230, 0.58)' : 'rgba(255,255,255,0.10)';
+		var backgroundColor = isSelected ? 'linear-gradient(135deg, rgba(39, 192, 80, 0.34), rgba(29, 160, 234, 0.34))' : 'rgba(5, 26, 10, 0.66)';
+		return A2(
+			$elm$html$Html$button,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$type_('button'),
+					A2($elm$html$Html$Attributes$style, 'width', '100%'),
+					A2($elm$html$Html$Attributes$style, 'display', 'flex'),
+					A2($elm$html$Html$Attributes$style, 'align-items', 'center'),
+					A2($elm$html$Html$Attributes$style, 'justify-content', 'space-between'),
+					A2($elm$html$Html$Attributes$style, 'gap', '12px'),
+					A2($elm$html$Html$Attributes$style, 'margin-top', '10px'),
+					A2($elm$html$Html$Attributes$style, 'padding', '16px 16px'),
+					A2($elm$html$Html$Attributes$style, 'border-radius', '20px'),
+					A2($elm$html$Html$Attributes$style, 'border', '1px solid ' + borderColor),
+					A2($elm$html$Html$Attributes$style, 'background', backgroundColor),
+					A2($elm$html$Html$Attributes$style, 'color', 'rgb(244, 255, 246)'),
+					A2($elm$html$Html$Attributes$style, 'font-size', '15px'),
+					A2($elm$html$Html$Attributes$style, 'font-weight', '800'),
+					$elm$html$Html$Events$onClick(
+					config.onSelect(optionSeconds))
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$span,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text(
+							$author$project$Shared$Timer$moveTimerLabel(optionSeconds))
+						])),
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$Attributes$style,
+							'color',
+							isSelected ? 'rgb(23, 210, 230)' : 'rgba(255,255,255,0.34)')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(
+							isSelected ? 'Selected' : '')
+						]))
+				]));
+	});
+var $author$project$View$Timer$viewBottomSheet = function (config) {
+	return $mdgriffith$elm_ui$Element$html(
+		A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					A2($elm$html$Html$Attributes$style, 'position', 'fixed'),
+					A2($elm$html$Html$Attributes$style, 'inset', '0'),
+					A2($elm$html$Html$Attributes$style, 'display', 'flex'),
+					A2($elm$html$Html$Attributes$style, 'align-items', 'flex-end'),
+					A2($elm$html$Html$Attributes$style, 'justify-content', 'center'),
+					A2($elm$html$Html$Attributes$style, 'padding', '0'),
+					A2($elm$html$Html$Attributes$style, 'background', 'rgba(2, 10, 4, 0.44)'),
+					A2($elm$html$Html$Attributes$style, 'backdrop-filter', 'blur(14px)'),
+					A2($elm$html$Html$Attributes$style, 'z-index', '70'),
+					$elm$html$Html$Events$onClick(config.dismiss)
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							A2($elm$html$Html$Attributes$style, 'width', 'min(100%, 420px)'),
+							A2($elm$html$Html$Attributes$style, 'max-height', 'min(82vh, 560px)'),
+							A2($elm$html$Html$Attributes$style, 'overflow-y', 'auto'),
+							A2($elm$html$Html$Attributes$style, 'border-top', '1px solid rgba(141, 255, 174, 0.22)'),
+							A2($elm$html$Html$Attributes$style, 'border-left', '1px solid rgb(72, 106, 82)'),
+							A2($elm$html$Html$Attributes$style, 'border-right', '1px solid rgb(72, 106, 82)'),
+							A2($elm$html$Html$Attributes$style, 'border-radius', '28px 28px 0 0'),
+							A2($elm$html$Html$Attributes$style, 'padding', '10px 16px calc(18px + env(safe-area-inset-bottom, 0px))'),
+							A2($elm$html$Html$Attributes$style, 'background', 'linear-gradient(180deg, rgba(23, 57, 31, 0.99), rgba(10, 35, 18, 0.99))'),
+							A2($elm$html$Html$Attributes$style, 'box-shadow', '0 -18px 54px rgba(0, 0, 0, 0.42)'),
+							A2(
+							$elm$html$Html$Events$stopPropagationOn,
+							'click',
+							$elm$json$Json$Decode$succeed(
+								_Utils_Tuple2(config.ignoreClick, true)))
+						]),
+					_Utils_ap(
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										A2($elm$html$Html$Attributes$style, 'width', '44px'),
+										A2($elm$html$Html$Attributes$style, 'height', '5px'),
+										A2($elm$html$Html$Attributes$style, 'margin', '2px auto 14px'),
+										A2($elm$html$Html$Attributes$style, 'border-radius', '999px'),
+										A2($elm$html$Html$Attributes$style, 'background', 'rgba(244, 255, 246, 0.34)')
+									]),
+								_List_Nil),
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										A2($elm$html$Html$Attributes$style, 'font-size', '11px'),
+										A2($elm$html$Html$Attributes$style, 'font-weight', '800'),
+										A2($elm$html$Html$Attributes$style, 'letter-spacing', '0.14em'),
+										A2($elm$html$Html$Attributes$style, 'text-transform', 'uppercase'),
+										A2($elm$html$Html$Attributes$style, 'color', 'rgb(141, 255, 174)')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text('Move timer')
+									])),
+								A2(
+								$elm$html$Html$h3,
+								_List_fromArray(
+									[
+										A2($elm$html$Html$Attributes$style, 'margin', '8px 0 4px'),
+										A2($elm$html$Html$Attributes$style, 'font-size', '21px'),
+										A2($elm$html$Html$Attributes$style, 'color', 'rgb(244, 255, 246)')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text('Choose turn duration')
+									])),
+								A2(
+								$elm$html$Html$p,
+								_List_fromArray(
+									[
+										A2($elm$html$Html$Attributes$style, 'margin', '0 0 14px'),
+										A2($elm$html$Html$Attributes$style, 'font-size', '13px'),
+										A2($elm$html$Html$Attributes$style, 'line-height', '1.45'),
+										A2($elm$html$Html$Attributes$style, 'color', 'rgb(199, 220, 204)')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text('The timer applies when you create or start the next game.')
+									])),
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										A2($elm$html$Html$Attributes$style, 'display', 'inline-flex'),
+										A2($elm$html$Html$Attributes$style, 'align-items', 'center'),
+										A2($elm$html$Html$Attributes$style, 'gap', '8px'),
+										A2($elm$html$Html$Attributes$style, 'margin-bottom', '8px'),
+										A2($elm$html$Html$Attributes$style, 'padding', '7px 10px'),
+										A2($elm$html$Html$Attributes$style, 'border-radius', '999px'),
+										A2($elm$html$Html$Attributes$style, 'border', '1px solid rgba(141, 255, 174, 0.22)'),
+										A2($elm$html$Html$Attributes$style, 'background', 'rgba(8, 24, 12, 0.42)'),
+										A2($elm$html$Html$Attributes$style, 'font-size', '12px'),
+										A2($elm$html$Html$Attributes$style, 'font-weight', '700'),
+										A2($elm$html$Html$Attributes$style, 'color', 'rgb(218, 236, 222)')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text('Current'),
+										A2(
+										$elm$html$Html$span,
+										_List_fromArray(
+											[
+												A2($elm$html$Html$Attributes$style, 'color', 'rgb(23, 210, 230)')
+											]),
+										_List_fromArray(
+											[
+												$elm$html$Html$text(
+												$author$project$Shared$Timer$moveTimerLabel(config.current))
+											]))
+									]))
+							]),
+						_Utils_ap(
+							A2(
+								$elm$core$List$map,
+								$author$project$View$Timer$viewSheetOption(config),
+								$author$project$Shared$Timer$timerOptions),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$button,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$type_('button'),
+											A2($elm$html$Html$Attributes$style, 'width', '100%'),
+											A2($elm$html$Html$Attributes$style, 'margin-top', '12px'),
+											A2($elm$html$Html$Attributes$style, 'padding', '14px 14px'),
+											A2($elm$html$Html$Attributes$style, 'border-radius', '18px'),
+											A2($elm$html$Html$Attributes$style, 'border', '1px solid rgba(141, 255, 174, 0.14)'),
+											A2($elm$html$Html$Attributes$style, 'background', 'rgba(255,255,255,0.06)'),
+											A2($elm$html$Html$Attributes$style, 'color', 'rgb(244, 255, 246)'),
+											A2($elm$html$Html$Attributes$style, 'font-size', '14px'),
+											A2($elm$html$Html$Attributes$style, 'font-weight', '700'),
+											$elm$html$Html$Events$onClick(config.dismiss)
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Cancel')
+										]))
+								]))))
+				])));
+};
+var $author$project$Main$OpenHistoryReplay = function (a) {
+	return {$: 'OpenHistoryReplay', a: a};
 };
 var $author$project$Main$CloseAppMenu = {$: 'CloseAppMenu'};
-var $author$project$Main$IgnoreSheetClick = {$: 'IgnoreSheetClick'};
+var $author$project$Main$dialogActions = {backToMenu: $author$project$Main$OpenAppMenu, dismiss: $author$project$Main$CloseAppMenu, ignoreClick: $author$project$Main$IgnoreSheetClick};
 var $author$project$Main$ShowHistoryPanel = {$: 'ShowHistoryPanel'};
 var $author$project$Main$ShowRulesPanel = {$: 'ShowRulesPanel'};
-var $author$project$Main$menuIcon = function (key) {
+var $author$project$Main$menuActions = {dismiss: $author$project$Main$CloseAppMenu, ignoreClick: $author$project$Main$IgnoreSheetClick, showHistory: $author$project$Main$ShowHistoryPanel, showRules: $author$project$Main$ShowRulesPanel};
+var $author$project$View$Menu$menuIcon = function (key) {
 	switch (key) {
 		case 'clock_history':
 			return '🕓';
@@ -22199,7 +22478,7 @@ var $author$project$Main$menuIcon = function (key) {
 			return '•';
 	}
 };
-var $author$project$Main$popupMenuItem = F3(
+var $author$project$View$Menu$popupMenuItem = F3(
 	function (iconLabel, label, onClickMsg) {
 		return A2(
 			$elm$html$Html$button,
@@ -22220,7 +22499,7 @@ var $author$project$Main$popupMenuItem = F3(
 					_List_fromArray(
 						[
 							$elm$html$Html$text(
-							$author$project$Main$menuIcon(iconLabel))
+							$author$project$View$Menu$menuIcon(iconLabel))
 						])),
 					A2(
 					$elm$html$Html$span,
@@ -22244,37 +22523,125 @@ var $author$project$Main$popupMenuItem = F3(
 						]))
 				]));
 	});
-var $author$project$Main$viewDesktopMenuDropdown = $mdgriffith$elm_ui$Element$html(
-	A2(
-		$elm$html$Html$div,
-		_List_fromArray(
-			[
-				A2($elm$html$Html$Attributes$style, 'position', 'fixed'),
-				A2($elm$html$Html$Attributes$style, 'inset', '0'),
-				A2($elm$html$Html$Attributes$style, 'z-index', '50'),
-				$elm$html$Html$Events$onClick($author$project$Main$CloseAppMenu)
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('popup-menu'),
-						A2(
-						$elm$html$Html$Events$stopPropagationOn,
-						'click',
-						$elm$json$Json$Decode$succeed(
-							_Utils_Tuple2($author$project$Main$IgnoreSheetClick, true)))
-					]),
-				_List_fromArray(
-					[
-						A3($author$project$Main$popupMenuItem, 'clock_history', 'Game History', $author$project$Main$ShowHistoryPanel),
-						A3($author$project$Main$popupMenuItem, 'menu_book', 'Game Rules', $author$project$Main$ShowRulesPanel)
-					]))
-			])));
-var $author$project$Main$dialogHeader = F3(
-	function (isMobile, eyebrow, title) {
+var $author$project$View$Menu$viewDesktop = function (actions) {
+	return $mdgriffith$elm_ui$Element$html(
+		A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					A2($elm$html$Html$Attributes$style, 'position', 'fixed'),
+					A2($elm$html$Html$Attributes$style, 'inset', '0'),
+					A2($elm$html$Html$Attributes$style, 'z-index', '50'),
+					$elm$html$Html$Events$onClick(actions.dismiss)
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('popup-menu'),
+							A2(
+							$elm$html$Html$Events$stopPropagationOn,
+							'click',
+							$elm$json$Json$Decode$succeed(
+								_Utils_Tuple2(actions.ignoreClick, true)))
+						]),
+					_List_fromArray(
+						[
+							A3($author$project$View$Menu$popupMenuItem, 'clock_history', 'Game History', actions.showHistory),
+							A3($author$project$View$Menu$popupMenuItem, 'menu_book', 'Game Rules', actions.showRules)
+						]))
+				])));
+};
+var $author$project$View$Menu$viewMobile = function (actions) {
+	return $mdgriffith$elm_ui$Element$html(
+		A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('sheet-overlay'),
+					$elm$html$Html$Events$onClick(actions.dismiss)
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('sheet-card'),
+							A2(
+							$elm$html$Html$Events$stopPropagationOn,
+							'click',
+							$elm$json$Json$Decode$succeed(
+								_Utils_Tuple2(actions.ignoreClick, true)))
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('sheet-handle')
+								]),
+							_List_Nil),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('sheet-header')
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$p,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('sheet-eyebrow')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Traceball Arena')
+										])),
+									A2(
+									$elm$html$Html$p,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('sheet-title')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Menu')
+										]))
+								])),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('sheet-items')
+								]),
+							_List_fromArray(
+								[
+									A3($author$project$View$Menu$popupMenuItem, 'clock_history', 'Game History', actions.showHistory),
+									A3($author$project$View$Menu$popupMenuItem, 'menu_book', 'Game Rules', actions.showRules)
+								])),
+							A2(
+							$elm$html$Html$button,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$type_('button'),
+									$elm$html$Html$Attributes$class('sheet-close-btn'),
+									$elm$html$Html$Events$onClick(actions.dismiss)
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Close')
+								]))
+						]))
+				])));
+};
+var $author$project$View$Dialog$viewHeader = F4(
+	function (actions, isMobile, eyebrow, title) {
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -22315,7 +22682,7 @@ var $author$project$Main$dialogHeader = F3(
 						[
 							$elm$html$Html$Attributes$type_('button'),
 							$elm$html$Html$Attributes$class('dialog-back'),
-							$elm$html$Html$Events$onClick($author$project$Main$OpenAppMenu)
+							$elm$html$Html$Events$onClick(actions.backToMenu)
 						]),
 					_List_fromArray(
 						[
@@ -22326,7 +22693,7 @@ var $author$project$Main$dialogHeader = F3(
 						[
 							$elm$html$Html$Attributes$type_('button'),
 							$elm$html$Html$Attributes$class('dialog-close'),
-							$elm$html$Html$Events$onClick($author$project$Main$CloseAppMenu)
+							$elm$html$Html$Events$onClick(actions.dismiss)
 						]),
 					_List_fromArray(
 						[
@@ -22334,36 +22701,7 @@ var $author$project$Main$dialogHeader = F3(
 						]))
 				]));
 	});
-var $author$project$Main$viewDialogOverlay = F2(
-	function (dismissMsg, children) {
-		return $mdgriffith$elm_ui$Element$html(
-			A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('dialog-overlay'),
-						$elm$html$Html$Events$onClick(dismissMsg)
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('dialog-card'),
-								A2(
-								$elm$html$Html$Events$stopPropagationOn,
-								'click',
-								$elm$json$Json$Decode$succeed(
-									_Utils_Tuple2($author$project$Main$IgnoreSheetClick, true)))
-							]),
-						children)
-					])));
-	});
-var $author$project$Main$OpenHistoryReplay = function (a) {
-	return {$: 'OpenHistoryReplay', a: a};
-};
-var $author$project$Main$relativeDateLabel = F2(
+var $author$project$History$View$relativeDateLabel = F2(
 	function (nowMs, playedAtMs) {
 		var diffMs = nowMs - playedAtMs;
 		var diffHours = (diffMs / ((1000 * 60) * 60)) | 0;
@@ -22400,8 +22738,8 @@ var $author$project$Main$relativeDateLabel = F2(
 			}
 		}
 	});
-var $author$project$Main$viewHistoryEntry = F3(
-	function (nowMs, index, entry) {
+var $author$project$History$View$viewHistoryEntry = F4(
+	function (nowMs, onReplay, index, entry) {
 		var winnerLabel = function () {
 			var _v0 = entry.winner;
 			_v0$2:
@@ -22428,7 +22766,7 @@ var $author$project$Main$viewHistoryEntry = F3(
 				[
 					$elm$html$Html$Attributes$class('history-entry'),
 					$elm$html$Html$Events$onClick(
-					$author$project$Main$OpenHistoryReplay(index))
+					onReplay(index))
 				]),
 			_List_fromArray(
 				[
@@ -22489,7 +22827,7 @@ var $author$project$Main$viewHistoryEntry = F3(
 							_List_fromArray(
 								[
 									$elm$html$Html$text(
-									A2($author$project$Main$relativeDateLabel, nowMs, entry.playedAt))
+									A2($author$project$History$View$relativeDateLabel, nowMs, entry.playedAt))
 								])),
 							A2(
 							$elm$html$Html$span,
@@ -22504,83 +22842,15 @@ var $author$project$Main$viewHistoryEntry = F3(
 						]))
 				]));
 	});
-var $author$project$Main$viewHistoryOverlay = F2(
-	function (model, isMobile) {
-		return A2(
-			$author$project$Main$viewDialogOverlay,
-			$author$project$Main$CloseAppMenu,
-			_List_fromArray(
-				[
-					A3($author$project$Main$dialogHeader, isMobile, 'Traceball Arena', 'Game History'),
-					A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('dialog-body')
-						]),
-					_List_fromArray(
-						[
-							$elm$core$List$isEmpty(model.gameHistory) ? A2(
-							$elm$html$Html$div,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('dialog-empty')
-								]),
-							_List_fromArray(
-								[
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											$elm$html$Html$Attributes$class('dialog-empty-icon')
-										]),
-									_List_fromArray(
-										[
-											$elm$html$Html$text('📂')
-										])),
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											$elm$html$Html$Attributes$class('dialog-empty-text')
-										]),
-									_List_fromArray(
-										[
-											$elm$html$Html$text('No games yet. Finished games will appear here.')
-										]))
-								])) : A2(
-							$elm$html$Html$div,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('history-list')
-								]),
-							A2(
-								$elm$core$List$indexedMap,
-								$author$project$Main$viewHistoryEntry(model.currentTimeMs),
-								A2($elm$core$List$take, 12, model.gameHistory)))
-						]))
-				]));
-	});
-var $author$project$Main$viewMobileMenuSheet = $mdgriffith$elm_ui$Element$html(
-	A2(
-		$elm$html$Html$div,
-		_List_fromArray(
-			[
-				$elm$html$Html$Attributes$class('sheet-overlay'),
-				$elm$html$Html$Events$onClick($author$project$Main$CloseAppMenu)
-			]),
-		_List_fromArray(
-			[
-				A2(
+var $author$project$View$Dialog$viewOverlay = F2(
+	function (actions, children) {
+		return $mdgriffith$elm_ui$Element$html(
+			A2(
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
-						$elm$html$Html$Attributes$class('sheet-card'),
-						A2(
-						$elm$html$Html$Events$stopPropagationOn,
-						'click',
-						$elm$json$Json$Decode$succeed(
-							_Utils_Tuple2($author$project$Main$IgnoreSheetClick, true)))
+						$elm$html$Html$Attributes$class('dialog-overlay'),
+						$elm$html$Html$Events$onClick(actions.dismiss)
 					]),
 				_List_fromArray(
 					[
@@ -22588,65 +22858,74 @@ var $author$project$Main$viewMobileMenuSheet = $mdgriffith$elm_ui$Element$html(
 						$elm$html$Html$div,
 						_List_fromArray(
 							[
-								$elm$html$Html$Attributes$class('sheet-handle')
+								$elm$html$Html$Attributes$class('dialog-card'),
+								A2(
+								$elm$html$Html$Events$stopPropagationOn,
+								'click',
+								$elm$json$Json$Decode$succeed(
+									_Utils_Tuple2(actions.ignoreClick, true)))
 							]),
-						_List_Nil),
-						A2(
+						children)
+					])));
+	});
+var $author$project$History$View$viewOverlay = function (config) {
+	return A2(
+		$author$project$View$Dialog$viewOverlay,
+		config.dialogActions,
+		_List_fromArray(
+			[
+				A4($author$project$View$Dialog$viewHeader, config.dialogActions, config.isMobile, 'Traceball Arena', 'Game History'),
+				A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('dialog-body')
+					]),
+				_List_fromArray(
+					[
+						$elm$core$List$isEmpty(config.entries) ? A2(
 						$elm$html$Html$div,
 						_List_fromArray(
 							[
-								$elm$html$Html$Attributes$class('sheet-header')
+								$elm$html$Html$Attributes$class('dialog-empty')
 							]),
 						_List_fromArray(
 							[
 								A2(
-								$elm$html$Html$p,
+								$elm$html$Html$div,
 								_List_fromArray(
 									[
-										$elm$html$Html$Attributes$class('sheet-eyebrow')
+										$elm$html$Html$Attributes$class('dialog-empty-icon')
 									]),
 								_List_fromArray(
 									[
-										$elm$html$Html$text('Traceball Arena')
+										$elm$html$Html$text('📂')
 									])),
 								A2(
-								$elm$html$Html$p,
+								$elm$html$Html$div,
 								_List_fromArray(
 									[
-										$elm$html$Html$Attributes$class('sheet-title')
+										$elm$html$Html$Attributes$class('dialog-empty-text')
 									]),
 								_List_fromArray(
 									[
-										$elm$html$Html$text('Menu')
+										$elm$html$Html$text('No games yet. Finished games will appear here.')
 									]))
-							])),
-						A2(
+							])) : A2(
 						$elm$html$Html$div,
 						_List_fromArray(
 							[
-								$elm$html$Html$Attributes$class('sheet-items')
+								$elm$html$Html$Attributes$class('history-list')
 							]),
-						_List_fromArray(
-							[
-								A3($author$project$Main$popupMenuItem, 'clock_history', 'Game History', $author$project$Main$ShowHistoryPanel),
-								A3($author$project$Main$popupMenuItem, 'menu_book', 'Game Rules', $author$project$Main$ShowRulesPanel)
-							])),
 						A2(
-						$elm$html$Html$button,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$type_('button'),
-								$elm$html$Html$Attributes$class('sheet-close-btn'),
-								$elm$html$Html$Events$onClick($author$project$Main$CloseAppMenu)
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text('Close')
-							]))
+							$elm$core$List$indexedMap,
+							A2($author$project$History$View$viewHistoryEntry, config.nowMs, config.onReplay),
+							A2($elm$core$List$take, 12, config.entries)))
 					]))
-			])));
+			]));
+};
 var $elm$html$Html$li = _VirtualDom_node('li');
-var $author$project$Main$ruleItem = function (text) {
+var $author$project$View$Rules$ruleItem = function (text) {
 	return A2(
 		$elm$html$Html$li,
 		_List_fromArray(
@@ -22672,45 +22951,46 @@ var $author$project$Main$ruleItem = function (text) {
 			]));
 };
 var $elm$html$Html$ul = _VirtualDom_node('ul');
-var $author$project$Main$viewRulesOverlay = function (isMobile) {
-	return A2(
-		$author$project$Main$viewDialogOverlay,
-		$author$project$Main$CloseAppMenu,
-		_List_fromArray(
-			[
-				A3($author$project$Main$dialogHeader, isMobile, 'How to play', 'Game Rules'),
-				A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('dialog-body')
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$ul,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('rules-list')
-							]),
-						A2(
-							$elm$core$List$map,
-							$author$project$Main$ruleItem,
+var $author$project$View$Rules$viewOverlay = F2(
+	function (actions, isMobile) {
+		return A2(
+			$author$project$View$Dialog$viewOverlay,
+			actions,
+			_List_fromArray(
+				[
+					A4($author$project$View$Dialog$viewHeader, actions, isMobile, 'How to play', 'Game Rules'),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('dialog-body')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$ul,
 							_List_fromArray(
-								['Draw one line segment per turn from the ball\'s current position to any adjacent grid point.', 'You may bounce off points that were already visited — but never cross or overlap an existing line.', 'Bouncing off the walls is also legal and often strategic.', 'The point in the middle of the gate line is a special bouncing point. It can be strategically used to change the direction of the ball or close the gate.', 'If you have no legal moves, you lose the round and your opponent scores.', 'Score by moving the ball into the opponent\'s goal gate.', 'If the move timer expires, the turn passes to the other player.']))),
-						A2(
-						$elm$html$Html$p,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('rules-note')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text('A variant of Paper Soccer (Paper Football). First player to reach the agreed score wins the match.')
-							]))
-					]))
-			]));
-};
+								[
+									$elm$html$Html$Attributes$class('rules-list')
+								]),
+							A2(
+								$elm$core$List$map,
+								$author$project$View$Rules$ruleItem,
+								_List_fromArray(
+									['Draw one line segment per turn from the ball\'s current position to any adjacent grid point.', 'You may bounce off points that were already visited — but never cross or overlap an existing line.', 'Bouncing off the walls is also legal and often strategic.', 'The point in the middle of the gate line is a special bouncing point. It can be strategically used to change the direction of the ball or close the gate.', 'If you have no legal moves, you lose the round and your opponent scores.', 'Score by moving the ball into the opponent\'s goal gate.', 'If the move timer expires, the turn passes to the other player.']))),
+							A2(
+							$elm$html$Html$p,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('rules-note')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('A variant of Paper Soccer (Paper Football). First player to reach the agreed score wins the match.')
+								]))
+						]))
+				]));
+	});
 var $author$project$Main$viewMenuOverlay = function (model) {
 	var isMobile = model.viewportWidth <= 640;
 	var _v0 = model.menuPanel;
@@ -22719,237 +22999,17 @@ var $author$project$Main$viewMenuOverlay = function (model) {
 	} else {
 		switch (_v0.a) {
 			case 'menu':
-				return isMobile ? $author$project$Main$viewMobileMenuSheet : $author$project$Main$viewDesktopMenuDropdown;
+				return isMobile ? $author$project$View$Menu$viewMobile($author$project$Main$menuActions) : $author$project$View$Menu$viewDesktop($author$project$Main$menuActions);
 			case 'history':
-				return A2($author$project$Main$viewHistoryOverlay, model, isMobile);
+				return $author$project$History$View$viewOverlay(
+					{dialogActions: $author$project$Main$dialogActions, entries: model.gameHistory, isMobile: isMobile, nowMs: model.currentTimeMs, onReplay: $author$project$Main$OpenHistoryReplay});
 			case 'rules':
-				return $author$project$Main$viewRulesOverlay(isMobile);
+				return A2($author$project$View$Rules$viewOverlay, $author$project$Main$dialogActions, isMobile);
 			default:
 				return $mdgriffith$elm_ui$Element$none;
 		}
 	}
 };
-var $author$project$Main$CloseTimerSheet = {$: 'CloseTimerSheet'};
-var $author$project$Main$SelectLocalMoveTimer = function (a) {
-	return {$: 'SelectLocalMoveTimer', a: a};
-};
-var $author$project$Main$SelectOnlineMoveTimer = function (a) {
-	return {$: 'SelectOnlineMoveTimer', a: a};
-};
-var $author$project$Main$timerSelectMsg = function (target) {
-	if (target.$ === 'OnlineTimer') {
-		return $author$project$Main$SelectOnlineMoveTimer;
-	} else {
-		return $author$project$Main$SelectLocalMoveTimer;
-	}
-};
-var $author$project$Main$viewTimerSheetOption = F3(
-	function (target, current, optionSeconds) {
-		var isSelected = _Utils_eq(current, optionSeconds);
-		var borderColor = isSelected ? 'rgba(23, 210, 230, 0.58)' : 'rgba(255,255,255,0.10)';
-		var backgroundColor = isSelected ? 'linear-gradient(135deg, rgba(39, 192, 80, 0.34), rgba(29, 160, 234, 0.34))' : 'rgba(5, 26, 10, 0.66)';
-		return A2(
-			$elm$html$Html$button,
-			_List_fromArray(
-				[
-					$elm$html$Html$Attributes$type_('button'),
-					A2($elm$html$Html$Attributes$style, 'width', '100%'),
-					A2($elm$html$Html$Attributes$style, 'display', 'flex'),
-					A2($elm$html$Html$Attributes$style, 'align-items', 'center'),
-					A2($elm$html$Html$Attributes$style, 'justify-content', 'space-between'),
-					A2($elm$html$Html$Attributes$style, 'gap', '12px'),
-					A2($elm$html$Html$Attributes$style, 'margin-top', '10px'),
-					A2($elm$html$Html$Attributes$style, 'padding', '16px 16px'),
-					A2($elm$html$Html$Attributes$style, 'border-radius', '20px'),
-					A2($elm$html$Html$Attributes$style, 'border', '1px solid ' + borderColor),
-					A2($elm$html$Html$Attributes$style, 'background', backgroundColor),
-					A2($elm$html$Html$Attributes$style, 'color', 'rgb(244, 255, 246)'),
-					A2($elm$html$Html$Attributes$style, 'font-size', '15px'),
-					A2($elm$html$Html$Attributes$style, 'font-weight', '800'),
-					$elm$html$Html$Events$onClick(
-					A2($author$project$Main$timerSelectMsg, target, optionSeconds))
-				]),
-			_List_fromArray(
-				[
-					A2(
-					$elm$html$Html$span,
-					_List_Nil,
-					_List_fromArray(
-						[
-							$elm$html$Html$text(
-							$author$project$Main$moveTimerLabel(optionSeconds))
-						])),
-					A2(
-					$elm$html$Html$span,
-					_List_fromArray(
-						[
-							A2(
-							$elm$html$Html$Attributes$style,
-							'color',
-							isSelected ? 'rgb(23, 210, 230)' : 'rgba(255,255,255,0.34)')
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text(
-							isSelected ? 'Selected' : '')
-						]))
-				]));
-	});
-var $author$project$Main$viewTimerBottomSheet = F2(
-	function (target, current) {
-		return $mdgriffith$elm_ui$Element$html(
-			A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						A2($elm$html$Html$Attributes$style, 'position', 'fixed'),
-						A2($elm$html$Html$Attributes$style, 'inset', '0'),
-						A2($elm$html$Html$Attributes$style, 'display', 'flex'),
-						A2($elm$html$Html$Attributes$style, 'align-items', 'flex-end'),
-						A2($elm$html$Html$Attributes$style, 'justify-content', 'center'),
-						A2($elm$html$Html$Attributes$style, 'padding', '0'),
-						A2($elm$html$Html$Attributes$style, 'background', 'rgba(2, 10, 4, 0.44)'),
-						A2($elm$html$Html$Attributes$style, 'backdrop-filter', 'blur(14px)'),
-						A2($elm$html$Html$Attributes$style, 'z-index', '70'),
-						$elm$html$Html$Events$onClick($author$project$Main$CloseTimerSheet)
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								A2($elm$html$Html$Attributes$style, 'width', 'min(100%, 420px)'),
-								A2($elm$html$Html$Attributes$style, 'max-height', 'min(82vh, 560px)'),
-								A2($elm$html$Html$Attributes$style, 'overflow-y', 'auto'),
-								A2($elm$html$Html$Attributes$style, 'border-top', '1px solid rgba(141, 255, 174, 0.22)'),
-								A2($elm$html$Html$Attributes$style, 'border-left', '1px solid rgb(72, 106, 82)'),
-								A2($elm$html$Html$Attributes$style, 'border-right', '1px solid rgb(72, 106, 82)'),
-								A2($elm$html$Html$Attributes$style, 'border-radius', '28px 28px 0 0'),
-								A2($elm$html$Html$Attributes$style, 'padding', '10px 16px calc(18px + env(safe-area-inset-bottom, 0px))'),
-								A2($elm$html$Html$Attributes$style, 'background', 'linear-gradient(180deg, rgba(23, 57, 31, 0.99), rgba(10, 35, 18, 0.99))'),
-								A2($elm$html$Html$Attributes$style, 'box-shadow', '0 -18px 54px rgba(0, 0, 0, 0.42)'),
-								A2(
-								$elm$html$Html$Events$stopPropagationOn,
-								'click',
-								$elm$json$Json$Decode$succeed(
-									_Utils_Tuple2($author$project$Main$IgnoreSheetClick, true)))
-							]),
-						_Utils_ap(
-							_List_fromArray(
-								[
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											A2($elm$html$Html$Attributes$style, 'width', '44px'),
-											A2($elm$html$Html$Attributes$style, 'height', '5px'),
-											A2($elm$html$Html$Attributes$style, 'margin', '2px auto 14px'),
-											A2($elm$html$Html$Attributes$style, 'border-radius', '999px'),
-											A2($elm$html$Html$Attributes$style, 'background', 'rgba(244, 255, 246, 0.34)')
-										]),
-									_List_Nil),
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											A2($elm$html$Html$Attributes$style, 'font-size', '11px'),
-											A2($elm$html$Html$Attributes$style, 'font-weight', '800'),
-											A2($elm$html$Html$Attributes$style, 'letter-spacing', '0.14em'),
-											A2($elm$html$Html$Attributes$style, 'text-transform', 'uppercase'),
-											A2($elm$html$Html$Attributes$style, 'color', 'rgb(141, 255, 174)')
-										]),
-									_List_fromArray(
-										[
-											$elm$html$Html$text('Move timer')
-										])),
-									A2(
-									$elm$html$Html$h3,
-									_List_fromArray(
-										[
-											A2($elm$html$Html$Attributes$style, 'margin', '8px 0 4px'),
-											A2($elm$html$Html$Attributes$style, 'font-size', '21px'),
-											A2($elm$html$Html$Attributes$style, 'color', 'rgb(244, 255, 246)')
-										]),
-									_List_fromArray(
-										[
-											$elm$html$Html$text('Choose turn duration')
-										])),
-									A2(
-									$elm$html$Html$p,
-									_List_fromArray(
-										[
-											A2($elm$html$Html$Attributes$style, 'margin', '0 0 14px'),
-											A2($elm$html$Html$Attributes$style, 'font-size', '13px'),
-											A2($elm$html$Html$Attributes$style, 'line-height', '1.45'),
-											A2($elm$html$Html$Attributes$style, 'color', 'rgb(199, 220, 204)')
-										]),
-									_List_fromArray(
-										[
-											$elm$html$Html$text('The timer applies when you create or start the next game.')
-										])),
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											A2($elm$html$Html$Attributes$style, 'display', 'inline-flex'),
-											A2($elm$html$Html$Attributes$style, 'align-items', 'center'),
-											A2($elm$html$Html$Attributes$style, 'gap', '8px'),
-											A2($elm$html$Html$Attributes$style, 'margin-bottom', '8px'),
-											A2($elm$html$Html$Attributes$style, 'padding', '7px 10px'),
-											A2($elm$html$Html$Attributes$style, 'border-radius', '999px'),
-											A2($elm$html$Html$Attributes$style, 'border', '1px solid rgba(141, 255, 174, 0.22)'),
-											A2($elm$html$Html$Attributes$style, 'background', 'rgba(8, 24, 12, 0.42)'),
-											A2($elm$html$Html$Attributes$style, 'font-size', '12px'),
-											A2($elm$html$Html$Attributes$style, 'font-weight', '700'),
-											A2($elm$html$Html$Attributes$style, 'color', 'rgb(218, 236, 222)')
-										]),
-									_List_fromArray(
-										[
-											$elm$html$Html$text('Current'),
-											A2(
-											$elm$html$Html$span,
-											_List_fromArray(
-												[
-													A2($elm$html$Html$Attributes$style, 'color', 'rgb(23, 210, 230)')
-												]),
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													$author$project$Main$moveTimerLabel(current))
-												]))
-										]))
-								]),
-							_Utils_ap(
-								A2(
-									$elm$core$List$map,
-									A2($author$project$Main$viewTimerSheetOption, target, current),
-									$author$project$Main$timerOptions),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$button,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$type_('button'),
-												A2($elm$html$Html$Attributes$style, 'width', '100%'),
-												A2($elm$html$Html$Attributes$style, 'margin-top', '12px'),
-												A2($elm$html$Html$Attributes$style, 'padding', '14px 14px'),
-												A2($elm$html$Html$Attributes$style, 'border-radius', '18px'),
-												A2($elm$html$Html$Attributes$style, 'border', '1px solid rgba(141, 255, 174, 0.14)'),
-												A2($elm$html$Html$Attributes$style, 'background', 'rgba(255,255,255,0.06)'),
-												A2($elm$html$Html$Attributes$style, 'color', 'rgb(244, 255, 246)'),
-												A2($elm$html$Html$Attributes$style, 'font-size', '14px'),
-												A2($elm$html$Html$Attributes$style, 'font-weight', '700'),
-												$elm$html$Html$Events$onClick($author$project$Main$CloseTimerSheet)
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Cancel')
-											]))
-									]))))
-					])));
-	});
 var $author$project$Main$viewToast = function (message) {
 	return A2(
 		$mdgriffith$elm_ui$Element$el,
@@ -23006,10 +23066,13 @@ var $author$project$Main$view = function (model) {
 								var _v0 = _Utils_Tuple2(model.showTimerSheet, model.viewportWidth <= 640);
 								if ((_v0.a.$ === 'Just') && _v0.b) {
 									var target = _v0.a.a;
-									return A2(
-										$author$project$Main$viewTimerBottomSheet,
-										target,
-										A2($author$project$Main$timerValueFor, target, model));
+									return $author$project$View$Timer$viewBottomSheet(
+										{
+											current: A2($author$project$Main$timerValueFor, target, model),
+											dismiss: $author$project$Main$CloseTimerSheet,
+											ignoreClick: $author$project$Main$IgnoreSheetClick,
+											onSelect: $author$project$Main$timerSelectMsg(target)
+										});
 								} else {
 									return $mdgriffith$elm_ui$Element$none;
 								}
