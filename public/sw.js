@@ -1,4 +1,4 @@
-const CACHE_NAME = "traceball-arena-v40";
+const CACHE_NAME = "traceball-arena-v41";
 const APP_SHELL = [
   "/",
   "/elm.html",
