@@ -5656,7 +5656,7 @@ var $author$project$Main$watchBoardCommand = F2(
 			A2($author$project$Port$Commands$watchCommand, boardCode, clientId)) : $elm$core$Platform$Cmd$none;
 	});
 var $author$project$Main$init = function (flags) {
-	var emptyModel = {board: $elm$core$Maybe$Nothing, boardCode: '', boardList: _List_Nil, clientId: '', confirmLeaveOnlineForLocal: false, connectionStatus: 'idle', currentTimeMs: 0, dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: '', draftFreeSeat: 'p1', error: $elm$core$Maybe$Nothing, gameHistory: _List_Nil, historyReplayGame: $elm$core$Maybe$Nothing, ignoredStaleVersion: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, lastOnlineTurn: $elm$core$Maybe$Nothing, localBlueName: 'Blue', localGame: $elm$core$Maybe$Nothing, localLobbyTab: false, localMoveTimer: 15, localPaused: false, localRedName: 'Red', mainTab: 'game', menuPanel: $elm$core$Maybe$Nothing, onlineMoveTimer: 15, playerName: 'Player', rawHistoryEntries: _List_Nil, replayIndex: $elm$core$Maybe$Nothing, showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing, toast: $elm$core$Maybe$Nothing, toastExpiresAtMs: $elm$core$Maybe$Nothing, turnHopSerial: 0, version: 0, viewportWidth: 1024};
+	var emptyModel = {board: $elm$core$Maybe$Nothing, boardActionPending: $elm$core$Maybe$Nothing, boardCode: '', boardList: _List_Nil, boardListError: $elm$core$Maybe$Nothing, boardListLastLoadedAtMs: $elm$core$Maybe$Nothing, boardListLoading: true, clientId: '', confirmLeaveOnlineForLocal: false, connectionStatus: 'idle', createPending: false, currentTimeMs: 0, dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: '', draftFreeSeat: 'p1', error: $elm$core$Maybe$Nothing, gameHistory: _List_Nil, historyReplayGame: $elm$core$Maybe$Nothing, ignoredStaleVersion: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, lastOnlineTurn: $elm$core$Maybe$Nothing, localBlueName: 'Blue', localGame: $elm$core$Maybe$Nothing, localLobbyTab: false, localMoveTimer: 15, localPaused: false, localRedName: 'Red', mainTab: 'game', menuPanel: $elm$core$Maybe$Nothing, onlineMoveTimer: 15, playerName: 'Player', rawHistoryEntries: _List_Nil, replayIndex: $elm$core$Maybe$Nothing, showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing, toast: $elm$core$Maybe$Nothing, toastExpiresAtMs: $elm$core$Maybe$Nothing, turnHopSerial: 0, version: 0, viewportWidth: 1024, watchPending: false};
 	var model = A2($author$project$Main$applyFlags, flags, emptyModel);
 	var initialCommands = A2(
 		$elm$core$List$cons,
@@ -6335,6 +6335,12 @@ var $author$project$Main$subscriptions = function (_v0) {
 				A2($elm$time$Time$every, 250, $author$project$Main$Tick)
 			]));
 };
+var $author$project$Main$CopyPending = function (a) {
+	return {$: 'CopyPending', a: a};
+};
+var $author$project$Main$DeletePending = function (a) {
+	return {$: 'DeletePending', a: a};
+};
 var $author$project$Main$activeBoard = function (model) {
 	return model.board;
 };
@@ -6679,13 +6685,15 @@ var $author$project$Main$applyIncoming = F2(
 					{
 						board: $elm$core$Maybe$Just(incoming.board),
 						boardCode: incoming.boardCode,
+						createPending: false,
 						draftBoardCode: incoming.boardCode,
 						error: $elm$core$Maybe$Nothing,
 						ignoredStaleVersion: $elm$core$Maybe$Nothing,
 						lastOnlineTurn: nextTurn,
 						replayIndex: $elm$core$Maybe$Nothing,
 						turnHopSerial: turnChanged ? (model.turnHopSerial + 1) : model.turnHopSerial,
-						version: incoming.version
+						version: incoming.version,
+						watchPending: false
 					});
 				return _Utils_eq(
 					$author$project$Main$currentWinnerKey(nextModel),
@@ -6824,68 +6832,118 @@ var $author$project$Protocol$boardNotFoundCode = F2(
 			return fallback;
 		}
 	});
-var $author$project$Boards$Summary$BoardSummary = F7(
-	function (roomId, state, occupiedCount, activeCount, vacantCount, moveCount, isOwner) {
-		return {activeCount: activeCount, isOwner: isOwner, moveCount: moveCount, occupiedCount: occupiedCount, roomId: roomId, state: state, vacantCount: vacantCount};
-	});
-var $elm$json$Json$Decode$map7 = _Json_map7;
-var $author$project$Boards$Decode$boardSummaryDecoder = A8(
-	$elm$json$Json$Decode$map7,
-	$author$project$Boards$Summary$BoardSummary,
-	A2($elm$json$Json$Decode$field, 'roomId', $elm$json$Json$Decode$string),
-	$elm$json$Json$Decode$oneOf(
-		_List_fromArray(
-			[
-				A2($elm$json$Json$Decode$field, 'state', $elm$json$Json$Decode$string),
-				$elm$json$Json$Decode$succeed('unknown')
-			])),
-	$elm$json$Json$Decode$oneOf(
-		_List_fromArray(
-			[
-				A2(
-				$elm$json$Json$Decode$at,
-				_List_fromArray(
-					['occupancy', 'occupiedCount']),
-				$elm$json$Json$Decode$int),
-				A2(
-				$elm$json$Json$Decode$at,
-				_List_fromArray(
-					['occupancy', 'activeCount']),
-				$elm$json$Json$Decode$int),
-				$elm$json$Json$Decode$succeed(0)
-			])),
-	$elm$json$Json$Decode$oneOf(
-		_List_fromArray(
-			[
-				A2(
-				$elm$json$Json$Decode$at,
-				_List_fromArray(
-					['occupancy', 'activeCount']),
-				$elm$json$Json$Decode$int),
-				$elm$json$Json$Decode$succeed(0)
-			])),
-	$elm$json$Json$Decode$oneOf(
-		_List_fromArray(
-			[
-				A2(
-				$elm$json$Json$Decode$at,
-				_List_fromArray(
-					['occupancy', 'vacantCount']),
-				$elm$json$Json$Decode$int),
-				$elm$json$Json$Decode$succeed(0)
-			])),
-	$elm$json$Json$Decode$oneOf(
-		_List_fromArray(
-			[
-				A2($elm$json$Json$Decode$field, 'moveCount', $elm$json$Json$Decode$int),
-				$elm$json$Json$Decode$succeed(0)
-			])),
+var $elm$json$Json$Decode$map3 = _Json_map3;
+var $author$project$Boards$Decode$boardSummaryDecoder = A4(
+	$elm$json$Json$Decode$map3,
+	F3(
+		function (summary, isOwner, lastActivityAt) {
+			return _Utils_update(
+				summary,
+				{isOwner: isOwner, lastActivityAt: lastActivityAt});
+		}),
+	A9(
+		$elm$json$Json$Decode$map8,
+		F8(
+			function (roomId, state, occupiedCount, activeCount, vacantCount, p1Status, p2Status, moveCount) {
+				return {activeCount: activeCount, isOwner: false, lastActivityAt: $elm$core$Maybe$Nothing, moveCount: moveCount, occupiedCount: occupiedCount, p1Status: p1Status, p2Status: p2Status, roomId: roomId, state: state, vacantCount: vacantCount};
+			}),
+		A2($elm$json$Json$Decode$field, 'roomId', $elm$json$Json$Decode$string),
+		$elm$json$Json$Decode$oneOf(
+			_List_fromArray(
+				[
+					A2($elm$json$Json$Decode$field, 'state', $elm$json$Json$Decode$string),
+					$elm$json$Json$Decode$succeed('unknown')
+				])),
+		$elm$json$Json$Decode$oneOf(
+			_List_fromArray(
+				[
+					A2(
+					$elm$json$Json$Decode$at,
+					_List_fromArray(
+						['occupancy', 'occupiedCount']),
+					$elm$json$Json$Decode$int),
+					A2(
+					$elm$json$Json$Decode$at,
+					_List_fromArray(
+						['occupancy', 'activeCount']),
+					$elm$json$Json$Decode$int),
+					$elm$json$Json$Decode$succeed(0)
+				])),
+		$elm$json$Json$Decode$oneOf(
+			_List_fromArray(
+				[
+					A2(
+					$elm$json$Json$Decode$at,
+					_List_fromArray(
+						['occupancy', 'activeCount']),
+					$elm$json$Json$Decode$int),
+					$elm$json$Json$Decode$succeed(0)
+				])),
+		$elm$json$Json$Decode$oneOf(
+			_List_fromArray(
+				[
+					A2(
+					$elm$json$Json$Decode$at,
+					_List_fromArray(
+						['occupancy', 'vacantCount']),
+					$elm$json$Json$Decode$int),
+					$elm$json$Json$Decode$succeed(0)
+				])),
+		$elm$json$Json$Decode$oneOf(
+			_List_fromArray(
+				[
+					A2(
+					$elm$json$Json$Decode$at,
+					_List_fromArray(
+						['occupancy', 'p1']),
+					$elm$json$Json$Decode$string),
+					$elm$json$Json$Decode$succeed('vacant')
+				])),
+		$elm$json$Json$Decode$oneOf(
+			_List_fromArray(
+				[
+					A2(
+					$elm$json$Json$Decode$at,
+					_List_fromArray(
+						['occupancy', 'p2']),
+					$elm$json$Json$Decode$string),
+					$elm$json$Json$Decode$succeed('vacant')
+				])),
+		$elm$json$Json$Decode$oneOf(
+			_List_fromArray(
+				[
+					A2($elm$json$Json$Decode$field, 'moveCount', $elm$json$Json$Decode$int),
+					$elm$json$Json$Decode$succeed(0)
+				]))),
 	$elm$json$Json$Decode$oneOf(
 		_List_fromArray(
 			[
 				A2($elm$json$Json$Decode$field, 'isOwner', $elm$json$Json$Decode$bool),
 				$elm$json$Json$Decode$succeed(false)
+			])),
+	$elm$json$Json$Decode$oneOf(
+		_List_fromArray(
+			[
+				A2(
+				$elm$json$Json$Decode$field,
+				'lastActivityAt',
+				$elm$json$Json$Decode$nullable($elm$json$Json$Decode$int)),
+				A2(
+				$elm$json$Json$Decode$field,
+				'updatedAt',
+				$elm$json$Json$Decode$nullable($elm$json$Json$Decode$int)),
+				$elm$json$Json$Decode$succeed($elm$core$Maybe$Nothing)
 			])));
+var $author$project$Main$clearBoardActionPending = function (model) {
+	return _Utils_update(
+		model,
+		{boardActionPending: $elm$core$Maybe$Nothing});
+};
+var $author$project$Main$clearWatchCreatePending = function (model) {
+	return _Utils_update(
+		model,
+		{createPending: false, watchPending: false});
+};
 var $author$project$Port$Commands$copyBoardLinkCommand = function (roomId) {
 	return $elm$json$Json$Encode$object(
 		_List_fromArray(
@@ -7263,6 +7321,12 @@ var $author$project$History$Codec$historyLocalGameDecoder = A2(
 					$elm$json$Json$Decode$succeed(0)
 				]))));
 var $elm$json$Json$Encode$int = _Json_wrap;
+var $author$project$Main$isBoardActionPending = function (model) {
+	return !_Utils_eq(model.boardActionPending, $elm$core$Maybe$Nothing);
+};
+var $author$project$Main$isConnectionFailureStatus = function (status) {
+	return (status === 'error') || (status === 'disconnected');
+};
 var $author$project$Shared$Names$limitNameInput = function (raw) {
 	return A2($elm$core$String$left, 24, raw);
 };
@@ -7547,7 +7611,6 @@ var $author$project$Board$Decode$boardStateDecoder = A2(
 		}
 	},
 	$elm$json$Json$Decode$string);
-var $elm$json$Json$Decode$map3 = _Json_map3;
 var $author$project$Board$Types$Person = F2(
 	function (displayName, joinedAt) {
 		return {displayName: displayName, joinedAt: joinedAt};
@@ -8307,6 +8370,18 @@ var $author$project$Protocol$serverMessageDecoder = A2(
 	$elm$json$Json$Decode$andThen,
 	$author$project$Protocol$decodeByType,
 	A2($elm$json$Json$Decode$field, 'type', $elm$json$Json$Decode$string));
+var $author$project$Main$shouldToastServerError = function (model) {
+	return $author$project$Main$isBoardActionPending(model) || (model.createPending || model.watchPending);
+};
+var $author$project$Main$showToast = F3(
+	function (nowMs, message, model) {
+		return _Utils_update(
+			model,
+			{
+				toast: $elm$core$Maybe$Just(message),
+				toastExpiresAtMs: $elm$core$Maybe$Just(nowMs + 2200)
+			});
+	});
 var $author$project$Local$Game$startLocalGame = F4(
 	function (nowMs, blueName_, redName_, moveTimerSeconds) {
 		return {
@@ -8358,9 +8433,10 @@ var $author$project$Main$update = F2(
 								$elm$core$Platform$Cmd$none);
 						case 'BoardNotFound':
 							var payload = serverMessage.a;
+							var nextModel = $author$project$Main$clearWatchCreatePending(model);
 							return _Utils_Tuple2(
 								_Utils_update(
-									model,
+									nextModel,
 									{
 										board: $elm$core$Maybe$Nothing,
 										boardCode: A2($author$project$Protocol$boardNotFoundCode, payload, model.boardCode),
@@ -8375,6 +8451,7 @@ var $author$project$Main$update = F2(
 								_Utils_update(
 									model,
 									{
+										createPending: false,
 										error: $elm$core$Maybe$Nothing,
 										joinedSeat: function () {
 											if (maybeSeatId.$ === 'Just') {
@@ -8426,18 +8503,36 @@ var $author$project$Main$update = F2(
 								$elm$core$Platform$Cmd$none);
 						case 'ServerError':
 							var message = serverMessage.a;
-							return _Utils_Tuple2(
-								_Utils_update(
-									model,
-									{
-										error: $elm$core$Maybe$Just(message)
-									}),
-								$elm$core$Platform$Cmd$none);
+							if ($author$project$Main$shouldToastServerError(model)) {
+								var nextModel = A3(
+									$author$project$Main$showToast,
+									model.currentTimeMs,
+									message,
+									$author$project$Main$clearBoardActionPending(
+										$author$project$Main$clearWatchCreatePending(model)));
+								return _Utils_Tuple2(
+									_Utils_update(
+										nextModel,
+										{
+											error: $elm$core$Maybe$Just(message)
+										}),
+									$elm$core$Platform$Cmd$none);
+							} else {
+								var nextModel = $author$project$Main$clearWatchCreatePending(model);
+								return _Utils_Tuple2(
+									_Utils_update(
+										nextModel,
+										{
+											error: $elm$core$Maybe$Just(message)
+										}),
+									$elm$core$Platform$Cmd$none);
+							}
 						default:
 							var message = serverMessage.a;
+							var nextModel = $author$project$Main$clearWatchCreatePending(model);
 							return _Utils_Tuple2(
 								_Utils_update(
-									model,
+									nextModel,
 									{
 										error: $elm$core$Maybe$Just(message)
 									}),
@@ -8445,9 +8540,10 @@ var $author$project$Main$update = F2(
 					}
 				} else {
 					var decodeError = _v1.a;
+					var nextModel = $author$project$Main$clearWatchCreatePending(model);
 					return _Utils_Tuple2(
 						_Utils_update(
-							model,
+							nextModel,
 							{
 								error: $elm$core$Maybe$Just(
 									$elm$json$Json$Decode$errorToString(decodeError))
@@ -8456,9 +8552,10 @@ var $author$project$Main$update = F2(
 				}
 			case 'ConnectionChanged':
 				var status = msg.a;
+				var nextModel = $author$project$Main$isConnectionFailureStatus(status) ? $author$project$Main$clearWatchCreatePending(model) : model;
 				return _Utils_Tuple2(
 					_Utils_update(
-						model,
+						nextModel,
 						{connectionStatus: status}),
 					$elm$core$Platform$Cmd$none);
 			case 'Tick':
@@ -8651,10 +8748,10 @@ var $author$project$Main$update = F2(
 					$elm$core$Platform$Cmd$none);
 			case 'SubmitWatchBoard':
 				var boardCode = $author$project$Shared$Validation$sanitizeBoardCode(model.draftBoardCode);
-				return $author$project$Shared$Validation$isValidBoardCode(boardCode) ? _Utils_Tuple2(
+				return (model.watchPending || model.createPending) ? _Utils_Tuple2(model, $elm$core$Platform$Cmd$none) : ($author$project$Shared$Validation$isValidBoardCode(boardCode) ? _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{board: $elm$core$Maybe$Nothing, boardCode: boardCode, connectionStatus: 'connecting', dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: boardCode, error: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, replayIndex: $elm$core$Maybe$Nothing, showLobby: false, version: 0}),
+						{board: $elm$core$Maybe$Nothing, boardCode: boardCode, connectionStatus: 'connecting', createPending: false, dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: boardCode, error: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, replayIndex: $elm$core$Maybe$Nothing, showLobby: false, version: 0, watchPending: true}),
 					$elm$core$Platform$Cmd$batch(
 						_List_fromArray(
 							[
@@ -8667,7 +8764,7 @@ var $author$project$Main$update = F2(
 						{
 							error: $elm$core$Maybe$Just('Enter a valid board code.')
 						}),
-					$elm$core$Platform$Cmd$none);
+					$elm$core$Platform$Cmd$none));
 			case 'UpdatePlayerName':
 				var raw = msg.a;
 				var name = $author$project$Shared$Names$limitNameInput(raw);
@@ -8680,26 +8777,39 @@ var $author$project$Main$update = F2(
 							$author$project$Shared$Names$sanitizePlayerName(name))));
 			case 'CopyBoardLink':
 				var roomId = msg.a;
-				return $author$project$Shared$Validation$isValidBoardCode(roomId) ? _Utils_Tuple2(
-					model,
-					$author$project$Main$outgoingClientCommand(
-						$author$project$Port$Commands$copyBoardLinkCommand(roomId))) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
-			case 'DeleteBoard':
-				var roomId = msg.a;
-				return $author$project$Shared$Validation$isValidBoardCode(roomId) ? _Utils_Tuple2(
-					model,
-					$author$project$Main$outgoingClientCommand(
-						$author$project$Port$Commands$deleteBoardCommand(roomId))) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
-			case 'ClientNotice':
-				var message = msg.a;
-				return _Utils_Tuple2(
+				return $author$project$Main$isBoardActionPending(model) ? _Utils_Tuple2(model, $elm$core$Platform$Cmd$none) : ($author$project$Shared$Validation$isValidBoardCode(roomId) ? _Utils_Tuple2(
 					_Utils_update(
 						model,
 						{
-							error: $elm$core$Maybe$Nothing,
-							toast: $elm$core$Maybe$Just(message),
-							toastExpiresAtMs: $elm$core$Maybe$Just(model.currentTimeMs + 2200)
+							boardActionPending: $elm$core$Maybe$Just(
+								$author$project$Main$CopyPending(roomId)),
+							error: $elm$core$Maybe$Nothing
 						}),
+					$author$project$Main$outgoingClientCommand(
+						$author$project$Port$Commands$copyBoardLinkCommand(roomId))) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none));
+			case 'DeleteBoard':
+				var roomId = msg.a;
+				return $author$project$Main$isBoardActionPending(model) ? _Utils_Tuple2(model, $elm$core$Platform$Cmd$none) : ($author$project$Shared$Validation$isValidBoardCode(roomId) ? _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{
+							boardActionPending: $elm$core$Maybe$Just(
+								$author$project$Main$DeletePending(roomId)),
+							error: $elm$core$Maybe$Nothing
+						}),
+					$author$project$Main$outgoingClientCommand(
+						$author$project$Port$Commands$deleteBoardCommand(roomId))) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none));
+			case 'ClientNotice':
+				var message = msg.a;
+				var nextModel = A3(
+					$author$project$Main$showToast,
+					model.currentTimeMs,
+					message,
+					$author$project$Main$clearBoardActionPending(model));
+				return _Utils_Tuple2(
+					_Utils_update(
+						nextModel,
+						{error: $elm$core$Maybe$Nothing}),
 					$elm$core$Platform$Cmd$none);
 			case 'PauseOnlineGame':
 				return _Utils_Tuple2(
@@ -9112,35 +9222,53 @@ var $author$project$Main$update = F2(
 					$elm$core$Platform$Cmd$none);
 			case 'ReceiveBoardList':
 				var value = msg.a;
-				var rooms = function () {
-					var _v13 = A2(
+				var _v13 = A2(
+					$elm$json$Json$Decode$decodeValue,
+					A2(
+						$elm$json$Json$Decode$field,
+						'rooms',
+						$elm$json$Json$Decode$list($author$project$Boards$Decode$boardSummaryDecoder)),
+					value);
+				if (_v13.$ === 'Ok') {
+					var list = _v13.a;
+					return _Utils_Tuple2(
+						_Utils_update(
+							model,
+							{
+								boardList: list,
+								boardListError: $elm$core$Maybe$Nothing,
+								boardListLastLoadedAtMs: $elm$core$Maybe$Just(model.currentTimeMs),
+								boardListLoading: false
+							}),
+						$elm$core$Platform$Cmd$none);
+				} else {
+					var _v14 = A2(
 						$elm$json$Json$Decode$decodeValue,
-						A2(
-							$elm$json$Json$Decode$field,
-							'rooms',
-							$elm$json$Json$Decode$list($author$project$Boards$Decode$boardSummaryDecoder)),
+						$elm$json$Json$Decode$list($author$project$Boards$Decode$boardSummaryDecoder),
 						value);
-					if (_v13.$ === 'Ok') {
-						var list = _v13.a;
-						return list;
+					if (_v14.$ === 'Ok') {
+						var list = _v14.a;
+						return _Utils_Tuple2(
+							_Utils_update(
+								model,
+								{
+									boardList: list,
+									boardListError: $elm$core$Maybe$Nothing,
+									boardListLastLoadedAtMs: $elm$core$Maybe$Just(model.currentTimeMs),
+									boardListLoading: false
+								}),
+							$elm$core$Platform$Cmd$none);
 					} else {
-						var _v14 = A2(
-							$elm$json$Json$Decode$decodeValue,
-							$elm$json$Json$Decode$list($author$project$Boards$Decode$boardSummaryDecoder),
-							value);
-						if (_v14.$ === 'Ok') {
-							var list = _v14.a;
-							return list;
-						} else {
-							return _List_Nil;
-						}
+						return _Utils_Tuple2(
+							_Utils_update(
+								model,
+								{
+									boardListError: $elm$core$Maybe$Just('Could not decode board list.'),
+									boardListLoading: false
+								}),
+							$elm$core$Platform$Cmd$none);
 					}
-				}();
-				return _Utils_Tuple2(
-					_Utils_update(
-						model,
-						{boardList: rooms}),
-					$elm$core$Platform$Cmd$none);
+				}
 			case 'ReceiveBoardCreated':
 				var value = msg.a;
 				var _v15 = A2($elm$json$Json$Decode$decodeValue, $author$project$Boards$Decode$createdBoardInfoDecoder, value);
@@ -9154,6 +9282,7 @@ var $author$project$Main$update = F2(
 								board: $elm$core$Maybe$Nothing,
 								boardCode: sanitized,
 								connectionStatus: 'connecting',
+								createPending: false,
 								dismissedWinnerKey: $elm$core$Maybe$Nothing,
 								draftBoardCode: sanitized,
 								error: $elm$core$Maybe$Nothing,
@@ -9162,7 +9291,8 @@ var $author$project$Main$update = F2(
 								mainTab: 'game',
 								replayIndex: $elm$core$Maybe$Nothing,
 								showLobby: true,
-								version: 0
+								version: 0,
+								watchPending: false
 							}),
 						$elm$core$Platform$Cmd$batch(
 							_List_fromArray(
@@ -9202,6 +9332,7 @@ var $author$project$Main$update = F2(
 						_Utils_update(
 							model,
 							{
+								createPending: false,
 								error: $elm$core$Maybe$Just('Board creation failed.'),
 								inviteUrl: $elm$core$Maybe$Nothing
 							}),
@@ -9211,6 +9342,7 @@ var $author$project$Main$update = F2(
 						_Utils_update(
 							model,
 							{
+								createPending: false,
 								error: $elm$core$Maybe$Just('Board creation failed.'),
 								inviteUrl: $elm$core$Maybe$Nothing
 							}),
@@ -9218,7 +9350,9 @@ var $author$project$Main$update = F2(
 				}
 			case 'RequestBoardList':
 				return _Utils_Tuple2(
-					model,
+					_Utils_update(
+						model,
+						{boardListError: $elm$core$Maybe$Nothing, boardListLoading: true}),
 					$author$project$Main$outgoingClientCommand(
 						$elm$json$Json$Encode$object(
 							_List_fromArray(
@@ -9228,10 +9362,10 @@ var $author$project$Main$update = F2(
 									$elm$json$Json$Encode$string('fetchBoardList'))
 								]))));
 			case 'CreateBoard':
-				return _Utils_Tuple2(
+				return (model.createPending || model.watchPending) ? _Utils_Tuple2(model, $elm$core$Platform$Cmd$none) : _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{confirmLeaveOnlineForLocal: false, error: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, mainTab: 'game', showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing}),
+						{confirmLeaveOnlineForLocal: false, createPending: true, error: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, mainTab: 'game', showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing, watchPending: false}),
 					$author$project$Main$outgoingClientCommand(
 						$elm$json$Json$Encode$object(
 							_List_fromArray(
@@ -15140,6 +15274,9 @@ var $mdgriffith$elm_ui$Element$maximum = F2(
 	});
 var $author$project$Main$OpenAppMenu = {$: 'OpenAppMenu'};
 var $author$project$Main$mobileHeaderActions = {openMenu: $author$project$Main$OpenAppMenu, toggleLobby: $author$project$Main$ToggleLobby};
+var $author$project$Main$onlineLobbyStatusMessage = function (model) {
+	return model.createPending ? $elm$core$Maybe$Just('Creating board…') : (model.watchPending ? $elm$core$Maybe$Just('Opening board…') : $elm$core$Maybe$Nothing);
+};
 var $mdgriffith$elm_ui$Internal$Model$PaddingStyle = F5(
 	function (a, b, c, d, e) {
 		return {$: 'PaddingStyle', a: a, b: b, c: c, d: d, e: e};
@@ -15174,6 +15311,24 @@ var $mdgriffith$elm_ui$Element$paddingXY = F2(
 					xFloat));
 		}
 	});
+var $author$project$Main$pendingCopyRoom = function (model) {
+	var _v0 = model.boardActionPending;
+	if ((_v0.$ === 'Just') && (_v0.a.$ === 'CopyPending')) {
+		var roomId = _v0.a.a;
+		return $elm$core$Maybe$Just(roomId);
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Main$pendingDeleteRoom = function (model) {
+	var _v0 = model.boardActionPending;
+	if ((_v0.$ === 'Just') && (_v0.a.$ === 'DeletePending')) {
+		var roomId = _v0.a.a;
+		return $elm$core$Maybe$Just(roomId);
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
 var $mdgriffith$elm_ui$Internal$Model$SpacingStyle = F3(
 	function (a, b, c) {
 		return {$: 'SpacingStyle', a: a, b: b, c: c};
@@ -15195,6 +15350,36 @@ var $mdgriffith$elm_ui$Element$spacing = function (x) {
 };
 var $mdgriffith$elm_ui$Internal$Model$Right = {$: 'Right'};
 var $mdgriffith$elm_ui$Element$alignRight = $mdgriffith$elm_ui$Internal$Model$AlignX($mdgriffith$elm_ui$Internal$Model$Right);
+var $author$project$Boards$View$boardListBanner = F2(
+	function (listState, hasRows) {
+		if (listState.loading && (!hasRows)) {
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple2('tb-board-list-empty tb-board-list-loading', 'Loading live boards…'));
+		} else {
+			if ((!_Utils_eq(listState.error, $elm$core$Maybe$Nothing)) && (!hasRows)) {
+				return $elm$core$Maybe$Just(
+					_Utils_Tuple2('tb-board-list-empty tb-board-list-error', 'Could not read live boards right now.'));
+			} else {
+				var _v0 = listState.connectionStatus;
+				switch (_v0) {
+					case 'disconnected':
+						return hasRows ? $elm$core$Maybe$Just(
+							_Utils_Tuple2('tb-board-list-empty tb-board-list-stale', 'Offline — showing the last loaded boards.')) : $elm$core$Maybe$Just(
+							_Utils_Tuple2('tb-board-list-empty tb-board-list-offline', 'Offline. Live boards are unavailable.'));
+					case 'error':
+						return hasRows ? $elm$core$Maybe$Just(
+							_Utils_Tuple2('tb-board-list-empty tb-board-list-stale', 'Connection issue — showing the last loaded boards.')) : $elm$core$Maybe$Just(
+							_Utils_Tuple2('tb-board-list-empty tb-board-list-error', 'Connection failed. Live boards are unavailable.'));
+					case 'connecting':
+						return hasRows ? $elm$core$Maybe$Just(
+							_Utils_Tuple2('tb-board-list-empty tb-board-list-stale', 'Refreshing board statuses…')) : $elm$core$Maybe$Nothing;
+					default:
+						return hasRows ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(
+							_Utils_Tuple2('tb-board-list-empty', 'No live boards yet. Create one!'));
+				}
+			}
+		}
+	});
 var $mdgriffith$elm_ui$Internal$Model$Class = F2(
 	function (a, b) {
 		return {$: 'Class', a: a, b: b};
@@ -15367,10 +15552,6 @@ var $mdgriffith$elm_ui$Internal$Model$Px = function (a) {
 	return {$: 'Px', a: a};
 };
 var $mdgriffith$elm_ui$Element$px = $mdgriffith$elm_ui$Internal$Model$Px;
-var $mdgriffith$elm_ui$Element$rgba255 = F4(
-	function (red, green, blue, a) {
-		return A4($mdgriffith$elm_ui$Internal$Model$Rgba, red / 255, green / 255, blue / 255, a);
-	});
 var $mdgriffith$elm_ui$Internal$Flag$borderRound = $mdgriffith$elm_ui$Internal$Flag$flag(17);
 var $mdgriffith$elm_ui$Element$Border$rounded = function (radius) {
 	return A2(
@@ -15414,22 +15595,16 @@ var $mdgriffith$elm_ui$Internal$Model$Text = function (a) {
 var $mdgriffith$elm_ui$Element$text = function (content) {
 	return $mdgriffith$elm_ui$Internal$Model$Text(content);
 };
-var $author$project$Boards$View$boardSummaryStateLabel = function (state) {
-	switch (state) {
-		case 'WaitingForPlayers':
-			return 'Waiting for players';
-		case 'OneSeatOccupied':
-			return '1 seat occupied';
-		case 'InProgress':
-			return 'Game in progress';
-		case 'SessionPaused':
-			return 'Game paused';
-		case 'Complete':
-			return 'Round complete';
-		default:
-			return state;
-	}
-};
+var $author$project$Boards$View$lastActivityLabel = F2(
+	function (nowMs, maybeLastActivityMs) {
+		if (maybeLastActivityMs.$ === 'Nothing') {
+			return 'Last activity unavailable';
+		} else {
+			var lastActivityMs = maybeLastActivityMs.a;
+			var deltaMs = A2($elm$core$Basics$max, 0, nowMs - lastActivityMs);
+			return (deltaMs < 15000) ? 'Last activity: now' : ((deltaMs < 60000) ? ('Last activity: ' + ($elm$core$String$fromInt((deltaMs / 1000) | 0) + 's ago')) : ((deltaMs < 3600000) ? ('Last activity: ' + ($elm$core$String$fromInt((deltaMs / 60000) | 0) + 'm ago')) : ((deltaMs < 86400000) ? ('Last activity: ' + ($elm$core$String$fromInt((deltaMs / 3600000) | 0) + 'h ago')) : ('Last activity: ' + ($elm$core$String$fromInt((deltaMs / 86400000) | 0) + 'd ago')))));
+		}
+	});
 var $elm$html$Html$Attributes$href = function (url) {
 	return A2(
 		$elm$html$Html$Attributes$stringProperty,
@@ -15467,14 +15642,315 @@ var $mdgriffith$elm_ui$Element$link = F2(
 				_List_fromArray(
 					[label])));
 	});
+var $mdgriffith$elm_ui$Element$rgba255 = F4(
+	function (red, green, blue, a) {
+		return A4($mdgriffith$elm_ui$Internal$Model$Rgba, red / 255, green / 255, blue / 255, a);
+	});
+var $author$project$Boards$View$ReservedVisual = {$: 'ReservedVisual'};
+var $author$project$Boards$View$UnavailableVisual = {$: 'UnavailableVisual'};
+var $author$project$Boards$View$boardSummaryStateLabel = function (state) {
+	switch (state) {
+		case 'WaitingForPlayers':
+			return 'Waiting for players';
+		case 'OneSeatOccupied':
+			return 'One seat occupied';
+		case 'SessionActive':
+			return 'In progress';
+		case 'InProgress':
+			return 'In progress';
+		case 'SessionPaused':
+			return 'Paused';
+		case 'BetweenRounds':
+			return 'Round complete';
+		case 'Complete':
+			return 'Round complete';
+		default:
+			return 'Waiting for players';
+	}
+};
+var $author$project$Boards$View$ActiveVisual = {$: 'ActiveVisual'};
+var $author$project$Boards$View$CompleteVisual = {$: 'CompleteVisual'};
+var $author$project$Boards$View$PausedVisual = {$: 'PausedVisual'};
+var $author$project$Boards$View$WaitingVisual = {$: 'WaitingVisual'};
+var $author$project$Boards$View$stateVisual = function (state) {
+	switch (state) {
+		case 'WaitingForPlayers':
+			return $author$project$Boards$View$WaitingVisual;
+		case 'OneSeatOccupied':
+			return $author$project$Boards$View$WaitingVisual;
+		case 'SessionActive':
+			return $author$project$Boards$View$ActiveVisual;
+		case 'InProgress':
+			return $author$project$Boards$View$ActiveVisual;
+		case 'SessionPaused':
+			return $author$project$Boards$View$PausedVisual;
+		case 'BetweenRounds':
+			return $author$project$Boards$View$CompleteVisual;
+		case 'Complete':
+			return $author$project$Boards$View$CompleteVisual;
+		default:
+			return $author$project$Boards$View$WaitingVisual;
+	}
+};
+var $author$project$Boards$View$stateBadges = function (board) {
+	var isUnavailable = board.vacantCount <= 0;
+	var hasDisconnected = (board.p1Status === 'disconnected') || (board.p2Status === 'disconnected');
+	var base = _List_fromArray(
+		[
+			_Utils_Tuple2(
+			$author$project$Boards$View$stateVisual(board.state),
+			$author$project$Boards$View$boardSummaryStateLabel(board.state))
+		]);
+	return hasDisconnected ? _Utils_ap(
+		base,
+		_List_fromArray(
+			[
+				_Utils_Tuple2($author$project$Boards$View$ReservedVisual, 'Disconnected/reserved')
+			])) : (isUnavailable ? _Utils_ap(
+		base,
+		_List_fromArray(
+			[
+				_Utils_Tuple2($author$project$Boards$View$UnavailableVisual, 'Full/unavailable')
+			])) : base);
+};
+var $author$project$Boards$View$viewStateBadge = function (_v0) {
+	var visual = _v0.a;
+	var label = _v0.b;
+	var _v1 = function () {
+		switch (visual.$) {
+			case 'WaitingVisual':
+				return _Utils_Tuple2('tb-board-state-badge is-waiting', '⏳ ');
+			case 'ActiveVisual':
+				return _Utils_Tuple2('tb-board-state-badge is-active', '▶ ');
+			case 'PausedVisual':
+				return _Utils_Tuple2('tb-board-state-badge is-paused', '⏸ ');
+			case 'CompleteVisual':
+				return _Utils_Tuple2('tb-board-state-badge is-complete', '✓ ');
+			case 'ReservedVisual':
+				return _Utils_Tuple2('tb-board-state-badge is-reserved', '⚠ ');
+			default:
+				return _Utils_Tuple2('tb-board-state-badge is-unavailable', '⛔ ');
+		}
+	}();
+	var className = _v1.a;
+	var icon = _v1.b;
+	return A2(
+		$mdgriffith$elm_ui$Element$el,
+		_List_fromArray(
+			[
+				$mdgriffith$elm_ui$Element$Font$size(12),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				$elm$html$Html$Attributes$class(className))
+			]),
+		$mdgriffith$elm_ui$Element$text(
+			_Utils_ap(icon, label)));
+};
+var $mdgriffith$elm_ui$Internal$Model$Padding = F5(
+	function (a, b, c, d, e) {
+		return {$: 'Padding', a: a, b: b, c: c, d: d, e: e};
+	});
+var $mdgriffith$elm_ui$Internal$Model$Spaced = F3(
+	function (a, b, c) {
+		return {$: 'Spaced', a: a, b: b, c: c};
+	});
+var $mdgriffith$elm_ui$Internal$Model$extractSpacingAndPadding = function (attrs) {
+	return A3(
+		$elm$core$List$foldr,
+		F2(
+			function (attr, _v0) {
+				var pad = _v0.a;
+				var spacing = _v0.b;
+				return _Utils_Tuple2(
+					function () {
+						if (pad.$ === 'Just') {
+							var x = pad.a;
+							return pad;
+						} else {
+							if ((attr.$ === 'StyleClass') && (attr.b.$ === 'PaddingStyle')) {
+								var _v3 = attr.b;
+								var name = _v3.a;
+								var t = _v3.b;
+								var r = _v3.c;
+								var b = _v3.d;
+								var l = _v3.e;
+								return $elm$core$Maybe$Just(
+									A5($mdgriffith$elm_ui$Internal$Model$Padding, name, t, r, b, l));
+							} else {
+								return $elm$core$Maybe$Nothing;
+							}
+						}
+					}(),
+					function () {
+						if (spacing.$ === 'Just') {
+							var x = spacing.a;
+							return spacing;
+						} else {
+							if ((attr.$ === 'StyleClass') && (attr.b.$ === 'SpacingStyle')) {
+								var _v6 = attr.b;
+								var name = _v6.a;
+								var x = _v6.b;
+								var y = _v6.c;
+								return $elm$core$Maybe$Just(
+									A3($mdgriffith$elm_ui$Internal$Model$Spaced, name, x, y));
+							} else {
+								return $elm$core$Maybe$Nothing;
+							}
+						}
+					}());
+			}),
+		_Utils_Tuple2($elm$core$Maybe$Nothing, $elm$core$Maybe$Nothing),
+		attrs);
+};
+var $mdgriffith$elm_ui$Internal$Model$paddingNameFloat = F4(
+	function (top, right, bottom, left) {
+		return 'pad-' + ($mdgriffith$elm_ui$Internal$Model$floatClass(top) + ('-' + ($mdgriffith$elm_ui$Internal$Model$floatClass(right) + ('-' + ($mdgriffith$elm_ui$Internal$Model$floatClass(bottom) + ('-' + $mdgriffith$elm_ui$Internal$Model$floatClass(left)))))));
+	});
+var $elm$virtual_dom$VirtualDom$style = _VirtualDom_style;
+var $elm$html$Html$Attributes$style = $elm$virtual_dom$VirtualDom$style;
+var $mdgriffith$elm_ui$Element$wrappedRow = F2(
+	function (attrs, children) {
+		var _v0 = $mdgriffith$elm_ui$Internal$Model$extractSpacingAndPadding(attrs);
+		var padded = _v0.a;
+		var spaced = _v0.b;
+		if (spaced.$ === 'Nothing') {
+			return A4(
+				$mdgriffith$elm_ui$Internal$Model$element,
+				$mdgriffith$elm_ui$Internal$Model$asRow,
+				$mdgriffith$elm_ui$Internal$Model$div,
+				A2(
+					$elm$core$List$cons,
+					$mdgriffith$elm_ui$Internal$Model$htmlClass($mdgriffith$elm_ui$Internal$Style$classes.contentLeft + (' ' + ($mdgriffith$elm_ui$Internal$Style$classes.contentCenterY + (' ' + $mdgriffith$elm_ui$Internal$Style$classes.wrapped)))),
+					A2(
+						$elm$core$List$cons,
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$shrink),
+						A2(
+							$elm$core$List$cons,
+							$mdgriffith$elm_ui$Element$height($mdgriffith$elm_ui$Element$shrink),
+							attrs))),
+				$mdgriffith$elm_ui$Internal$Model$Unkeyed(children));
+		} else {
+			var _v2 = spaced.a;
+			var spaceName = _v2.a;
+			var x = _v2.b;
+			var y = _v2.c;
+			var newPadding = function () {
+				if (padded.$ === 'Just') {
+					var _v5 = padded.a;
+					var name = _v5.a;
+					var t = _v5.b;
+					var r = _v5.c;
+					var b = _v5.d;
+					var l = _v5.e;
+					if ((_Utils_cmp(r, x / 2) > -1) && (_Utils_cmp(b, y / 2) > -1)) {
+						var newTop = t - (y / 2);
+						var newRight = r - (x / 2);
+						var newLeft = l - (x / 2);
+						var newBottom = b - (y / 2);
+						return $elm$core$Maybe$Just(
+							A2(
+								$mdgriffith$elm_ui$Internal$Model$StyleClass,
+								$mdgriffith$elm_ui$Internal$Flag$padding,
+								A5(
+									$mdgriffith$elm_ui$Internal$Model$PaddingStyle,
+									A4($mdgriffith$elm_ui$Internal$Model$paddingNameFloat, newTop, newRight, newBottom, newLeft),
+									newTop,
+									newRight,
+									newBottom,
+									newLeft)));
+					} else {
+						return $elm$core$Maybe$Nothing;
+					}
+				} else {
+					return $elm$core$Maybe$Nothing;
+				}
+			}();
+			if (newPadding.$ === 'Just') {
+				var pad = newPadding.a;
+				return A4(
+					$mdgriffith$elm_ui$Internal$Model$element,
+					$mdgriffith$elm_ui$Internal$Model$asRow,
+					$mdgriffith$elm_ui$Internal$Model$div,
+					A2(
+						$elm$core$List$cons,
+						$mdgriffith$elm_ui$Internal$Model$htmlClass($mdgriffith$elm_ui$Internal$Style$classes.contentLeft + (' ' + ($mdgriffith$elm_ui$Internal$Style$classes.contentCenterY + (' ' + $mdgriffith$elm_ui$Internal$Style$classes.wrapped)))),
+						A2(
+							$elm$core$List$cons,
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$shrink),
+							A2(
+								$elm$core$List$cons,
+								$mdgriffith$elm_ui$Element$height($mdgriffith$elm_ui$Element$shrink),
+								_Utils_ap(
+									attrs,
+									_List_fromArray(
+										[pad]))))),
+					$mdgriffith$elm_ui$Internal$Model$Unkeyed(children));
+			} else {
+				var halfY = -(y / 2);
+				var halfX = -(x / 2);
+				return A4(
+					$mdgriffith$elm_ui$Internal$Model$element,
+					$mdgriffith$elm_ui$Internal$Model$asEl,
+					$mdgriffith$elm_ui$Internal$Model$div,
+					attrs,
+					$mdgriffith$elm_ui$Internal$Model$Unkeyed(
+						_List_fromArray(
+							[
+								A4(
+								$mdgriffith$elm_ui$Internal$Model$element,
+								$mdgriffith$elm_ui$Internal$Model$asRow,
+								$mdgriffith$elm_ui$Internal$Model$div,
+								A2(
+									$elm$core$List$cons,
+									$mdgriffith$elm_ui$Internal$Model$htmlClass($mdgriffith$elm_ui$Internal$Style$classes.contentLeft + (' ' + ($mdgriffith$elm_ui$Internal$Style$classes.contentCenterY + (' ' + $mdgriffith$elm_ui$Internal$Style$classes.wrapped)))),
+									A2(
+										$elm$core$List$cons,
+										$mdgriffith$elm_ui$Internal$Model$Attr(
+											A2(
+												$elm$html$Html$Attributes$style,
+												'margin',
+												$elm$core$String$fromFloat(halfY) + ('px' + (' ' + ($elm$core$String$fromFloat(halfX) + 'px'))))),
+										A2(
+											$elm$core$List$cons,
+											$mdgriffith$elm_ui$Internal$Model$Attr(
+												A2(
+													$elm$html$Html$Attributes$style,
+													'width',
+													'calc(100% + ' + ($elm$core$String$fromInt(x) + 'px)'))),
+											A2(
+												$elm$core$List$cons,
+												$mdgriffith$elm_ui$Internal$Model$Attr(
+													A2(
+														$elm$html$Html$Attributes$style,
+														'height',
+														'calc(100% + ' + ($elm$core$String$fromInt(y) + 'px)'))),
+												A2(
+													$elm$core$List$cons,
+													A2(
+														$mdgriffith$elm_ui$Internal$Model$StyleClass,
+														$mdgriffith$elm_ui$Internal$Flag$spacing,
+														A3($mdgriffith$elm_ui$Internal$Model$SpacingStyle, spaceName, x, y)),
+													_List_Nil))))),
+								$mdgriffith$elm_ui$Internal$Model$Unkeyed(children))
+							])));
+			}
+		}
+	});
 var $author$project$Boards$View$viewBoardCard = F2(
 	function (actions, board) {
+		var deletePending = _Utils_eq(
+			actions.pendingDeleteRoom,
+			$elm$core$Maybe$Just(board.roomId));
+		var copyPending = _Utils_eq(
+			actions.pendingCopyRoom,
+			$elm$core$Maybe$Just(board.roomId));
+		var badges = $author$project$Boards$View$stateBadges(board);
+		var actionLocked = copyPending || (deletePending || ((!_Utils_eq(actions.pendingCopyRoom, $elm$core$Maybe$Nothing)) || (!_Utils_eq(actions.pendingDeleteRoom, $elm$core$Maybe$Nothing))));
 		return A2(
 			$mdgriffith$elm_ui$Element$column,
 			_List_fromArray(
 				[
 					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-					$mdgriffith$elm_ui$Element$spacing(8),
+					$mdgriffith$elm_ui$Element$spacing(10),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
 					$elm$html$Html$Attributes$class('tb-surface tb-board-card')),
 					$mdgriffith$elm_ui$Element$Border$rounded(8),
@@ -15485,41 +15961,106 @@ var $author$project$Boards$View$viewBoardCard = F2(
 			_List_fromArray(
 				[
 					A2(
-					$mdgriffith$elm_ui$Element$row,
+					$mdgriffith$elm_ui$Element$link,
 					_List_fromArray(
 						[
 							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$spacing(8)
+							$mdgriffith$elm_ui$Element$htmlAttribute(
+							$elm$html$Html$Attributes$class('tb-board-open-surface')),
+							$mdgriffith$elm_ui$Element$Border$rounded(10),
+							$mdgriffith$elm_ui$Element$padding(10)
 						]),
-					_List_fromArray(
-						[
-							A2(
-							$mdgriffith$elm_ui$Element$el,
+					{
+						label: A2(
+							$mdgriffith$elm_ui$Element$column,
 							_List_fromArray(
 								[
-									$mdgriffith$elm_ui$Element$Font$bold,
-									$mdgriffith$elm_ui$Element$Font$size(15),
 									$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$class('tb-board-code'))
+									$mdgriffith$elm_ui$Element$spacing(8)
 								]),
-							$mdgriffith$elm_ui$Element$text(board.roomId)),
-							A2(
-							$mdgriffith$elm_ui$Element$el,
 							_List_fromArray(
 								[
-									$mdgriffith$elm_ui$Element$Font$size(12),
-									$mdgriffith$elm_ui$Element$Font$color(
-									A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.5)),
-									$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$shrink),
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$class('tb-board-occupancy'))
-								]),
-							$mdgriffith$elm_ui$Element$text(
-								$elm$core$String$fromInt(board.occupiedCount) + '/2 seated'))
-						])),
+									A2(
+									$mdgriffith$elm_ui$Element$row,
+									_List_fromArray(
+										[
+											$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+											$mdgriffith$elm_ui$Element$spacing(8)
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$mdgriffith$elm_ui$Element$el,
+											_List_fromArray(
+												[
+													$mdgriffith$elm_ui$Element$Font$bold,
+													$mdgriffith$elm_ui$Element$Font$size(15),
+													$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+													$mdgriffith$elm_ui$Element$htmlAttribute(
+													$elm$html$Html$Attributes$class('tb-board-code'))
+												]),
+											$mdgriffith$elm_ui$Element$text(board.roomId)),
+											board.isOwner ? A2(
+											$mdgriffith$elm_ui$Element$el,
+											_List_fromArray(
+												[
+													$mdgriffith$elm_ui$Element$Font$size(11),
+													$mdgriffith$elm_ui$Element$htmlAttribute(
+													$elm$html$Html$Attributes$class('tb-board-owner'))
+												]),
+											$mdgriffith$elm_ui$Element$text('Owned by you')) : $mdgriffith$elm_ui$Element$none
+										])),
+									A2(
+									$mdgriffith$elm_ui$Element$row,
+									_List_fromArray(
+										[
+											$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+											$mdgriffith$elm_ui$Element$spacing(8)
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$mdgriffith$elm_ui$Element$el,
+											_List_fromArray(
+												[
+													$mdgriffith$elm_ui$Element$Font$size(12),
+													$mdgriffith$elm_ui$Element$Font$color(
+													A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.5)),
+													$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$shrink),
+													$mdgriffith$elm_ui$Element$htmlAttribute(
+													$elm$html$Html$Attributes$class('tb-board-occupancy'))
+												]),
+											$mdgriffith$elm_ui$Element$text(
+												$elm$core$String$fromInt(board.occupiedCount) + '/2 seated')),
+											A2(
+											$mdgriffith$elm_ui$Element$el,
+											_List_fromArray(
+												[
+													$mdgriffith$elm_ui$Element$Font$size(12),
+													$mdgriffith$elm_ui$Element$Font$color(
+													A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.5)),
+													$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+													$mdgriffith$elm_ui$Element$htmlAttribute(
+													$elm$html$Html$Attributes$class('tb-board-last-activity'))
+												]),
+											$mdgriffith$elm_ui$Element$text(
+												A2($author$project$Boards$View$lastActivityLabel, actions.nowMs, board.lastActivityAt)))
+										])),
+									A2(
+									$mdgriffith$elm_ui$Element$wrappedRow,
+									_List_fromArray(
+										[
+											$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+											$mdgriffith$elm_ui$Element$spacing(6),
+											$mdgriffith$elm_ui$Element$htmlAttribute(
+											$elm$html$Html$Attributes$class('tb-board-status-row'))
+										]),
+									A2($elm$core$List$map, $author$project$Boards$View$viewStateBadge, badges))
+								])),
+						url: '/?board=' + board.roomId
+					}),
 					A2(
-					$mdgriffith$elm_ui$Element$row,
+					$mdgriffith$elm_ui$Element$wrappedRow,
 					_List_fromArray(
 						[
 							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
@@ -15527,91 +16068,97 @@ var $author$project$Boards$View$viewBoardCard = F2(
 							$mdgriffith$elm_ui$Element$htmlAttribute(
 							$elm$html$Html$Attributes$class('tb-board-card-actions'))
 						]),
-					_List_fromArray(
-						[
-							A2(
-							$mdgriffith$elm_ui$Element$el,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-									$mdgriffith$elm_ui$Element$Font$size(12),
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$class('tb-board-state'))
-								]),
-							$mdgriffith$elm_ui$Element$text(
-								$author$project$Boards$View$boardSummaryStateLabel(board.state))),
-							A2(
-							$mdgriffith$elm_ui$Element$link,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$width(
-									$mdgriffith$elm_ui$Element$px(86)),
-									$mdgriffith$elm_ui$Element$height(
-									$mdgriffith$elm_ui$Element$px(44)),
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$class('elm-primary-link tb-button tb-button-primary tb-board-open')),
-									$mdgriffith$elm_ui$Element$Border$rounded(14),
-									$mdgriffith$elm_ui$Element$Font$size(14),
-									$mdgriffith$elm_ui$Element$Font$bold,
-									$mdgriffith$elm_ui$Element$padding(0)
-								]),
-							{
-								label: A2(
-									$mdgriffith$elm_ui$Element$el,
-									_List_fromArray(
-										[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-									$mdgriffith$elm_ui$Element$text('Open')),
-								url: '/?board=' + board.roomId
-							}),
-							A2(
-							$mdgriffith$elm_ui$Element$Input$button,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$width(
-									$mdgriffith$elm_ui$Element$px(72)),
-									$mdgriffith$elm_ui$Element$height(
-									$mdgriffith$elm_ui$Element$px(44)),
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$class('tb-button tb-button-secondary')),
-									$mdgriffith$elm_ui$Element$Border$rounded(14),
-									$mdgriffith$elm_ui$Element$Font$size(14),
-									$mdgriffith$elm_ui$Element$Font$bold,
-									$mdgriffith$elm_ui$Element$padding(0)
-								]),
-							{
-								label: A2(
-									$mdgriffith$elm_ui$Element$el,
-									_List_fromArray(
-										[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-									$mdgriffith$elm_ui$Element$text('Copy')),
-								onPress: $elm$core$Maybe$Just(
-									actions.onCopy(board.roomId))
-							}),
-							board.isOwner ? A2(
-							$mdgriffith$elm_ui$Element$Input$button,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$width(
-									$mdgriffith$elm_ui$Element$px(72)),
-									$mdgriffith$elm_ui$Element$height(
-									$mdgriffith$elm_ui$Element$px(44)),
-									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$class('tb-button tb-button-destructive')),
-									$mdgriffith$elm_ui$Element$Border$rounded(14),
-									$mdgriffith$elm_ui$Element$Font$size(14),
-									$mdgriffith$elm_ui$Element$Font$bold,
-									$mdgriffith$elm_ui$Element$padding(0)
-								]),
-							{
-								label: A2(
-									$mdgriffith$elm_ui$Element$el,
-									_List_fromArray(
-										[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-									$mdgriffith$elm_ui$Element$text('Delete')),
-								onPress: $elm$core$Maybe$Just(
-									actions.onDelete(board.roomId))
-							}) : $mdgriffith$elm_ui$Element$none
-						]))
+					_Utils_ap(
+						_List_fromArray(
+							[
+								A2(
+								$mdgriffith$elm_ui$Element$link,
+								_List_fromArray(
+									[
+										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+										$mdgriffith$elm_ui$Element$height(
+										$mdgriffith$elm_ui$Element$px(44)),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$class('elm-primary-link tb-button tb-button-primary tb-board-open')),
+										$mdgriffith$elm_ui$Element$Border$rounded(14),
+										$mdgriffith$elm_ui$Element$Font$size(14),
+										$mdgriffith$elm_ui$Element$Font$bold,
+										$mdgriffith$elm_ui$Element$padding(0)
+									]),
+								{
+									label: A2(
+										$mdgriffith$elm_ui$Element$el,
+										_List_fromArray(
+											[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
+										$mdgriffith$elm_ui$Element$text('Open')),
+									url: '/?board=' + board.roomId
+								}),
+								A2(
+								$mdgriffith$elm_ui$Element$Input$button,
+								_List_fromArray(
+									[
+										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+										$mdgriffith$elm_ui$Element$height(
+										$mdgriffith$elm_ui$Element$px(44)),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$class('tb-button tb-button-secondary')),
+										$mdgriffith$elm_ui$Element$Border$rounded(14),
+										$mdgriffith$elm_ui$Element$Font$size(14),
+										$mdgriffith$elm_ui$Element$Font$bold,
+										$mdgriffith$elm_ui$Element$padding(0),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$disabled(actionLocked)),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										A2(
+											$elm$html$Html$Attributes$attribute,
+											'aria-busy',
+											copyPending ? 'true' : 'false'))
+									]),
+								{
+									label: A2(
+										$mdgriffith$elm_ui$Element$el,
+										_List_fromArray(
+											[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
+										$mdgriffith$elm_ui$Element$text(
+											copyPending ? 'Copying…' : 'Copy')),
+									onPress: actionLocked ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(
+										actions.onCopy(board.roomId))
+								})
+							]),
+						board.isOwner ? _List_fromArray(
+							[
+								A2(
+								$mdgriffith$elm_ui$Element$Input$button,
+								_List_fromArray(
+									[
+										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+										$mdgriffith$elm_ui$Element$height(
+										$mdgriffith$elm_ui$Element$px(44)),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$class('tb-button tb-button-destructive')),
+										$mdgriffith$elm_ui$Element$Border$rounded(14),
+										$mdgriffith$elm_ui$Element$Font$size(14),
+										$mdgriffith$elm_ui$Element$Font$bold,
+										$mdgriffith$elm_ui$Element$padding(0),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$disabled(actionLocked)),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										A2(
+											$elm$html$Html$Attributes$attribute,
+											'aria-busy',
+											deletePending ? 'true' : 'false'))
+									]),
+								{
+									label: A2(
+										$mdgriffith$elm_ui$Element$el,
+										_List_fromArray(
+											[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
+										$mdgriffith$elm_ui$Element$text(
+											deletePending ? 'Deleting…' : 'Delete')),
+									onPress: actionLocked ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(
+										actions.onDelete(board.roomId))
+								})
+							]) : _List_Nil))
 				]));
 	});
 var $mdgriffith$elm_ui$Internal$Model$BorderWidth = F5(
@@ -15630,8 +16177,9 @@ var $mdgriffith$elm_ui$Element$Border$width = function (v) {
 			v,
 			v));
 };
-var $author$project$Boards$View$viewBoardListSection = F2(
-	function (actions, boardList) {
+var $author$project$Boards$View$viewBoardListSection = F3(
+	function (actions, listState, boardList) {
+		var hasRows = !$elm$core$List$isEmpty(boardList);
 		return A2(
 			$mdgriffith$elm_ui$Element$column,
 			_List_fromArray(
@@ -15696,27 +16244,36 @@ var $author$project$Boards$View$viewBoardListSection = F2(
 									onPress: $elm$core$Maybe$Just(actions.onRefresh)
 								}))
 						])),
-					$elm$core$List$isEmpty(boardList) ? A2(
-					$mdgriffith$elm_ui$Element$el,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$Font$size(13),
-							$mdgriffith$elm_ui$Element$Font$color(
-							A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 0.5)),
-							$mdgriffith$elm_ui$Element$htmlAttribute(
-							$elm$html$Html$Attributes$class('tb-board-list-empty'))
-						]),
-					$mdgriffith$elm_ui$Element$text('No live boards. Create one!')) : A2(
+					function () {
+					var _v0 = A2($author$project$Boards$View$boardListBanner, listState, hasRows);
+					if (_v0.$ === 'Just') {
+						var _v1 = _v0.a;
+						var className = _v1.a;
+						var message = _v1.b;
+						return A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$size(13),
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									$elm$html$Html$Attributes$class(className))
+								]),
+							$mdgriffith$elm_ui$Element$text(message));
+					} else {
+						return $mdgriffith$elm_ui$Element$none;
+					}
+				}(),
+					hasRows ? A2(
 					$mdgriffith$elm_ui$Element$column,
 					_List_fromArray(
 						[
 							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$spacing(6)
+							$mdgriffith$elm_ui$Element$spacing(8)
 						]),
 					A2(
 						$elm$core$List$map,
 						$author$project$Boards$View$viewBoardCard(actions),
-						boardList))
+						boardList)) : $mdgriffith$elm_ui$Element$none
 				]));
 	});
 var $author$project$View$Layout$viewDesktopApp = function (config) {
@@ -18466,8 +19023,6 @@ var $author$project$Game$Screen$viewDesktopMatchPanelHtml = F2(
 									])))))
 				]));
 	});
-var $elm$virtual_dom$VirtualDom$style = _VirtualDom_style;
-var $elm$html$Html$Attributes$style = $elm$virtual_dom$VirtualDom$style;
 var $author$project$Game$Screen$viewReplayButton = F4(
 	function (enabled, onPress, icon, label) {
 		return A2(
@@ -19206,194 +19761,6 @@ var $author$project$Game$Screen$viewShareMobileButton = function (shareMsg) {
 			onPress: $elm$core$Maybe$Just(shareMsg)
 		});
 };
-var $mdgriffith$elm_ui$Internal$Model$Padding = F5(
-	function (a, b, c, d, e) {
-		return {$: 'Padding', a: a, b: b, c: c, d: d, e: e};
-	});
-var $mdgriffith$elm_ui$Internal$Model$Spaced = F3(
-	function (a, b, c) {
-		return {$: 'Spaced', a: a, b: b, c: c};
-	});
-var $mdgriffith$elm_ui$Internal$Model$extractSpacingAndPadding = function (attrs) {
-	return A3(
-		$elm$core$List$foldr,
-		F2(
-			function (attr, _v0) {
-				var pad = _v0.a;
-				var spacing = _v0.b;
-				return _Utils_Tuple2(
-					function () {
-						if (pad.$ === 'Just') {
-							var x = pad.a;
-							return pad;
-						} else {
-							if ((attr.$ === 'StyleClass') && (attr.b.$ === 'PaddingStyle')) {
-								var _v3 = attr.b;
-								var name = _v3.a;
-								var t = _v3.b;
-								var r = _v3.c;
-								var b = _v3.d;
-								var l = _v3.e;
-								return $elm$core$Maybe$Just(
-									A5($mdgriffith$elm_ui$Internal$Model$Padding, name, t, r, b, l));
-							} else {
-								return $elm$core$Maybe$Nothing;
-							}
-						}
-					}(),
-					function () {
-						if (spacing.$ === 'Just') {
-							var x = spacing.a;
-							return spacing;
-						} else {
-							if ((attr.$ === 'StyleClass') && (attr.b.$ === 'SpacingStyle')) {
-								var _v6 = attr.b;
-								var name = _v6.a;
-								var x = _v6.b;
-								var y = _v6.c;
-								return $elm$core$Maybe$Just(
-									A3($mdgriffith$elm_ui$Internal$Model$Spaced, name, x, y));
-							} else {
-								return $elm$core$Maybe$Nothing;
-							}
-						}
-					}());
-			}),
-		_Utils_Tuple2($elm$core$Maybe$Nothing, $elm$core$Maybe$Nothing),
-		attrs);
-};
-var $mdgriffith$elm_ui$Internal$Model$paddingNameFloat = F4(
-	function (top, right, bottom, left) {
-		return 'pad-' + ($mdgriffith$elm_ui$Internal$Model$floatClass(top) + ('-' + ($mdgriffith$elm_ui$Internal$Model$floatClass(right) + ('-' + ($mdgriffith$elm_ui$Internal$Model$floatClass(bottom) + ('-' + $mdgriffith$elm_ui$Internal$Model$floatClass(left)))))));
-	});
-var $mdgriffith$elm_ui$Element$wrappedRow = F2(
-	function (attrs, children) {
-		var _v0 = $mdgriffith$elm_ui$Internal$Model$extractSpacingAndPadding(attrs);
-		var padded = _v0.a;
-		var spaced = _v0.b;
-		if (spaced.$ === 'Nothing') {
-			return A4(
-				$mdgriffith$elm_ui$Internal$Model$element,
-				$mdgriffith$elm_ui$Internal$Model$asRow,
-				$mdgriffith$elm_ui$Internal$Model$div,
-				A2(
-					$elm$core$List$cons,
-					$mdgriffith$elm_ui$Internal$Model$htmlClass($mdgriffith$elm_ui$Internal$Style$classes.contentLeft + (' ' + ($mdgriffith$elm_ui$Internal$Style$classes.contentCenterY + (' ' + $mdgriffith$elm_ui$Internal$Style$classes.wrapped)))),
-					A2(
-						$elm$core$List$cons,
-						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$shrink),
-						A2(
-							$elm$core$List$cons,
-							$mdgriffith$elm_ui$Element$height($mdgriffith$elm_ui$Element$shrink),
-							attrs))),
-				$mdgriffith$elm_ui$Internal$Model$Unkeyed(children));
-		} else {
-			var _v2 = spaced.a;
-			var spaceName = _v2.a;
-			var x = _v2.b;
-			var y = _v2.c;
-			var newPadding = function () {
-				if (padded.$ === 'Just') {
-					var _v5 = padded.a;
-					var name = _v5.a;
-					var t = _v5.b;
-					var r = _v5.c;
-					var b = _v5.d;
-					var l = _v5.e;
-					if ((_Utils_cmp(r, x / 2) > -1) && (_Utils_cmp(b, y / 2) > -1)) {
-						var newTop = t - (y / 2);
-						var newRight = r - (x / 2);
-						var newLeft = l - (x / 2);
-						var newBottom = b - (y / 2);
-						return $elm$core$Maybe$Just(
-							A2(
-								$mdgriffith$elm_ui$Internal$Model$StyleClass,
-								$mdgriffith$elm_ui$Internal$Flag$padding,
-								A5(
-									$mdgriffith$elm_ui$Internal$Model$PaddingStyle,
-									A4($mdgriffith$elm_ui$Internal$Model$paddingNameFloat, newTop, newRight, newBottom, newLeft),
-									newTop,
-									newRight,
-									newBottom,
-									newLeft)));
-					} else {
-						return $elm$core$Maybe$Nothing;
-					}
-				} else {
-					return $elm$core$Maybe$Nothing;
-				}
-			}();
-			if (newPadding.$ === 'Just') {
-				var pad = newPadding.a;
-				return A4(
-					$mdgriffith$elm_ui$Internal$Model$element,
-					$mdgriffith$elm_ui$Internal$Model$asRow,
-					$mdgriffith$elm_ui$Internal$Model$div,
-					A2(
-						$elm$core$List$cons,
-						$mdgriffith$elm_ui$Internal$Model$htmlClass($mdgriffith$elm_ui$Internal$Style$classes.contentLeft + (' ' + ($mdgriffith$elm_ui$Internal$Style$classes.contentCenterY + (' ' + $mdgriffith$elm_ui$Internal$Style$classes.wrapped)))),
-						A2(
-							$elm$core$List$cons,
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$shrink),
-							A2(
-								$elm$core$List$cons,
-								$mdgriffith$elm_ui$Element$height($mdgriffith$elm_ui$Element$shrink),
-								_Utils_ap(
-									attrs,
-									_List_fromArray(
-										[pad]))))),
-					$mdgriffith$elm_ui$Internal$Model$Unkeyed(children));
-			} else {
-				var halfY = -(y / 2);
-				var halfX = -(x / 2);
-				return A4(
-					$mdgriffith$elm_ui$Internal$Model$element,
-					$mdgriffith$elm_ui$Internal$Model$asEl,
-					$mdgriffith$elm_ui$Internal$Model$div,
-					attrs,
-					$mdgriffith$elm_ui$Internal$Model$Unkeyed(
-						_List_fromArray(
-							[
-								A4(
-								$mdgriffith$elm_ui$Internal$Model$element,
-								$mdgriffith$elm_ui$Internal$Model$asRow,
-								$mdgriffith$elm_ui$Internal$Model$div,
-								A2(
-									$elm$core$List$cons,
-									$mdgriffith$elm_ui$Internal$Model$htmlClass($mdgriffith$elm_ui$Internal$Style$classes.contentLeft + (' ' + ($mdgriffith$elm_ui$Internal$Style$classes.contentCenterY + (' ' + $mdgriffith$elm_ui$Internal$Style$classes.wrapped)))),
-									A2(
-										$elm$core$List$cons,
-										$mdgriffith$elm_ui$Internal$Model$Attr(
-											A2(
-												$elm$html$Html$Attributes$style,
-												'margin',
-												$elm$core$String$fromFloat(halfY) + ('px' + (' ' + ($elm$core$String$fromFloat(halfX) + 'px'))))),
-										A2(
-											$elm$core$List$cons,
-											$mdgriffith$elm_ui$Internal$Model$Attr(
-												A2(
-													$elm$html$Html$Attributes$style,
-													'width',
-													'calc(100% + ' + ($elm$core$String$fromInt(x) + 'px)'))),
-											A2(
-												$elm$core$List$cons,
-												$mdgriffith$elm_ui$Internal$Model$Attr(
-													A2(
-														$elm$html$Html$Attributes$style,
-														'height',
-														'calc(100% + ' + ($elm$core$String$fromInt(y) + 'px)'))),
-												A2(
-													$elm$core$List$cons,
-													A2(
-														$mdgriffith$elm_ui$Internal$Model$StyleClass,
-														$mdgriffith$elm_ui$Internal$Flag$spacing,
-														A3($mdgriffith$elm_ui$Internal$Model$SpacingStyle, spaceName, x, y)),
-													_List_Nil))))),
-								$mdgriffith$elm_ui$Internal$Model$Unkeyed(children))
-							])));
-			}
-		}
-	});
 var $author$project$Game$Screen$viewMobileTopCard = F2(
 	function (config, render) {
 		return (!_Utils_eq(config.newRoundAction, $elm$core$Maybe$Nothing)) ? $author$project$Game$Screen$mobileCard(
@@ -21632,6 +21999,19 @@ var $author$project$Main$viewOnlineGameHtml = F2(
 				turnIndicatorText: A3($author$project$Main$onlineTurnIndicatorText, board, turn, winnerName)
 			});
 	});
+var $author$project$Lobby$View$busyAttrs = F2(
+	function (disabled, isBusy) {
+		return _List_fromArray(
+			[
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				$elm$html$Html$Attributes$disabled(disabled)),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2(
+					$elm$html$Html$Attributes$attribute,
+					'aria-busy',
+					isBusy ? 'true' : 'false'))
+			]);
+	});
 var $author$project$Lobby$View$formSubpanelAttrs = _List_fromArray(
 	[
 		$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
@@ -21735,12 +22115,18 @@ var $author$project$Lobby$View$viewInviteCard = function (config) {
 											$elm$html$Html$Attributes$id('copyInviteCard'),
 											$elm$html$Html$Attributes$type_('button'),
 											$elm$html$Html$Attributes$class('compact'),
+											$elm$html$Html$Attributes$disabled(config.copyPending),
+											A2(
+											$elm$html$Html$Attributes$attribute,
+											'aria-busy',
+											config.copyPending ? 'true' : 'false'),
 											$elm$html$Html$Events$onClick(
 											config.onCopyBoardLink(config.boardCode))
 										]),
 									_List_fromArray(
 										[
-											$elm$html$Html$text('Copy link')
+											$elm$html$Html$text(
+											config.copyPending ? 'Copying…' : 'Copy link')
 										]))
 								]))
 						])),
@@ -21756,6 +22142,8 @@ var $author$project$Lobby$View$viewInviteCard = function (config) {
 				])));
 };
 var $author$project$Lobby$View$viewOnlineLobbyContent = function (config) {
+	var disableWatch = config.watchPending || config.createPending;
+	var disableCreate = config.createPending || config.watchPending;
 	return A2(
 		$mdgriffith$elm_ui$Element$column,
 		_List_fromArray(
@@ -21809,7 +22197,7 @@ var $author$project$Lobby$View$viewOnlineLobbyContent = function (config) {
 				if (_v0.$ === 'Just') {
 					var inviteUrl = _v0.a;
 					return $author$project$Lobby$View$viewInviteCard(
-						{boardCode: config.boardCode, inviteUrl: inviteUrl, onCopyBoardLink: config.onCopyBoardLink, onOpenCreatedBoard: config.onOpenCreatedBoard});
+						{boardCode: config.boardCode, copyPending: config.copyPending, inviteUrl: inviteUrl, onCopyBoardLink: config.onCopyBoardLink, onOpenCreatedBoard: config.onOpenCreatedBoard});
 				} else {
 					return A2(
 						$mdgriffith$elm_ui$Element$column,
@@ -21844,25 +22232,28 @@ var $author$project$Lobby$View$viewOnlineLobbyContent = function (config) {
 								$mdgriffith$elm_ui$Element$text('Starts you as Blue')),
 								A2(
 								$mdgriffith$elm_ui$Element$Input$button,
-								_List_fromArray(
-									[
-										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-										$mdgriffith$elm_ui$Element$htmlAttribute(
-										$elm$html$Html$Attributes$class('tb-button tb-button-primary tb-create-button')),
-										$mdgriffith$elm_ui$Element$padding(15),
-										$mdgriffith$elm_ui$Element$Border$rounded(14),
-										$mdgriffith$elm_ui$Element$Font$bold,
-										$mdgriffith$elm_ui$Element$Font$size(15),
-										$mdgriffith$elm_ui$Element$htmlAttribute(
-										$elm$html$Html$Attributes$id('elmCreateBoard'))
-									]),
+								_Utils_ap(
+									_List_fromArray(
+										[
+											$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+											$mdgriffith$elm_ui$Element$htmlAttribute(
+											$elm$html$Html$Attributes$class('tb-button tb-button-primary tb-create-button')),
+											$mdgriffith$elm_ui$Element$padding(15),
+											$mdgriffith$elm_ui$Element$Border$rounded(14),
+											$mdgriffith$elm_ui$Element$Font$bold,
+											$mdgriffith$elm_ui$Element$Font$size(15),
+											$mdgriffith$elm_ui$Element$htmlAttribute(
+											$elm$html$Html$Attributes$id('elmCreateBoard'))
+										]),
+									A2($author$project$Lobby$View$busyAttrs, disableCreate, config.createPending)),
 								{
 									label: A2(
 										$mdgriffith$elm_ui$Element$el,
 										_List_fromArray(
 											[$mdgriffith$elm_ui$Element$centerX]),
-										$mdgriffith$elm_ui$Element$text('Create board as Blue')),
-									onPress: $elm$core$Maybe$Just(config.onCreateBoard)
+										$mdgriffith$elm_ui$Element$text(
+											config.createPending ? 'Creating board…' : 'Create board as Blue')),
+									onPress: disableCreate ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(config.onCreateBoard)
 								})
 							]));
 				}
@@ -21949,27 +22340,51 @@ var $author$project$Lobby$View$viewOnlineLobbyContent = function (config) {
 							$elm$core$String$isEmpty(config.draftBoardCode) ? 'Enter the 6-character code to open a board.' : 'Watch without taking a seat; join a seat or waiting list only when available.')),
 						A2(
 						$mdgriffith$elm_ui$Element$Input$button,
-						_List_fromArray(
-							[
-								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-								$mdgriffith$elm_ui$Element$htmlAttribute(
-								$elm$html$Html$Attributes$class('tb-button tb-button-secondary')),
-								$mdgriffith$elm_ui$Element$padding(15),
-								$mdgriffith$elm_ui$Element$Border$rounded(14),
-								$mdgriffith$elm_ui$Element$Font$bold,
-								$mdgriffith$elm_ui$Element$Font$size(15),
-								$mdgriffith$elm_ui$Element$htmlAttribute(
-								$elm$html$Html$Attributes$id('watchBoardButton'))
-							]),
+						_Utils_ap(
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									$elm$html$Html$Attributes$class('tb-button tb-button-secondary')),
+									$mdgriffith$elm_ui$Element$padding(15),
+									$mdgriffith$elm_ui$Element$Border$rounded(14),
+									$mdgriffith$elm_ui$Element$Font$bold,
+									$mdgriffith$elm_ui$Element$Font$size(15),
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									$elm$html$Html$Attributes$id('watchBoardButton'))
+								]),
+							A2($author$project$Lobby$View$busyAttrs, disableWatch, config.watchPending)),
 						{
 							label: A2(
 								$mdgriffith$elm_ui$Element$el,
 								_List_fromArray(
 									[$mdgriffith$elm_ui$Element$centerX]),
-								$mdgriffith$elm_ui$Element$text('Watch board')),
-							onPress: $elm$core$Maybe$Just(config.onWatchBoard)
+								$mdgriffith$elm_ui$Element$text(
+									config.watchPending ? 'Opening board…' : 'Watch board')),
+							onPress: disableWatch ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(config.onWatchBoard)
 						})
 					])),
+				function () {
+				var _v1 = config.statusMessage;
+				if (_v1.$ === 'Just') {
+					var message = _v1.a;
+					return $mdgriffith$elm_ui$Element$html(
+						A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('tb-inline-status'),
+									A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite'),
+									A2($elm$html$Html$Attributes$attribute, 'role', 'status')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(message)
+								])));
+				} else {
+					return $mdgriffith$elm_ui$Element$none;
+				}
+			}(),
 				A2(
 				$mdgriffith$elm_ui$Element$el,
 				_List_fromArray(
@@ -21982,9 +22397,9 @@ var $author$project$Lobby$View$viewOnlineLobbyContent = function (config) {
 					]),
 				$mdgriffith$elm_ui$Element$text('Connection: ' + config.connectionStatus)),
 				function () {
-				var _v1 = config.error;
-				if (_v1.$ === 'Just') {
-					var e = _v1.a;
+				var _v2 = config.error;
+				if (_v2.$ === 'Just') {
+					var e = _v2.a;
 					return A2(
 						$mdgriffith$elm_ui$Element$el,
 						_List_fromArray(
@@ -22171,9 +22586,17 @@ var $author$project$Main$viewApp = function (model) {
 			_List_fromArray(
 				[
 					$author$project$Main$viewMainTabs(model),
-					(model.mainTab === 'boards') ? A2(
+					(model.mainTab === 'boards') ? A3(
 					$author$project$Boards$View$viewBoardListSection,
-					{onCopy: $author$project$Main$CopyBoardLink, onDelete: $author$project$Main$DeleteBoard, onRefresh: $author$project$Main$RequestBoardList},
+					{
+						nowMs: model.currentTimeMs,
+						onCopy: $author$project$Main$CopyBoardLink,
+						onDelete: $author$project$Main$DeleteBoard,
+						onRefresh: $author$project$Main$RequestBoardList,
+						pendingCopyRoom: $author$project$Main$pendingCopyRoom(model),
+						pendingDeleteRoom: $author$project$Main$pendingDeleteRoom(model)
+					},
+					{connectionStatus: model.connectionStatus, error: model.boardListError, loading: model.boardListLoading},
 					model.boardList) : $author$project$Lobby$View$viewLobbyCard(
 					{
 						localContent: $author$project$Lobby$View$viewLocalLobbyContent(
@@ -22198,6 +22621,10 @@ var $author$project$Main$viewApp = function (model) {
 							{
 								boardCode: model.boardCode,
 								connectionStatus: model.connectionStatus,
+								copyPending: _Utils_eq(
+									$author$project$Main$pendingCopyRoom(model),
+									$elm$core$Maybe$Just(model.boardCode)),
+								createPending: model.createPending,
 								draftBoardCode: model.draftBoardCode,
 								error: model.error,
 								inviteUrl: model.inviteUrl,
@@ -22208,7 +22635,9 @@ var $author$project$Main$viewApp = function (model) {
 								onPlayerName: $author$project$Main$UpdatePlayerName,
 								onWatchBoard: $author$project$Main$SubmitWatchBoard,
 								playerName: model.playerName,
-								timerControl: A3($author$project$Main$viewTimerControl, $author$project$Main$OnlineTimer, model.onlineMoveTimer, model)
+								statusMessage: $author$project$Main$onlineLobbyStatusMessage(model),
+								timerControl: A3($author$project$Main$viewTimerControl, $author$project$Main$OnlineTimer, model.onlineMoveTimer, model),
+								watchPending: model.watchPending
 							})
 					})
 				])));
@@ -23042,7 +23471,11 @@ var $author$project$Main$viewToast = function (message) {
 				$mdgriffith$elm_ui$Element$htmlAttribute(
 				$elm$html$Html$Attributes$id('toast')),
 				$mdgriffith$elm_ui$Element$htmlAttribute(
-				$elm$html$Html$Attributes$class('show'))
+				$elm$html$Html$Attributes$class('show')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'role', 'status'))
 			]),
 		$mdgriffith$elm_ui$Element$text(message));
 };

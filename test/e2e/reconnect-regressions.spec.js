@@ -226,7 +226,7 @@ test.describe("Reconnect regressions", () => {
       await expect(boardLink).toBeVisible();
       await expect(boardLink).toContainText(boardCode);
       await expect(boardLink).toContainText("1/2 seated");
-      await expect(boardLink).toContainText("1 seat occupied");
+      await expect(boardLink).toContainText("One seat occupied");
 
       const blueReopen = await blueContext.newPage();
       await openBoard(blueReopen, boardCode, "P1");

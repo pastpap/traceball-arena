@@ -7,8 +7,11 @@ type alias BoardSummary =
     , occupiedCount : Int
     , activeCount : Int
     , vacantCount : Int
+    , p1Status : String
+    , p2Status : String
     , moveCount : Int
     , isOwner : Bool
+    , lastActivityAt : Maybe Int
     }
 
 

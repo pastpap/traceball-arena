@@ -83,12 +83,23 @@ type alias Model =
     , currentTimeMs : Int
     , lastOnlineTurn : Maybe String
     , turnHopSerial : Int
+    , createPending : Bool
+    , watchPending : Bool
+    , boardActionPending : Maybe PendingBoardAction
+    , boardListLoading : Bool
+    , boardListError : Maybe String
+    , boardListLastLoadedAtMs : Maybe Int
     }
 
 
 type TimerTarget
     = OnlineTimer
     | LocalTimer
+
+
+type PendingBoardAction
+    = CopyPending String
+    | DeletePending String
 
 
 
@@ -236,6 +247,12 @@ init flags =
             , currentTimeMs = 0
             , lastOnlineTurn = Nothing
             , turnHopSerial = 0
+            , createPending = False
+            , watchPending = False
+            , boardActionPending = Nothing
+            , boardListLoading = True
+            , boardListError = Nothing
+            , boardListLastLoadedAtMs = Nothing
             }
 
         model =
@@ -368,6 +385,8 @@ applyIncoming incoming model =
                     , ignoredStaleVersion = Nothing
                     , replayIndex = Nothing
                     , lastOnlineTurn = nextTurn
+                    , watchPending = False
+                    , createPending = False
                     , turnHopSerial =
                         if turnChanged then
                             model.turnHopSerial + 1
@@ -381,6 +400,71 @@ applyIncoming incoming model =
 
         else
             { nextModel | dismissedWinnerKey = Nothing, joinedSeat = retainJoinedSeat model.joinedSeat incoming.board }
+
+
+clearWatchCreatePending : Model -> Model
+clearWatchCreatePending model =
+    { model | watchPending = False, createPending = False }
+
+
+clearBoardActionPending : Model -> Model
+clearBoardActionPending model =
+    { model | boardActionPending = Nothing }
+
+
+isBoardActionPending : Model -> Bool
+isBoardActionPending model =
+    model.boardActionPending /= Nothing
+
+
+pendingCopyRoom : Model -> Maybe String
+pendingCopyRoom model =
+    case model.boardActionPending of
+        Just (CopyPending roomId) ->
+            Just roomId
+
+        _ ->
+            Nothing
+
+
+pendingDeleteRoom : Model -> Maybe String
+pendingDeleteRoom model =
+    case model.boardActionPending of
+        Just (DeletePending roomId) ->
+            Just roomId
+
+        _ ->
+            Nothing
+
+
+onlineLobbyStatusMessage : Model -> Maybe String
+onlineLobbyStatusMessage model =
+    if model.createPending then
+        Just "Creating board…"
+
+    else if model.watchPending then
+        Just "Opening board…"
+
+    else
+        Nothing
+
+
+showToast : Int -> String -> Model -> Model
+showToast nowMs message model =
+    { model
+        | toast = Just message
+        , toastExpiresAtMs = Just (nowMs + 2200)
+    }
+
+
+isConnectionFailureStatus : String -> Bool
+isConnectionFailureStatus status =
+    status == "error" || status == "disconnected"
+
+
+shouldToastServerError : Model -> Bool
+shouldToastServerError model =
+    isBoardActionPending model || model.createPending || model.watchPending
 
 
 
@@ -398,7 +482,11 @@ update msg model =
                             ( applyIncoming incoming model, Cmd.none )
 
                         BoardNotFound payload ->
-                            ( { model
+                            let
+                                nextModel =
+                                    clearWatchCreatePending model
+                            in
+                            ( { nextModel
                                 | board = Nothing
                                 , boardCode = boardNotFoundCode payload model.boardCode
                                 , inviteUrl = Nothing
@@ -411,6 +499,7 @@ update msg model =
                         Joined maybeSeatId ->
                             ( { model
                                 | error = Nothing
+                                , createPending = False
                                 , joinedSeat =
                                     case maybeSeatId of
                                         Just seatId ->
@@ -454,16 +543,47 @@ update msg model =
                             )
 
                         ServerError message ->
-                            ( { model | error = Just message }, Cmd.none )
+                            if shouldToastServerError model then
+                                let
+                                    nextModel =
+                                        model
+                                            |> clearWatchCreatePending
+                                            |> clearBoardActionPending
+                                            |> showToast model.currentTimeMs message
+                                in
+                                ( { nextModel | error = Just message }, Cmd.none )
+
+                            else
+                                let
+                                    nextModel =
+                                        clearWatchCreatePending model
+                                in
+                                ( { nextModel | error = Just message }, Cmd.none )
 
                         UnsupportedMessage message ->
-                            ( { model | error = Just message }, Cmd.none )
+                            let
+                                nextModel =
+                                    clearWatchCreatePending model
+                            in
+                            ( { nextModel | error = Just message }, Cmd.none )
 
                 Err decodeError ->
-                    ( { model | error = Just (Decode.errorToString decodeError) }, Cmd.none )
+                    let
+                        nextModel =
+                            clearWatchCreatePending model
+                    in
+                    ( { nextModel | error = Just (Decode.errorToString decodeError) }, Cmd.none )
 
         ConnectionChanged status ->
-            ( { model | connectionStatus = status }, Cmd.none )
+            let
+                nextModel =
+                    if isConnectionFailureStatus status then
+                        clearWatchCreatePending model
+
+                    else
+                        model
+            in
+            ( { nextModel | connectionStatus = status }, Cmd.none )
 
         Tick now ->
             let
@@ -575,7 +695,10 @@ update msg model =
                 boardCode =
                     sanitizeBoardCode model.draftBoardCode
             in
-            if isValidBoardCode boardCode then
+            if model.watchPending || model.createPending then
+                ( model, Cmd.none )
+
+            else if isValidBoardCode boardCode then
                 ( { model
                     | boardCode = boardCode
                     , inviteUrl = Nothing
@@ -587,6 +710,8 @@ update msg model =
                     , dismissedWinnerKey = Nothing
                     , showLobby = False
                     , connectionStatus = "connecting"
+                    , watchPending = True
+                    , createPending = False
                     , error = Nothing
                   }
                 , Cmd.batch
@@ -608,8 +733,11 @@ update msg model =
             )
 
         CopyBoardLink roomId ->
-            if isValidBoardCode roomId then
-                ( model
+            if isBoardActionPending model then
+                ( model, Cmd.none )
+
+            else if isValidBoardCode roomId then
+                ( { model | boardActionPending = Just (CopyPending roomId), error = Nothing }
                 , outgoingClientCommand (Commands.copyBoardLinkCommand roomId)
                 )
 
@@ -617,8 +745,11 @@ update msg model =
                 ( model, Cmd.none )
 
         DeleteBoard roomId ->
-            if isValidBoardCode roomId then
-                ( model
+            if isBoardActionPending model then
+                ( model, Cmd.none )
+
+            else if isValidBoardCode roomId then
+                ( { model | boardActionPending = Just (DeletePending roomId), error = Nothing }
                 , outgoingClientCommand (Commands.deleteBoardCommand roomId)
                 )
 
@@ -626,13 +757,12 @@ update msg model =
                 ( model, Cmd.none )
 
         ClientNotice message ->
-            ( { model
-                | toast = Just message
-                , toastExpiresAtMs = Just (model.currentTimeMs + 2200)
-                , error = Nothing
-              }
-            , Cmd.none
-            )
+            let
+                nextModel =
+                    clearBoardActionPending model
+                        |> showToast model.currentTimeMs message
+            in
+            ( { nextModel | error = Nothing }, Cmd.none )
 
         PauseOnlineGame ->
             ( model
@@ -899,21 +1029,36 @@ update msg model =
             ( { model | localRedName = limitNameInput raw }, Cmd.none )
 
         ReceiveBoardList value ->
-            let
-                rooms =
-                    case Decode.decodeValue (Decode.field "rooms" (Decode.list BoardsDecode.boardSummaryDecoder)) value of
+            case Decode.decodeValue (Decode.field "rooms" (Decode.list BoardsDecode.boardSummaryDecoder)) value of
+                Ok list ->
+                    ( { model
+                        | boardList = list
+                        , boardListLoading = False
+                        , boardListError = Nothing
+                        , boardListLastLoadedAtMs = Just model.currentTimeMs
+                      }
+                    , Cmd.none
+                    )
+
+                Err _ ->
+                    case Decode.decodeValue (Decode.list BoardsDecode.boardSummaryDecoder) value of
                         Ok list ->
-                            list
+                            ( { model
+                                | boardList = list
+                                , boardListLoading = False
+                                , boardListError = Nothing
+                                , boardListLastLoadedAtMs = Just model.currentTimeMs
+                              }
+                            , Cmd.none
+                            )
 
                         Err _ ->
-                            case Decode.decodeValue (Decode.list BoardsDecode.boardSummaryDecoder) value of
-                                Ok list ->
-                                    list
-
-                                Err _ ->
-                                    []
-            in
-            ( { model | boardList = rooms }, Cmd.none )
+                            ( { model
+                                | boardListLoading = False
+                                , boardListError = Just "Could not decode board list."
+                              }
+                            , Cmd.none
+                            )
 
         ReceiveBoardCreated value ->
             case Decode.decodeValue BoardsDecode.createdBoardInfoDecoder value of
@@ -935,6 +1080,8 @@ update msg model =
                             , dismissedWinnerKey = Nothing
                             , showLobby = True
                             , mainTab = "game"
+                            , createPending = False
+                            , watchPending = False
                             , error = Nothing
                           }
                         , Cmd.batch
@@ -957,16 +1104,31 @@ update msg model =
                         )
 
                     else
-                        ( { model | inviteUrl = Nothing, error = Just "Board creation failed." }, Cmd.none )
+                        ( { model | inviteUrl = Nothing, createPending = False, error = Just "Board creation failed." }, Cmd.none )
 
                 Err _ ->
-                    ( { model | inviteUrl = Nothing, error = Just "Board creation failed." }, Cmd.none )
+                    ( { model | inviteUrl = Nothing, createPending = False, error = Just "Board creation failed." }, Cmd.none )
 
         RequestBoardList ->
-            ( model, outgoingClientCommand (Encode.object [ ( "type", Encode.string "fetchBoardList" ) ]) )
+            ( { model | boardListLoading = True, boardListError = Nothing }
+            , outgoingClientCommand (Encode.object [ ( "type", Encode.string "fetchBoardList" ) ])
+            )
 
         CreateBoard ->
-            ( { model | inviteUrl = Nothing, showLobby = True, showTimerSheet = Nothing, mainTab = "game", error = Nothing, confirmLeaveOnlineForLocal = False }
+            if model.createPending || model.watchPending then
+                ( model, Cmd.none )
+
+            else
+                ( { model
+                    | inviteUrl = Nothing
+                    , showLobby = True
+                    , showTimerSheet = Nothing
+                    , mainTab = "game"
+                    , error = Nothing
+                    , confirmLeaveOnlineForLocal = False
+                    , createPending = True
+                    , watchPending = False
+                  }
             , outgoingClientCommand
                 (Encode.object
                     [ ( "type", Encode.string "createBoard" )
@@ -1139,6 +1301,13 @@ viewApp model =
                             { onRefresh = RequestBoardList
                             , onCopy = CopyBoardLink
                             , onDelete = DeleteBoard
+                            , pendingCopyRoom = pendingCopyRoom model
+                            , pendingDeleteRoom = pendingDeleteRoom model
+                            , nowMs = model.currentTimeMs
+                            }
+                            { loading = model.boardListLoading
+                            , connectionStatus = model.connectionStatus
+                            , error = model.boardListError
                             }
                             model.boardList
 
@@ -1171,6 +1340,10 @@ viewApp model =
                                     , timerControl = viewTimerControl OnlineTimer model.onlineMoveTimer model
                                     , connectionStatus = model.connectionStatus
                                     , error = model.error
+                                    , createPending = model.createPending
+                                    , watchPending = model.watchPending
+                                    , copyPending = pendingCopyRoom model == Just model.boardCode
+                                    , statusMessage = onlineLobbyStatusMessage model
                                     , onPlayerName = UpdatePlayerName
                                     , onBoardCode = UpdateBoardCodeInput
                                     , onWatchBoard = SubmitWatchBoard
@@ -1572,7 +1745,12 @@ viewBoardScreenHtml config =
 
 viewToast : String -> Element Msg
 viewToast message =
-    el [ Element.htmlAttribute (Html.Attributes.id "toast"), Element.htmlAttribute (Html.Attributes.class "show") ]
+    el
+        [ Element.htmlAttribute (Html.Attributes.id "toast")
+        , Element.htmlAttribute (Html.Attributes.class "show")
+        , Element.htmlAttribute (Html.Attributes.attribute "aria-live" "polite")
+        , Element.htmlAttribute (Html.Attributes.attribute "role" "status")
+        ]
         (text message)
 
 

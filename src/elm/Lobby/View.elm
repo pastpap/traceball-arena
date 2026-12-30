@@ -96,6 +96,10 @@ type alias OnlineLobbyConfig msg =
     , timerControl : Element msg
     , connectionStatus : String
     , error : Maybe String
+    , createPending : Bool
+    , watchPending : Bool
+    , copyPending : Bool
+    , statusMessage : Maybe String
     , onPlayerName : String -> msg
     , onBoardCode : String -> msg
     , onWatchBoard : msg
@@ -107,6 +111,13 @@ type alias OnlineLobbyConfig msg =
 
 viewOnlineLobbyContent : OnlineLobbyConfig msg -> Element msg
 viewOnlineLobbyContent config =
+    let
+        disableCreate =
+            config.createPending || config.watchPending
+
+        disableWatch =
+            config.watchPending || config.createPending
+    in
     column [ width fill, spacing 14 ]
         [ column [ width fill, spacing 6 ]
             [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Your name")
@@ -123,6 +134,7 @@ viewOnlineLobbyContent config =
                 viewInviteCard
                     { boardCode = config.boardCode
                     , inviteUrl = inviteUrl
+                    , copyPending = config.copyPending
                     , onCopyBoardLink = config.onCopyBoardLink
                     , onOpenCreatedBoard = config.onOpenCreatedBoard
                     }
@@ -133,15 +145,33 @@ viewOnlineLobbyContent config =
                     [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Create board")
                     , el [ Font.size 12, htmlAttribute (Html.Attributes.class "tb-create-copy") ] (text "Starts you as Blue")
                     , Input.button
-                        [ width fill
-                        , htmlAttribute (Html.Attributes.class "tb-button tb-button-primary tb-create-button")
-                        , padding 15
-                        , Border.rounded 14
-                        , Font.bold
-                        , Font.size 15
-                        , htmlAttribute (Html.Attributes.id "elmCreateBoard")
-                        ]
-                        { onPress = Just config.onCreateBoard, label = el [ centerX ] (text "Create board as Blue") }
+                        ([ width fill
+                         , htmlAttribute (Html.Attributes.class "tb-button tb-button-primary tb-create-button")
+                         , padding 15
+                         , Border.rounded 14
+                         , Font.bold
+                         , Font.size 15
+                         , htmlAttribute (Html.Attributes.id "elmCreateBoard")
+                         ]
+                            ++ busyAttrs disableCreate config.createPending
+                        )
+                        { onPress =
+                            if disableCreate then
+                                Nothing
+
+                            else
+                                Just config.onCreateBoard
+                        , label =
+                            el [ centerX ]
+                                (text
+                                    (if config.createPending then
+                                        "Creating board…"
+
+                                     else
+                                        "Create board as Blue"
+                                    )
+                                )
+                        }
                     ]
         , column [ width fill, spacing 6 ]
             [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Move timer")
@@ -170,16 +200,46 @@ viewOnlineLobbyContent config =
                     )
                 )
             , Input.button
-                [ width fill
-                , htmlAttribute (Html.Attributes.class "tb-button tb-button-secondary")
-                , padding 15
-                , Border.rounded 14
-                , Font.bold
-                , Font.size 15
-                , htmlAttribute (Html.Attributes.id "watchBoardButton")
-                ]
-                { onPress = Just config.onWatchBoard, label = el [ centerX ] (text "Watch board") }
+                ([ width fill
+                 , htmlAttribute (Html.Attributes.class "tb-button tb-button-secondary")
+                 , padding 15
+                 , Border.rounded 14
+                 , Font.bold
+                 , Font.size 15
+                 , htmlAttribute (Html.Attributes.id "watchBoardButton")
+                 ]
+                    ++ busyAttrs disableWatch config.watchPending
+                )
+                { onPress =
+                    if disableWatch then
+                        Nothing
+
+                    else
+                        Just config.onWatchBoard
+                , label =
+                    el [ centerX ]
+                        (text
+                            (if config.watchPending then
+                                "Opening board…"
+
+                             else
+                                "Watch board"
+                            )
+                        )
+                }
             ]
+        , case config.statusMessage of
+            Just message ->
+                html <|
+                    Html.div
+                        [ Html.Attributes.class "tb-inline-status"
+                        , Html.Attributes.attribute "aria-live" "polite"
+                        , Html.Attributes.attribute "role" "status"
+                        ]
+                        [ Html.text message ]
+
+            Nothing ->
+                none
         , el [ Font.size 12, Font.color (rgba255 255 255 255 55), htmlAttribute (Html.Attributes.class "tb-connection-status") ]
             (text ("Connection: " ++ config.connectionStatus))
         , case config.error of
@@ -194,6 +254,7 @@ viewOnlineLobbyContent config =
 type alias InviteCardConfig msg =
     { boardCode : String
     , inviteUrl : String
+    , copyPending : Bool
     , onCopyBoardLink : String -> msg
     , onOpenCreatedBoard : msg
     }
@@ -228,9 +289,24 @@ viewInviteCard config =
                         [ Html.Attributes.id "copyInviteCard"
                         , Html.Attributes.type_ "button"
                         , Html.Attributes.class "compact"
+                        , Html.Attributes.disabled config.copyPending
+                        , Html.Attributes.attribute "aria-busy"
+                            (if config.copyPending then
+                                "true"
+
+                             else
+                                "false"
+                            )
                         , Html.Events.onClick (config.onCopyBoardLink config.boardCode)
                         ]
-                        [ Html.text "Copy link" ]
+                        [ Html.text
+                            (if config.copyPending then
+                                "Copying…"
+
+                             else
+                                "Copy link"
+                            )
+                        ]
                     ]
                 ]
             , Html.img
@@ -424,4 +500,11 @@ formSubpanelAttrs =
     , Border.width 1
     , Border.rounded 12
     , padding 12
+    ]
+
+
+busyAttrs : Bool -> Bool -> List (Attribute msg)
+busyAttrs disabled isBusy =
+    [ htmlAttribute (Html.Attributes.disabled disabled)
+    , htmlAttribute (Html.Attributes.attribute "aria-busy" (if isBusy then "true" else "false"))
     ]

@@ -3835,6 +3835,117 @@ main[data-elm-mode="playing"][data-elm-lobby-open="true"] .empty-boards {
   color: var(--lobby-status-error);
 }
 
+.tb-board-card {
+  gap: 10px;
+}
+
+.tb-board-open-surface {
+  display: block;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+.tb-board-open-surface:hover {
+  border-color: rgba(0, 102, 204, 0.24);
+  background: rgba(0, 102, 204, 0.04);
+}
+
+.tb-board-open-surface:focus-visible {
+  outline: 2px solid rgba(0, 102, 204, 0.45);
+  outline-offset: 2px;
+}
+
+.tb-board-owner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 102, 204, 0.24);
+  background: rgba(0, 102, 204, 0.08);
+  color: #005aa8;
+  font-weight: 700;
+}
+
+.tb-board-status-row {
+  align-items: center;
+}
+
+.tb-board-state-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--lobby-hairline);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--lobby-ink);
+  font-weight: 600;
+}
+
+.tb-board-state-badge.is-waiting {
+  border-color: rgba(154, 103, 0, 0.26);
+  background: rgba(255, 236, 186, 0.34);
+}
+
+.tb-board-state-badge.is-active {
+  border-color: rgba(0, 102, 204, 0.24);
+  background: rgba(0, 102, 204, 0.11);
+}
+
+.tb-board-state-badge.is-paused {
+  border-color: rgba(112, 78, 195, 0.24);
+  background: rgba(112, 78, 195, 0.11);
+}
+
+.tb-board-state-badge.is-complete {
+  border-color: rgba(47, 158, 68, 0.28);
+  background: rgba(47, 158, 68, 0.1);
+}
+
+.tb-board-state-badge.is-reserved {
+  border-color: rgba(198, 140, 0, 0.32);
+  background: rgba(198, 140, 0, 0.11);
+}
+
+.tb-board-state-badge.is-unavailable {
+  border-color: rgba(198, 40, 40, 0.28);
+  background: rgba(198, 40, 40, 0.08);
+}
+
+.tb-board-card-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tb-board-list-loading,
+.tb-board-list-stale,
+.tb-board-list-offline,
+.tb-board-list-error {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--lobby-hairline);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.tb-board-list-stale {
+  border-color: rgba(154, 103, 0, 0.32);
+  background: rgba(255, 236, 186, 0.3);
+}
+
+.tb-board-list-offline,
+.tb-board-list-error {
+  border-color: rgba(198, 40, 40, 0.24);
+  background: rgba(198, 40, 40, 0.07);
+}
+
 .tb-mobile-lobby-header {
   border-color: var(--lobby-hairline) !important;
   background: rgba(255, 255, 255, 0.94) !important;
@@ -3899,6 +4010,12 @@ main[data-elm-mode="playing"][data-elm-lobby-open="true"] .empty-boards {
 
 .tb-connection-status {
   color: var(--lobby-ink-muted) !important;
+}
+
+.tb-inline-status {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0e4f94;
 }
 
 .tb-status {
@@ -3970,11 +4087,11 @@ main[data-elm-mode="playing"][data-elm-lobby-open="true"] .empty-boards {
   }
 
   .tb-board-card-actions {
-    flex-wrap: wrap;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tb-board-card-actions > * {
-    flex-shrink: 0;
+    min-width: 0;
   }
 }
 
@@ -3988,6 +4105,10 @@ main[data-elm-mode="playing"][data-elm-lobby-open="true"] .empty-boards {
   }
 
   .tb-board-card {
+    grid-template-columns: 1fr;
+  }
+
+  .tb-board-card-actions {
     grid-template-columns: 1fr;
   }
 }
