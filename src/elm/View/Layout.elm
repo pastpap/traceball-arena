@@ -20,6 +20,8 @@ viewMainTabs config =
     row
         [ width fill
         , Element.htmlAttribute (Html.Attributes.class "tb-segmented")
+        , Element.htmlAttribute (Html.Attributes.attribute "role" "group")
+        , Element.htmlAttribute (Html.Attributes.attribute "aria-label" "Lobby section")
         , Border.rounded 28
         , padding 4
         , spacing 0
@@ -48,6 +50,8 @@ gradientTabButton label active onPress =
                        )
                 )
             )
+         , Element.htmlAttribute (Html.Attributes.attribute "aria-pressed" (if active then "true" else "false"))
+         , Element.htmlAttribute (Html.Attributes.attribute "data-motion-state" (if active then "active" else "inactive"))
          ]
         )
         { onPress = Just onPress, label = el [ centerX ] (text label) }

@@ -87,6 +87,8 @@ viewBottomSheet config =
     Element.html <|
         Html.div
             [ Html.Attributes.style "position" "fixed"
+            , Html.Attributes.class "tb-timer-sheet-overlay"
+            , Html.Attributes.attribute "data-motion-state" "entered"
             , Html.Attributes.style "inset" "0"
             , Html.Attributes.style "display" "flex"
             , Html.Attributes.style "align-items" "flex-end"
@@ -98,7 +100,8 @@ viewBottomSheet config =
             , Html.Events.onClick config.dismiss
             ]
             [ Html.div
-                [ Html.Attributes.style "width" "min(100%, 420px)"
+                [ Html.Attributes.class "tb-timer-sheet"
+                , Html.Attributes.style "width" "min(100%, 420px)"
                 , Html.Attributes.style "max-height" "min(82vh, 560px)"
                 , Html.Attributes.style "overflow-y" "auto"
                 , Html.Attributes.style "border-top" "1px solid rgba(0, 0, 0, 0.12)"

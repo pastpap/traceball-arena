@@ -42,7 +42,8 @@ viewBoardListSection actions listState boardList =
     in
     column
         [ width fill
-        , htmlAttribute (Html.Attributes.class "tb-surface")
+        , htmlAttribute (Html.Attributes.class "tb-surface tb-board-list tb-motion-region")
+        , htmlAttribute (Html.Attributes.attribute "data-motion-surface" "board-list")
         , Border.rounded 12
         , Border.width 1
         , padding 12
@@ -138,10 +139,12 @@ viewBoardCard actions board =
     column
         [ width fill
         , spacing 10
-        , htmlAttribute (Html.Attributes.class "tb-surface tb-board-card")
+        , htmlAttribute (Html.Attributes.class "tb-surface tb-board-card tb-board-card-reveal")
         , Border.rounded 8
         , padding 10
         , htmlAttribute (Html.Attributes.attribute "data-elm-board-card" board.roomId)
+        , htmlAttribute (Html.Attributes.attribute "data-motion-state" "confirmed")
+        , htmlAttribute (Html.Attributes.attribute "data-board-state" board.state)
         ]
         [ link
             [ width fill
@@ -277,7 +280,13 @@ viewStateBadge ( visual, label ) =
                 UnavailableVisual ->
                     ( "tb-board-state-badge is-unavailable", "⛔ " )
     in
-    el [ Font.size 12, htmlAttribute (Html.Attributes.class className) ] (text (icon ++ label))
+    el
+        [ Font.size 12
+        , htmlAttribute (Html.Attributes.class (className ++ " tb-board-state-reveal"))
+        , htmlAttribute (Html.Attributes.attribute "aria-label" label)
+        , htmlAttribute (Html.Attributes.attribute "data-motion-state" "confirmed")
+        ]
+        (text (icon ++ label))
 
 
 stateVisual : String -> VisualState

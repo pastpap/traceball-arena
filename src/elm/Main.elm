@@ -54,6 +54,7 @@ type alias Model =
     , error : Maybe String
     , toast : Maybe String
     , toastExpiresAtMs : Maybe Int
+    , toastExiting : Bool
     , ignoredStaleVersion : Maybe Int
     , connectionStatus : String
     , clientId : String
@@ -218,6 +219,7 @@ init flags =
             , error = Nothing
             , toast = Nothing
             , toastExpiresAtMs = Nothing
+            , toastExiting = False
             , ignoredStaleVersion = Nothing
             , connectionStatus = "idle"
             , clientId = ""
@@ -454,6 +456,7 @@ showToast nowMs message model =
     { model
         | toast = Just message
         , toastExpiresAtMs = Just (nowMs + 2200)
+        , toastExiting = False
     }
 
 
@@ -517,6 +520,7 @@ update msg model =
                                 , joinedSeat = Nothing
                                 , toast = Just "You left the board."
                                 , toastExpiresAtMs = Just (model.currentTimeMs + 2200)
+                                , toastExiting = False
                               }
                             , Cmd.none
                             )
@@ -529,6 +533,7 @@ update msg model =
                                 | error = Nothing
                                 , toast = Just "You left the waiting list."
                                 , toastExpiresAtMs = Just (model.currentTimeMs + 2200)
+                                , toastExiting = False
                               }
                             , Cmd.none
                             )
@@ -538,6 +543,7 @@ update msg model =
                                 | error = Nothing
                                 , toast = Just "Seat released."
                                 , toastExpiresAtMs = Just (model.currentTimeMs + 2200)
+                                , toastExiting = False
                               }
                             , Cmd.none
                             )
@@ -944,6 +950,7 @@ update msg model =
                     | confirmLeaveOnlineForLocal = True
                     , toast = Just "Starting local play will leave the online board and clear its URL. Press again to confirm."
                     , toastExpiresAtMs = Just (model.currentTimeMs + 3200)
+                    , toastExiting = False
                   }
                 , Cmd.none
                 )
@@ -1018,6 +1025,7 @@ update msg model =
                 , dismissedWinnerKey = Nothing
                 , toast = Just "Local game discarded."
                 , toastExpiresAtMs = Just (model.currentTimeMs + 2200)
+                , toastExiting = False
               }
             , persistLocalCmd Nothing False
             )
@@ -1257,7 +1265,7 @@ view model =
                 , inFront
                     (case model.toast of
                         Just message ->
-                            viewToast message
+                            viewToast model.toastExiting message
 
                         Nothing ->
                             none
@@ -1743,11 +1751,22 @@ viewBoardScreenHtml config =
         }
 
 
-viewToast : String -> Element Msg
-viewToast message =
+viewToast : Bool -> String -> Element Msg
+viewToast exiting message =
     el
         [ Element.htmlAttribute (Html.Attributes.id "toast")
-        , Element.htmlAttribute (Html.Attributes.class "show")
+        , Element.htmlAttribute
+            (Html.Attributes.class
+                ("show"
+                    ++ (if exiting then
+                            " is-leaving"
+
+                        else
+                            ""
+                       )
+                )
+            )
+        , Element.htmlAttribute (Html.Attributes.attribute "data-motion-state" (if exiting then "exiting" else "entered"))
         , Element.htmlAttribute (Html.Attributes.attribute "aria-live" "polite")
         , Element.htmlAttribute (Html.Attributes.attribute "role" "status")
         ]
@@ -1759,7 +1778,11 @@ applyToastTick nowMs model =
     case ( model.toast, model.toastExpiresAtMs ) of
         ( Just _, Just expiresAtMs ) ->
             if nowMs >= expiresAtMs then
-                { model | toast = Nothing, toastExpiresAtMs = Nothing }
+                if model.toastExiting then
+                    { model | toast = Nothing, toastExpiresAtMs = Nothing, toastExiting = False }
+
+                else
+                    { model | toastExiting = True, toastExpiresAtMs = Just (nowMs + 200) }
 
             else
                 model

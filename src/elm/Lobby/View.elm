@@ -23,7 +23,8 @@ viewLobbyCard : LobbyCardConfig msg -> Element msg
 viewLobbyCard config =
     column
         [ width fill
-        , htmlAttribute (Html.Attributes.class "tb-lobby-card tb-surface")
+        , htmlAttribute (Html.Attributes.class "tb-lobby-card tb-surface tb-motion-region")
+        , htmlAttribute (Html.Attributes.attribute "data-motion-surface" "lobby-panel")
         , Border.rounded 20
         , padding 20
         , spacing 16
@@ -49,6 +50,8 @@ viewLobbyCard config =
         , row
             [ width fill
             , htmlAttribute (Html.Attributes.class "tb-segmented")
+            , htmlAttribute (Html.Attributes.attribute "role" "group")
+            , htmlAttribute (Html.Attributes.attribute "aria-label" "Game mode")
             , Border.rounded 28
             , padding 4
             , spacing 0
@@ -83,6 +86,8 @@ gradientTabButton label active onPress =
                        )
                 )
             )
+         , htmlAttribute (Html.Attributes.attribute "aria-pressed" (if active then "true" else "false"))
+         , htmlAttribute (Html.Attributes.attribute "data-motion-state" (if active then "active" else "inactive"))
          ]
         )
         { onPress = Just onPress, label = el [ centerX ] (text label) }
@@ -118,7 +123,12 @@ viewOnlineLobbyContent config =
         disableWatch =
             config.watchPending || config.createPending
     in
-    column [ width fill, spacing 14 ]
+    column
+        [ width fill
+        , spacing 14
+        , htmlAttribute (Html.Attributes.class "tb-lobby-content tb-online-content")
+        , htmlAttribute (Html.Attributes.attribute "data-motion-panel" "online")
+        ]
         [ column [ width fill, spacing 6 ]
             [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Your name")
             , Input.text
@@ -263,7 +273,11 @@ type alias InviteCardConfig msg =
 viewInviteCard : InviteCardConfig msg -> Element msg
 viewInviteCard config =
     html <|
-        Html.section [ Html.Attributes.class "invite", Html.Attributes.id "inviteCard" ]
+        Html.section
+            [ Html.Attributes.class "invite tb-invite-reveal"
+            , Html.Attributes.id "inviteCard"
+            , Html.Attributes.attribute "data-motion-state" "confirmed"
+            ]
             [ Html.div [ Html.Attributes.class "invite-copy-panel" ]
                 [ Html.div [ Html.Attributes.class "invite-board-code" ]
                     [ Html.span [] [ Html.text "Board code" ]
@@ -336,7 +350,12 @@ type alias LocalLobbyConfig msg =
 
 viewLocalLobbyContent : LocalLobbyConfig msg -> Element msg
 viewLocalLobbyContent config =
-    column [ width fill, spacing 14 ]
+    column
+        [ width fill
+        , spacing 14
+        , htmlAttribute (Html.Attributes.class "tb-lobby-content tb-local-content")
+        , htmlAttribute (Html.Attributes.attribute "data-motion-panel" "local")
+        ]
         [ case config.localGame of
             Just localGame ->
                 viewPausedLocalGameCard config localGame
@@ -413,7 +432,8 @@ viewPausedLocalGameCard config localGame =
     if config.viewportWidth <= 640 then
         column
             [ width fill
-            , htmlAttribute (Html.Attributes.class "tb-surface")
+            , htmlAttribute (Html.Attributes.class "tb-surface tb-saved-game-reveal")
+            , htmlAttribute (Html.Attributes.attribute "data-motion-state" "confirmed")
             , Border.rounded 18
             , Border.width 1
             , padding 14
@@ -446,7 +466,8 @@ viewPausedLocalGameCard config localGame =
     else
         row
             [ width fill
-            , htmlAttribute (Html.Attributes.class "tb-surface")
+            , htmlAttribute (Html.Attributes.class "tb-surface tb-saved-game-reveal")
+            , htmlAttribute (Html.Attributes.attribute "data-motion-state" "confirmed")
             , Border.rounded 10
             , Border.width 1
             , padding 14

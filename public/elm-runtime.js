@@ -5656,7 +5656,7 @@ var $author$project$Main$watchBoardCommand = F2(
 			A2($author$project$Port$Commands$watchCommand, boardCode, clientId)) : $elm$core$Platform$Cmd$none;
 	});
 var $author$project$Main$init = function (flags) {
-	var emptyModel = {board: $elm$core$Maybe$Nothing, boardActionPending: $elm$core$Maybe$Nothing, boardCode: '', boardList: _List_Nil, boardListError: $elm$core$Maybe$Nothing, boardListLastLoadedAtMs: $elm$core$Maybe$Nothing, boardListLoading: true, clientId: '', confirmLeaveOnlineForLocal: false, connectionStatus: 'idle', createPending: false, currentTimeMs: 0, dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: '', draftFreeSeat: 'p1', error: $elm$core$Maybe$Nothing, gameHistory: _List_Nil, historyReplayGame: $elm$core$Maybe$Nothing, ignoredStaleVersion: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, lastOnlineTurn: $elm$core$Maybe$Nothing, localBlueName: 'Blue', localGame: $elm$core$Maybe$Nothing, localLobbyTab: false, localMoveTimer: 15, localPaused: false, localRedName: 'Red', mainTab: 'game', menuPanel: $elm$core$Maybe$Nothing, onlineMoveTimer: 15, playerName: 'Player', rawHistoryEntries: _List_Nil, replayIndex: $elm$core$Maybe$Nothing, showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing, toast: $elm$core$Maybe$Nothing, toastExpiresAtMs: $elm$core$Maybe$Nothing, turnHopSerial: 0, version: 0, viewportWidth: 1024, watchPending: false};
+	var emptyModel = {board: $elm$core$Maybe$Nothing, boardActionPending: $elm$core$Maybe$Nothing, boardCode: '', boardList: _List_Nil, boardListError: $elm$core$Maybe$Nothing, boardListLastLoadedAtMs: $elm$core$Maybe$Nothing, boardListLoading: true, clientId: '', confirmLeaveOnlineForLocal: false, connectionStatus: 'idle', createPending: false, currentTimeMs: 0, dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: '', draftFreeSeat: 'p1', error: $elm$core$Maybe$Nothing, gameHistory: _List_Nil, historyReplayGame: $elm$core$Maybe$Nothing, ignoredStaleVersion: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, lastOnlineTurn: $elm$core$Maybe$Nothing, localBlueName: 'Blue', localGame: $elm$core$Maybe$Nothing, localLobbyTab: false, localMoveTimer: 15, localPaused: false, localRedName: 'Red', mainTab: 'game', menuPanel: $elm$core$Maybe$Nothing, onlineMoveTimer: 15, playerName: 'Player', rawHistoryEntries: _List_Nil, replayIndex: $elm$core$Maybe$Nothing, showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing, toast: $elm$core$Maybe$Nothing, toastExiting: false, toastExpiresAtMs: $elm$core$Maybe$Nothing, turnHopSerial: 0, version: 0, viewportWidth: 1024, watchPending: false};
 	var model = A2($author$project$Main$applyFlags, flags, emptyModel);
 	var initialCommands = A2(
 		$elm$core$List$cons,
@@ -6815,9 +6815,14 @@ var $author$project$Main$applyToastTick = F2(
 		var _v0 = _Utils_Tuple2(model.toast, model.toastExpiresAtMs);
 		if ((_v0.a.$ === 'Just') && (_v0.b.$ === 'Just')) {
 			var expiresAtMs = _v0.b.a;
-			return (_Utils_cmp(nowMs, expiresAtMs) > -1) ? _Utils_update(
+			return (_Utils_cmp(nowMs, expiresAtMs) > -1) ? (model.toastExiting ? _Utils_update(
 				model,
-				{toast: $elm$core$Maybe$Nothing, toastExpiresAtMs: $elm$core$Maybe$Nothing}) : model;
+				{toast: $elm$core$Maybe$Nothing, toastExiting: false, toastExpiresAtMs: $elm$core$Maybe$Nothing}) : _Utils_update(
+				model,
+				{
+					toastExiting: true,
+					toastExpiresAtMs: $elm$core$Maybe$Just(nowMs + 200)
+				})) : model;
 		} else {
 			return model;
 		}
@@ -8379,6 +8384,7 @@ var $author$project$Main$showToast = F3(
 			model,
 			{
 				toast: $elm$core$Maybe$Just(message),
+				toastExiting: false,
 				toastExpiresAtMs: $elm$core$Maybe$Just(nowMs + 2200)
 			});
 	});
@@ -8472,6 +8478,7 @@ var $author$project$Main$update = F2(
 										error: $elm$core$Maybe$Nothing,
 										joinedSeat: $elm$core$Maybe$Nothing,
 										toast: $elm$core$Maybe$Just('You left the board.'),
+										toastExiting: false,
 										toastExpiresAtMs: $elm$core$Maybe$Just(model.currentTimeMs + 2200)
 									}),
 								$elm$core$Platform$Cmd$none);
@@ -8488,6 +8495,7 @@ var $author$project$Main$update = F2(
 									{
 										error: $elm$core$Maybe$Nothing,
 										toast: $elm$core$Maybe$Just('You left the waiting list.'),
+										toastExiting: false,
 										toastExpiresAtMs: $elm$core$Maybe$Just(model.currentTimeMs + 2200)
 									}),
 								$elm$core$Platform$Cmd$none);
@@ -8498,6 +8506,7 @@ var $author$project$Main$update = F2(
 									{
 										error: $elm$core$Maybe$Nothing,
 										toast: $elm$core$Maybe$Just('Seat released.'),
+										toastExiting: false,
 										toastExpiresAtMs: $elm$core$Maybe$Just(model.currentTimeMs + 2200)
 									}),
 								$elm$core$Platform$Cmd$none);
@@ -9090,6 +9099,7 @@ var $author$project$Main$update = F2(
 							{
 								confirmLeaveOnlineForLocal: true,
 								toast: $elm$core$Maybe$Just('Starting local play will leave the online board and clear its URL. Press again to confirm.'),
+								toastExiting: false,
 								toastExpiresAtMs: $elm$core$Maybe$Just(model.currentTimeMs + 3200)
 							}),
 						$elm$core$Platform$Cmd$none);
@@ -9199,6 +9209,7 @@ var $author$project$Main$update = F2(
 							localGame: $elm$core$Maybe$Nothing,
 							localPaused: false,
 							toast: $elm$core$Maybe$Just('Local game discarded.'),
+							toastExiting: false,
 							toastExpiresAtMs: $elm$core$Maybe$Just(model.currentTimeMs + 2200)
 						}),
 					A2($author$project$Main$persistLocalCmd, $elm$core$Maybe$Nothing, false));
@@ -15740,7 +15751,11 @@ var $author$project$Boards$View$viewStateBadge = function (_v0) {
 			[
 				$mdgriffith$elm_ui$Element$Font$size(12),
 				$mdgriffith$elm_ui$Element$htmlAttribute(
-				$elm$html$Html$Attributes$class(className))
+				$elm$html$Html$Attributes$class(className + ' tb-board-state-reveal')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'aria-label', label)),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed'))
 			]),
 		$mdgriffith$elm_ui$Element$text(
 			_Utils_ap(icon, label)));
@@ -15952,11 +15967,15 @@ var $author$project$Boards$View$viewBoardCard = F2(
 					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 					$mdgriffith$elm_ui$Element$spacing(10),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					$elm$html$Html$Attributes$class('tb-surface tb-board-card')),
+					$elm$html$Html$Attributes$class('tb-surface tb-board-card tb-board-card-reveal')),
 					$mdgriffith$elm_ui$Element$Border$rounded(8),
 					$mdgriffith$elm_ui$Element$padding(10),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					A2($elm$html$Html$Attributes$attribute, 'data-elm-board-card', board.roomId))
+					A2($elm$html$Html$Attributes$attribute, 'data-elm-board-card', board.roomId)),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'data-board-state', board.state))
 				]),
 			_List_fromArray(
 				[
@@ -16186,7 +16205,9 @@ var $author$project$Boards$View$viewBoardListSection = F3(
 				[
 					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					$elm$html$Html$Attributes$class('tb-surface')),
+					$elm$html$Html$Attributes$class('tb-surface tb-board-list tb-motion-region')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-surface', 'board-list')),
 					$mdgriffith$elm_ui$Element$Border$rounded(12),
 					$mdgriffith$elm_ui$Element$Border$width(1),
 					$mdgriffith$elm_ui$Element$padding(12),
@@ -20170,7 +20191,17 @@ var $author$project$Lobby$View$gradientTabButton = F3(
 					$mdgriffith$elm_ui$Element$Font$size(15),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
 					$elm$html$Html$Attributes$class(
-						'tb-segment-btn' + (active ? ' is-active' : '')))
+						'tb-segment-btn' + (active ? ' is-active' : ''))),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2(
+						$elm$html$Html$Attributes$attribute,
+						'aria-pressed',
+						active ? 'true' : 'false')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2(
+						$elm$html$Html$Attributes$attribute,
+						'data-motion-state',
+						active ? 'active' : 'inactive'))
 				]),
 			{
 				label: A2(
@@ -20188,7 +20219,9 @@ var $author$project$Lobby$View$viewLobbyCard = function (config) {
 			[
 				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 				$mdgriffith$elm_ui$Element$htmlAttribute(
-				$elm$html$Html$Attributes$class('tb-lobby-card tb-surface')),
+				$elm$html$Html$Attributes$class('tb-lobby-card tb-surface tb-motion-region')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'data-motion-surface', 'lobby-panel')),
 				$mdgriffith$elm_ui$Element$Border$rounded(20),
 				$mdgriffith$elm_ui$Element$padding(20),
 				$mdgriffith$elm_ui$Element$spacing(16)
@@ -20230,6 +20263,10 @@ var $author$project$Lobby$View$viewLobbyCard = function (config) {
 						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 						$mdgriffith$elm_ui$Element$htmlAttribute(
 						$elm$html$Html$Attributes$class('tb-segmented')),
+						$mdgriffith$elm_ui$Element$htmlAttribute(
+						A2($elm$html$Html$Attributes$attribute, 'role', 'group')),
+						$mdgriffith$elm_ui$Element$htmlAttribute(
+						A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Game mode')),
 						$mdgriffith$elm_ui$Element$Border$rounded(28),
 						$mdgriffith$elm_ui$Element$padding(4),
 						$mdgriffith$elm_ui$Element$spacing(0)
@@ -21221,7 +21258,9 @@ var $author$project$Lobby$View$viewPausedLocalGameCard = F2(
 				[
 					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					$elm$html$Html$Attributes$class('tb-surface')),
+					$elm$html$Html$Attributes$class('tb-surface tb-saved-game-reveal')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed')),
 					$mdgriffith$elm_ui$Element$Border$rounded(18),
 					$mdgriffith$elm_ui$Element$Border$width(1),
 					$mdgriffith$elm_ui$Element$padding(14),
@@ -21307,7 +21346,9 @@ var $author$project$Lobby$View$viewPausedLocalGameCard = F2(
 				[
 					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					$elm$html$Html$Attributes$class('tb-surface')),
+					$elm$html$Html$Attributes$class('tb-surface tb-saved-game-reveal')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed')),
 					$mdgriffith$elm_ui$Element$Border$rounded(10),
 					$mdgriffith$elm_ui$Element$Border$width(1),
 					$mdgriffith$elm_ui$Element$padding(14),
@@ -21393,7 +21434,11 @@ var $author$project$Lobby$View$viewLocalLobbyContent = function (config) {
 		_List_fromArray(
 			[
 				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-				$mdgriffith$elm_ui$Element$spacing(14)
+				$mdgriffith$elm_ui$Element$spacing(14),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				$elm$html$Html$Attributes$class('tb-lobby-content tb-local-content')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'data-motion-panel', 'local'))
 			]),
 		_List_fromArray(
 			[
@@ -21539,7 +21584,17 @@ var $author$project$View$Layout$gradientTabButton = F3(
 					$mdgriffith$elm_ui$Element$Font$size(15),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
 					$elm$html$Html$Attributes$class(
-						'tb-segment-btn' + (active ? ' is-active' : '')))
+						'tb-segment-btn' + (active ? ' is-active' : ''))),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2(
+						$elm$html$Html$Attributes$attribute,
+						'aria-pressed',
+						active ? 'true' : 'false')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2(
+						$elm$html$Html$Attributes$attribute,
+						'data-motion-state',
+						active ? 'active' : 'inactive'))
 				]),
 			{
 				label: A2(
@@ -21558,6 +21613,10 @@ var $author$project$View$Layout$viewMainTabs = function (config) {
 				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 				$mdgriffith$elm_ui$Element$htmlAttribute(
 				$elm$html$Html$Attributes$class('tb-segmented')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'role', 'group')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Lobby section')),
 				$mdgriffith$elm_ui$Element$Border$rounded(28),
 				$mdgriffith$elm_ui$Element$padding(4),
 				$mdgriffith$elm_ui$Element$spacing(0)
@@ -22031,8 +22090,9 @@ var $author$project$Lobby$View$viewInviteCard = function (config) {
 			$elm$html$Html$section,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('invite'),
-					$elm$html$Html$Attributes$id('inviteCard')
+					$elm$html$Html$Attributes$class('invite tb-invite-reveal'),
+					$elm$html$Html$Attributes$id('inviteCard'),
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed')
 				]),
 			_List_fromArray(
 				[
@@ -22149,7 +22209,11 @@ var $author$project$Lobby$View$viewOnlineLobbyContent = function (config) {
 		_List_fromArray(
 			[
 				$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-				$mdgriffith$elm_ui$Element$spacing(14)
+				$mdgriffith$elm_ui$Element$spacing(14),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				$elm$html$Html$Attributes$class('tb-lobby-content tb-online-content')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				A2($elm$html$Html$Attributes$attribute, 'data-motion-panel', 'online'))
 			]),
 		_List_fromArray(
 			[
@@ -22766,6 +22830,8 @@ var $author$project$View$Timer$viewBottomSheet = function (config) {
 			_List_fromArray(
 				[
 					A2($elm$html$Html$Attributes$style, 'position', 'fixed'),
+					$elm$html$Html$Attributes$class('tb-timer-sheet-overlay'),
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'entered'),
 					A2($elm$html$Html$Attributes$style, 'inset', '0'),
 					A2($elm$html$Html$Attributes$style, 'display', 'flex'),
 					A2($elm$html$Html$Attributes$style, 'align-items', 'flex-end'),
@@ -22782,6 +22848,7 @@ var $author$project$View$Timer$viewBottomSheet = function (config) {
 					$elm$html$Html$div,
 					_List_fromArray(
 						[
+							$elm$html$Html$Attributes$class('tb-timer-sheet'),
 							A2($elm$html$Html$Attributes$style, 'width', 'min(100%, 420px)'),
 							A2($elm$html$Html$Attributes$style, 'max-height', 'min(82vh, 560px)'),
 							A2($elm$html$Html$Attributes$style, 'overflow-y', 'auto'),
@@ -23463,22 +23530,29 @@ var $author$project$Main$viewMenuOverlay = function (model) {
 		}
 	}
 };
-var $author$project$Main$viewToast = function (message) {
-	return A2(
-		$mdgriffith$elm_ui$Element$el,
-		_List_fromArray(
-			[
-				$mdgriffith$elm_ui$Element$htmlAttribute(
-				$elm$html$Html$Attributes$id('toast')),
-				$mdgriffith$elm_ui$Element$htmlAttribute(
-				$elm$html$Html$Attributes$class('show')),
-				$mdgriffith$elm_ui$Element$htmlAttribute(
-				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')),
-				$mdgriffith$elm_ui$Element$htmlAttribute(
-				A2($elm$html$Html$Attributes$attribute, 'role', 'status'))
-			]),
-		$mdgriffith$elm_ui$Element$text(message));
-};
+var $author$project$Main$viewToast = F2(
+	function (exiting, message) {
+		return A2(
+			$mdgriffith$elm_ui$Element$el,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$id('toast')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$class(
+						'show' + (exiting ? ' is-leaving' : ''))),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2(
+						$elm$html$Html$Attributes$attribute,
+						'data-motion-state',
+						exiting ? 'exiting' : 'entered')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'role', 'status'))
+				]),
+			$mdgriffith$elm_ui$Element$text(message));
+	});
 var $author$project$Main$view = function (model) {
 	var hasGame = (!_Utils_eq(model.historyReplayGame, $elm$core$Maybe$Nothing)) || ((!_Utils_eq(model.localGame, $elm$core$Maybe$Nothing)) || (!_Utils_eq(model.board, $elm$core$Maybe$Nothing)));
 	return A2(
@@ -23539,7 +23613,7 @@ var $author$project$Main$view = function (model) {
 								var _v1 = model.toast;
 								if (_v1.$ === 'Just') {
 									var message = _v1.a;
-									return $author$project$Main$viewToast(message);
+									return A2($author$project$Main$viewToast, model.toastExiting, message);
 								} else {
 									return $mdgriffith$elm_ui$Element$none;
 								}

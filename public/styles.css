@@ -4265,3 +4265,203 @@ main[data-elm-mode="lobby"] .tb-status-copy,
 main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-status-copy {
   color: #5d4a22 !important;
 }
+
+/* ── Lobby Phase 4 motion (confirmed changes only) ─────────────────────── */
+@keyframes tb-lobby-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tb-lobby-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tb-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tb-toast-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes tb-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main[data-elm-mode="lobby"] .tb-motion-region,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-motion-region,
+main[data-elm-mode="lobby"] .lobby-layout,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .lobby-layout,
+main[data-elm-mode="lobby"] .tb-lobby-content,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-lobby-content {
+  animation: tb-lobby-enter 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+main[data-elm-mode="lobby"] .tb-invite-reveal,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-invite-reveal,
+main[data-elm-mode="lobby"] .tb-saved-game-reveal,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-saved-game-reveal,
+main[data-elm-mode="lobby"] .tb-board-card-reveal,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-board-card-reveal,
+main[data-elm-mode="lobby"] .tb-board-state-reveal,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-board-state-reveal {
+  animation: tb-lobby-reveal 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+main[data-elm-mode="lobby"] .tb-segment-btn,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-segment-btn {
+  transition:
+    background 220ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    transform 180ms ease;
+}
+
+main[data-elm-mode="lobby"] .tb-segment-btn:active,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-segment-btn:active {
+  transform: scale(0.985);
+}
+
+main[data-elm-mode="lobby"] .tb-board-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-board-card {
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+
+main[data-elm-mode="lobby"] .tb-board-state-reveal,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-board-state-reveal {
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 180ms ease;
+}
+
+main[data-elm-mode="lobby"] .tb-button,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-button {
+  transition:
+    background 200ms ease,
+    color 180ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+main[data-elm-mode="lobby"] .tb-timer-sheet-overlay,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-timer-sheet-overlay,
+main[data-elm-mode="lobby"] .dialog-overlay,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .dialog-overlay {
+  animation: tb-lobby-reveal 200ms ease-out both;
+}
+
+main[data-elm-mode="lobby"] .tb-timer-sheet,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-timer-sheet,
+main[data-elm-mode="lobby"] .dialog-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .dialog-card {
+  animation: tb-sheet-enter 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+main[data-elm-mode="lobby"] #toast,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] #toast {
+  left: 12px;
+  right: 12px;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  transform: none;
+  opacity: 1;
+  transition: none;
+  animation: tb-toast-enter 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+main[data-elm-mode="lobby"] #toast.is-leaving,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] #toast.is-leaving {
+  animation: tb-toast-exit 200ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main[data-elm-mode="lobby"] .tb-motion-region,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-motion-region,
+  main[data-elm-mode="lobby"] .lobby-layout,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .lobby-layout,
+  main[data-elm-mode="lobby"] .tb-lobby-content,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-lobby-content,
+  main[data-elm-mode="lobby"] .tb-invite-reveal,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-invite-reveal,
+  main[data-elm-mode="lobby"] .tb-saved-game-reveal,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-saved-game-reveal,
+  main[data-elm-mode="lobby"] .tb-board-card-reveal,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-board-card-reveal,
+  main[data-elm-mode="lobby"] .tb-board-state-reveal,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-board-state-reveal,
+  main[data-elm-mode="lobby"] .tb-segment-btn,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-segment-btn,
+  main[data-elm-mode="lobby"] .tb-board-card,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-board-card,
+  main[data-elm-mode="lobby"] .tb-board-state-reveal,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-board-state-reveal,
+  main[data-elm-mode="lobby"] .tb-button,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-button,
+  main[data-elm-mode="lobby"] .tb-timer-sheet-overlay,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-timer-sheet-overlay,
+  main[data-elm-mode="lobby"] .tb-timer-sheet,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-timer-sheet,
+  main[data-elm-mode="lobby"] .dialog-overlay,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .dialog-overlay,
+  main[data-elm-mode="lobby"] .dialog-card,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .dialog-card,
+  main[data-elm-mode="lobby"] #toast,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] #toast,
+  main[data-elm-mode="lobby"] #toast.is-leaving,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] #toast.is-leaving {
+    animation: none !important;
+    transition: none !important;
+    transition-delay: 0ms !important;
+    transform: none !important;
+  }
+
+  main[data-elm-mode="lobby"] .tb-button:hover,
+  main[data-elm-mode="lobby"] .tb-button:active,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-button:hover,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-button:active,
+  main[data-elm-mode="lobby"] .tb-segment-btn:active,
+  main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-segment-btn:active {
+    transform: none !important;
+  }
+}
