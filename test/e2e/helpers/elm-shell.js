@@ -21,7 +21,7 @@ export async function showHomeIfNeeded(page) {
   const nameInput = page.getByRole("textbox", { name: "Your name" });
   if (await isVisible(nameInput)) return;
 
-  const setupTab = page.getByRole("button", { name: "Setup" });
+  const setupTab = page.getByRole("button", { name: "Setup", exact: true });
   if (await isVisible(setupTab)) {
     await setupTab.click();
     if (await isVisible(nameInput)) return;
@@ -46,7 +46,10 @@ export async function showBoardsIfNeeded(page) {
   const refreshButton = page.locator("#refreshBoards");
   if (await isVisible(refreshButton)) return;
 
-  const boardsButton = page.getByRole("button", { name: "Boards" });
+  const boardsButton = page.getByRole("button", {
+    name: "Boards",
+    exact: true,
+  });
   if (await isVisible(boardsButton)) {
     await boardsButton.click();
     if (await isVisible(refreshButton)) return;

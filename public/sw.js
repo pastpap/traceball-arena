@@ -1,11 +1,10 @@
-const CACHE_NAME = "traceball-arena-v50";
+const CACHE_NAME = "traceball-arena-v51";
 const APP_SHELL = [
   "/",
   "/elm.html",
   "/elm.js",
-  "/index.html",
   "/styles.css",
-  "/app.js",
+  "/elm-runtime.js",
   "/history.js",
   "/icon.svg",
   "/manifest.webmanifest",

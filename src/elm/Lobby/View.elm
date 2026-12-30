@@ -71,6 +71,7 @@ gradientTabButton : String -> Bool -> msg -> Element msg
 gradientTabButton label active onPress =
     Input.button
         ([ width fill
+         , height (px 44)
          , paddingXY 0 11
          , Border.rounded 20
          , Font.bold
@@ -362,20 +363,26 @@ viewLocalLobbyContent config =
 
             Nothing ->
                 none
-        , Input.text
-            formFieldAttrs
-            { onChange = config.onBlueName
-            , text = config.localBlueName
-            , placeholder = Just (Input.placeholder formPlaceholderAttrs (text "Blue"))
-            , label = Input.labelHidden "Blue"
-            }
-        , Input.text
-            formFieldAttrs
-            { onChange = config.onRedName
-            , text = config.localRedName
-            , placeholder = Just (Input.placeholder formPlaceholderAttrs (text "Red"))
-            , label = Input.labelHidden "Red"
-            }
+        , column [ width fill, spacing 6 ]
+            [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Blue player name")
+            , Input.text
+                formFieldAttrs
+                { onChange = config.onBlueName
+                , text = config.localBlueName
+                , placeholder = Just (Input.placeholder formPlaceholderAttrs (text "Blue"))
+                , label = Input.labelHidden "Blue player name"
+                }
+            ]
+        , column [ width fill, spacing 6 ]
+            [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Red player name")
+            , Input.text
+                formFieldAttrs
+                { onChange = config.onRedName
+                , text = config.localRedName
+                , placeholder = Just (Input.placeholder formPlaceholderAttrs (text "Red"))
+                , label = Input.labelHidden "Red player name"
+                }
+            ]
         , column [ width fill, spacing 6 ]
             [ el [ Font.size 13, Font.bold, htmlAttribute (Html.Attributes.class "tb-field-label") ] (text "Move timer")
             , el [ width fill, htmlAttribute (Html.Attributes.class "tb-timer-control") ] config.timerControl

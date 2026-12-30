@@ -49,7 +49,7 @@ viewBoardListSection actions listState boardList =
         , padding 12
         , spacing 8
         ]
-        [ row [ width fill ]
+        [ row [ width fill, htmlAttribute (Html.Attributes.class "tb-board-list-header") ]
             [ el [ Font.bold, Font.size 14, Font.color (rgb255 140 200 140), htmlAttribute (Html.Attributes.class "tb-board-list-title") ] (text "Live boards")
             , el [ alignRight ]
                 (Input.button
@@ -61,6 +61,7 @@ viewBoardListSection actions listState boardList =
                     , Font.bold
                     , padding 0
                     , htmlAttribute (Html.Attributes.id "refreshBoards")
+                    , htmlAttribute (Html.Attributes.attribute "aria-label" "Refresh live boards")
                     ]
                     { onPress = Just actions.onRefresh
                     , label = el [ centerX, centerY ] (text "↻")
@@ -69,7 +70,14 @@ viewBoardListSection actions listState boardList =
             ]
         , case boardListBanner listState hasRows of
             Just ( className, message ) ->
-                el [ Font.size 13, htmlAttribute (Html.Attributes.class className) ] (text message)
+                el
+                    [ Font.size 13
+                    , htmlAttribute (Html.Attributes.class className)
+                    , htmlAttribute (Html.Attributes.attribute "role" "status")
+                    , htmlAttribute (Html.Attributes.attribute "aria-live" "polite")
+                    , htmlAttribute (Html.Attributes.attribute "aria-atomic" "true")
+                    ]
+                    (text message)
 
             Nothing ->
                 none

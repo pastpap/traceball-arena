@@ -1,6 +1,6 @@
 module View.Layout exposing (DesktopAppConfig, viewDesktopApp, MainTabsConfig, MobileAppConfig, viewMainTabs, viewMobileApp)
 
-import Element exposing (Element, centerX, column, el, fill, padding, paddingXY, row, spacing, text, width)
+import Element exposing (Element, centerX, column, el, fill, height, padding, paddingXY, px, row, spacing, text, width)
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
@@ -35,6 +35,7 @@ gradientTabButton : String -> Bool -> msg -> Element msg
 gradientTabButton label active onPress =
     Input.button
         ([ width fill
+         , height (px 44)
          , paddingXY 0 11
          , Border.rounded 20
          , Font.bold

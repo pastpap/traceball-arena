@@ -16219,7 +16219,9 @@ var $author$project$Boards$View$viewBoardListSection = F3(
 					$mdgriffith$elm_ui$Element$row,
 					_List_fromArray(
 						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
+							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+							$mdgriffith$elm_ui$Element$htmlAttribute(
+							$elm$html$Html$Attributes$class('tb-board-list-header'))
 						]),
 					_List_fromArray(
 						[
@@ -16254,7 +16256,9 @@ var $author$project$Boards$View$viewBoardListSection = F3(
 										$mdgriffith$elm_ui$Element$Font$bold,
 										$mdgriffith$elm_ui$Element$padding(0),
 										$mdgriffith$elm_ui$Element$htmlAttribute(
-										$elm$html$Html$Attributes$id('refreshBoards'))
+										$elm$html$Html$Attributes$id('refreshBoards')),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Refresh live boards'))
 									]),
 								{
 									label: A2(
@@ -16277,7 +16281,13 @@ var $author$project$Boards$View$viewBoardListSection = F3(
 								[
 									$mdgriffith$elm_ui$Element$Font$size(13),
 									$mdgriffith$elm_ui$Element$htmlAttribute(
-									$elm$html$Html$Attributes$class(className))
+									$elm$html$Html$Attributes$class(className)),
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									A2($elm$html$Html$Attributes$attribute, 'role', 'status')),
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')),
+									$mdgriffith$elm_ui$Element$htmlAttribute(
+									A2($elm$html$Html$Attributes$attribute, 'aria-atomic', 'true'))
 								]),
 							$mdgriffith$elm_ui$Element$text(message));
 					} else {
@@ -20185,6 +20195,8 @@ var $author$project$Lobby$View$gradientTabButton = F3(
 			_List_fromArray(
 				[
 					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					$mdgriffith$elm_ui$Element$height(
+					$mdgriffith$elm_ui$Element$px(44)),
 					A2($mdgriffith$elm_ui$Element$paddingXY, 0, 11),
 					$mdgriffith$elm_ui$Element$Border$rounded(20),
 					$mdgriffith$elm_ui$Element$Font$bold,
@@ -21452,31 +21464,71 @@ var $author$project$Lobby$View$viewLocalLobbyContent = function (config) {
 				}
 			}(),
 				A2(
-				$mdgriffith$elm_ui$Element$Input$text,
-				$author$project$Lobby$View$formFieldAttrs,
-				{
-					label: $mdgriffith$elm_ui$Element$Input$labelHidden('Blue'),
-					onChange: config.onBlueName,
-					placeholder: $elm$core$Maybe$Just(
+				$mdgriffith$elm_ui$Element$column,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$spacing(6)
+					]),
+				_List_fromArray(
+					[
 						A2(
-							$mdgriffith$elm_ui$Element$Input$placeholder,
-							$author$project$Lobby$View$formPlaceholderAttrs,
-							$mdgriffith$elm_ui$Element$text('Blue'))),
-					text: config.localBlueName
-				}),
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$size(13),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								$elm$html$Html$Attributes$class('tb-field-label'))
+							]),
+						$mdgriffith$elm_ui$Element$text('Blue player name')),
+						A2(
+						$mdgriffith$elm_ui$Element$Input$text,
+						$author$project$Lobby$View$formFieldAttrs,
+						{
+							label: $mdgriffith$elm_ui$Element$Input$labelHidden('Blue player name'),
+							onChange: config.onBlueName,
+							placeholder: $elm$core$Maybe$Just(
+								A2(
+									$mdgriffith$elm_ui$Element$Input$placeholder,
+									$author$project$Lobby$View$formPlaceholderAttrs,
+									$mdgriffith$elm_ui$Element$text('Blue'))),
+							text: config.localBlueName
+						})
+					])),
 				A2(
-				$mdgriffith$elm_ui$Element$Input$text,
-				$author$project$Lobby$View$formFieldAttrs,
-				{
-					label: $mdgriffith$elm_ui$Element$Input$labelHidden('Red'),
-					onChange: config.onRedName,
-					placeholder: $elm$core$Maybe$Just(
+				$mdgriffith$elm_ui$Element$column,
+				_List_fromArray(
+					[
+						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+						$mdgriffith$elm_ui$Element$spacing(6)
+					]),
+				_List_fromArray(
+					[
 						A2(
-							$mdgriffith$elm_ui$Element$Input$placeholder,
-							$author$project$Lobby$View$formPlaceholderAttrs,
-							$mdgriffith$elm_ui$Element$text('Red'))),
-					text: config.localRedName
-				}),
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$size(13),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								$elm$html$Html$Attributes$class('tb-field-label'))
+							]),
+						$mdgriffith$elm_ui$Element$text('Red player name')),
+						A2(
+						$mdgriffith$elm_ui$Element$Input$text,
+						$author$project$Lobby$View$formFieldAttrs,
+						{
+							label: $mdgriffith$elm_ui$Element$Input$labelHidden('Red player name'),
+							onChange: config.onRedName,
+							placeholder: $elm$core$Maybe$Just(
+								A2(
+									$mdgriffith$elm_ui$Element$Input$placeholder,
+									$author$project$Lobby$View$formPlaceholderAttrs,
+									$mdgriffith$elm_ui$Element$text('Red'))),
+							text: config.localRedName
+						})
+					])),
 				A2(
 				$mdgriffith$elm_ui$Element$column,
 				_List_fromArray(
@@ -21578,6 +21630,8 @@ var $author$project$View$Layout$gradientTabButton = F3(
 			_List_fromArray(
 				[
 					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					$mdgriffith$elm_ui$Element$height(
+					$mdgriffith$elm_ui$Element$px(44)),
 					A2($mdgriffith$elm_ui$Element$paddingXY, 0, 11),
 					$mdgriffith$elm_ui$Element$Border$rounded(20),
 					$mdgriffith$elm_ui$Element$Font$bold,
@@ -21682,9 +21736,9 @@ var $author$project$View$Header$viewMobileGame = function (actions) {
 				_List_fromArray(
 					[
 						$mdgriffith$elm_ui$Element$width(
-						$mdgriffith$elm_ui$Element$px(42)),
+						$mdgriffith$elm_ui$Element$px(44)),
 						$mdgriffith$elm_ui$Element$height(
-						$mdgriffith$elm_ui$Element$px(42)),
+						$mdgriffith$elm_ui$Element$px(44)),
 						$mdgriffith$elm_ui$Element$Border$rounded(16),
 						$mdgriffith$elm_ui$Element$Border$width(1),
 						$mdgriffith$elm_ui$Element$Border$color(
@@ -21727,9 +21781,9 @@ var $author$project$View$Header$viewMobileGame = function (actions) {
 				_List_fromArray(
 					[
 						$mdgriffith$elm_ui$Element$width(
-						$mdgriffith$elm_ui$Element$px(42)),
+						$mdgriffith$elm_ui$Element$px(44)),
 						$mdgriffith$elm_ui$Element$height(
-						$mdgriffith$elm_ui$Element$px(42)),
+						$mdgriffith$elm_ui$Element$px(44)),
 						$mdgriffith$elm_ui$Element$Border$rounded(16),
 						$mdgriffith$elm_ui$Element$Border$width(1),
 						$mdgriffith$elm_ui$Element$Border$color(
@@ -21812,9 +21866,9 @@ var $author$project$View$Header$viewMobileLobby = function (actions) {
 					_List_fromArray(
 						[
 							$mdgriffith$elm_ui$Element$width(
-							$mdgriffith$elm_ui$Element$px(42)),
+							$mdgriffith$elm_ui$Element$px(44)),
 							$mdgriffith$elm_ui$Element$height(
-							$mdgriffith$elm_ui$Element$px(42)),
+							$mdgriffith$elm_ui$Element$px(44)),
 							$mdgriffith$elm_ui$Element$Border$rounded(16),
 							$mdgriffith$elm_ui$Element$Border$width(1),
 							$mdgriffith$elm_ui$Element$Font$size(20),

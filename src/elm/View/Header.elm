@@ -30,8 +30,8 @@ viewMobileGame actions =
         , Font.color (rgb255 244 255 246)
         ]
         [ Input.button
-            [ width (px 42)
-            , height (px 42)
+            [ width (px 44)
+            , height (px 44)
             , Border.rounded 16
             , Border.width 1
             , Border.color (rgb255 64 88 69)
@@ -44,8 +44,8 @@ viewMobileGame actions =
             }
         , el [ width fill, centerX, Font.size 16, Font.bold, Font.color (rgb255 244 255 246) ] (text "Game")
         , Input.button
-            [ width (px 42)
-            , height (px 42)
+            [ width (px 44)
+            , height (px 44)
             , Border.rounded 16
             , Border.width 1
             , Border.color (rgb255 64 88 69)
@@ -76,8 +76,8 @@ viewMobileLobby actions =
             ]
         , el [ alignRight ] <|
             Input.button
-                [ width (px 42)
-                , height (px 42)
+                [ width (px 44)
+                , height (px 44)
                 , Border.rounded 16
                 , Border.width 1
                 , Font.size 20
