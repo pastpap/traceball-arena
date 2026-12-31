@@ -5,6 +5,20 @@ const checkStaticSource = readFileSync("scripts/check-static.js", "utf8");
 const mainSource = readFileSync("src/elm/Main.elm", "utf8");
 
 describe("Elm modularization static guard", () => {
+  it("preserves Play Phase 4 motion, focus, replay, and live-status hooks", () => {
+    const screenSource = readFileSync("src/elm/Game/Screen.elm", "utf8");
+    const boardSource = readFileSync("src/elm/Board/View.elm", "utf8");
+    const stylesSource = readFileSync("public/styles.css", "utf8");
+
+    expect(screenSource).toContain('data-motion-surface" "play-status');
+    expect(screenSource).toContain('data-motion-surface" "play-replay');
+    expect(screenSource).toContain('data-motion-state" "entered');
+    expect(boardSource).toContain('SE.on "keydown"');
+    expect(stylesSource).toContain("tb-play-chip-change");
+    expect(stylesSource).toContain("tb-play-panel-enter");
+    expect(stylesSource).toContain("prefers-reduced-motion: reduce");
+  });
+
   it("protects Main.elm from growing while the modularization slices run", () => {
     expect(checkStaticSource).toContain("MAX_MAIN_ELM_LINES");
     expect(checkStaticSource).toContain("Main.elm has grown past");
@@ -531,7 +545,6 @@ describe("Elm modularization static guard", () => {
     for (const marker of [
       "viewBoardStageHtml",
       "board-stage",
-      "mobile-hero-board",
       "board-stage-flipped",
       "viewWinnerOverlayHtml",
     ]) {
@@ -842,6 +855,26 @@ describe("Elm modularization static guard", () => {
     expect(adapter).toContain('derivedOwnSeat model board');
     expect(adapter).toContain('model.localPaused');
     expect(adapter).not.toContain('Html.section');
+  });
+
+  it("presents explicit play hierarchy and action feedback states", () => {
+    expect(mainSource).toContain("Your turn —");
+    expect(mainSource).toContain("Opponent turn —");
+    expect(mainSource).toContain("Watching —");
+    expect(mainSource).toContain("Waiting list");
+    expect(mainSource).toContain("Paused by you.");
+    expect(mainSource).toContain("Paused by opponent.");
+    expect(mainSource).toContain("Reconnect window");
+    expect(mainSource).toContain("disconnected — grace ended");
+    expect(mainSource).toContain("pendingPlayAction");
+    expect(mainSource).toContain("FreeDisconnectedSeat");
+
+    const screenSource = readFileSync("src/elm/Game/Screen.elm", "utf8");
+    expect(screenSource).toContain("Join waiting list");
+    expect(screenSource).toContain("Leave waiting list");
+    expect(screenSource).toContain("Make seat available");
+    expect(screenSource).toContain("Continue");
+    expect(screenSource).toContain("Replay");
   });
 
   it("shares root-owned header status and config between renderers", () => {

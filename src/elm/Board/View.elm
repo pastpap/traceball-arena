@@ -6,6 +6,7 @@ import Html.Attributes as HA
 import Svg as S
 import Svg.Attributes as SA
 import Svg.Events as SE
+import Json.Decode as Decode
 
 
 
@@ -550,15 +551,35 @@ viewLegalTarget : (Point -> msg) -> String -> Point -> S.Svg msg
 viewLegalTarget onMove color pt =
     S.g
         [ SE.onClick (onMove pt)
+        , SE.on "keydown"
+            (Decode.field "key" Decode.string
+                |> Decode.andThen
+                    (\key ->
+                        if key == "Enter" || key == " " then
+                            Decode.succeed (onMove pt)
+
+                        else
+                            Decode.fail "Not an activation key"
+                    )
+            )
         , SA.style "cursor:pointer"
+        , SA.class "elm-legal-target elm-legal-own-turn"
+        , HA.attribute "role" "button"
+        , HA.attribute "tabindex" "0"
+        , HA.attribute "aria-label" ("Move to " ++ String.fromInt pt.x ++ ", " ++ String.fromInt pt.y)
         , HA.attribute "data-elm-legal-context" "own-turn"
         , HA.attribute "data-elm-legal-move" (pk pt)
         ]
         [ S.circle
             [ SA.cx (sx pt.x)
             , SA.cy (sy pt.y)
-            , SA.r "24"
+            -- Maximum non-overlapping halo at the 320px release width:
+            -- board scale is about 302 / 720, and the nearest vertical
+            -- coordinate spacing is 67 SVG units, so r=33 is the largest
+            -- practical halo that touches but does not overlap neighbors.
+            , SA.r "33"
             , SA.fill "transparent"
+            , SA.pointerEvents "all"
             ]
             []
         , S.circle

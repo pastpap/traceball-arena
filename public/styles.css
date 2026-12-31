@@ -1055,8 +1055,12 @@ li {
 .winner-card {
   position: relative;
   width: min(90%, 392px);
-  max-height: min(56%, 390px);
+  max-height: min(62vh, 390px);
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.8vh, 14px);
   padding: clamp(22px, 5vw, 38px);
   box-sizing: border-box;
   overflow: hidden auto;
@@ -1102,18 +1106,24 @@ li {
   transform: translateY(-1px);
 }
 .winner-name {
-  margin-top: 8px;
-  font-size: clamp(2rem, 7vw, 4.15rem);
+  margin-top: 0;
+  font-size: clamp(1.6rem, 5.5vw, 3.25rem);
   font-weight: 1000;
   letter-spacing: -0.07em;
-  line-height: 0.95;
+  line-height: 1.04;
   max-width: 100%;
+  max-height: calc(3 * 1.04em);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   white-space: normal;
+  text-wrap: balance;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 .winner-new-round {
-  margin-top: 20px;
+  margin-top: 8px;
   min-width: min(100%, 210px);
   padding: 0.88rem 1.2rem;
   border: 0;
@@ -2131,25 +2141,6 @@ li {
   .board-stage {
     padding: 7px;
     border-radius: 20px;
-    transition:
-      transform 180ms ease,
-      width 180ms ease,
-      margin 180ms ease,
-      box-shadow 180ms ease;
-  }
-  .mobile-hero-board {
-    transform-origin: center center;
-    will-change: transform, box-shadow;
-  }
-  .mobile-hero-board.mobile-hero-board-active {
-    width: calc(100vw - 12px);
-    max-width: calc(100vw - 12px);
-    margin-left: calc(50% - 50vw + 6px);
-    margin-right: calc(50% - 50vw + 6px);
-    transform: scale(1.02);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 24px 48px rgba(0, 0, 0, 0.28);
   }
   #board {
     border-radius: 14px;
@@ -2169,9 +2160,10 @@ li {
     opacity: 0.35;
   }
   .winner-overlay-mobile .winner-card {
-    width: min(88%, 270px);
-    max-height: none;
-    padding: 16px 18px;
+    width: min(90%, 286px);
+    max-height: min(78vh, 320px);
+    gap: 6px;
+    padding: 15px 16px;
     border-radius: 22px;
     box-shadow:
       0 14px 28px rgba(0, 0, 0, 0.3),
@@ -2182,9 +2174,11 @@ li {
     letter-spacing: 0.14em;
   }
   .winner-overlay-mobile .winner-name {
-    margin-top: 6px;
-    font-size: clamp(1.55rem, 9vw, 2.2rem);
-    line-height: 0.92;
+    margin-top: 0;
+    font-size: clamp(1.25rem, 7.2vw, 1.95rem);
+    line-height: 1.08;
+    max-height: calc(4 * 1.08em);
+    -webkit-line-clamp: 4;
   }
   .elm-timer-display {
     margin-bottom: 6px;
@@ -3982,14 +3976,21 @@ main[data-elm-mode="playing"][data-elm-lobby-open="true"] .empty-boards {
 .tb-mobile-lobby-header {
   border-color: var(--lobby-hairline) !important;
   background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--lobby-ink) !important;
 }
 
 .tb-mobile-lobby-title {
   color: var(--lobby-ink) !important;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  width: auto !important;
+  min-width: max-content;
+  overflow: visible;
+  text-overflow: clip;
   white-space: nowrap;
+}
+
+.tb-mobile-lobby-title > * {
+  width: auto !important;
+  min-width: max-content;
 }
 
 .tb-mobile-lobby-menu-btn {
@@ -4001,10 +4002,11 @@ main[data-elm-mode="playing"][data-elm-lobby-open="true"] .empty-boards {
 .tb-mobile-open-game-strip {
   border-color: var(--lobby-hairline) !important;
   background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--lobby-ink) !important;
 }
 
 .tb-mobile-open-game-copy {
-  color: var(--lobby-ink-muted) !important;
+  color: var(--lobby-ink) !important;
 }
 
 .tb-mobile-open-game-btn {
@@ -4401,6 +4403,17 @@ main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-timer-change {
   color: #005aa8 !important;
 }
 
+main[data-elm-mode="lobby"] .tb-timer-caption,
+main[data-elm-mode="lobby"] .tb-timer-value,
+main[data-elm-mode="lobby"] .tb-timer-change,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-timer-caption,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-timer-value,
+main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-timer-change {
+  white-space: nowrap !important;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 main[data-elm-mode="lobby"] .tb-status-title,
 main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-status-title {
   color: #7a5200 !important;
@@ -4608,5 +4621,1078 @@ main[data-elm-mode="playing"][data-elm-lobby-open="true"] #toast.is-leaving {
   main[data-elm-mode="lobby"] .tb-segment-btn:active,
   main[data-elm-mode="playing"][data-elm-lobby-open="true"] .tb-segment-btn:active {
     transform: none !important;
+  }
+}
+
+/* ── Play board visual phase 1 (scoped to active game mode) ─────────────── */
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] {
+  --play-surface: rgba(6, 25, 16, 0.9);
+  --play-surface-strong: rgba(4, 17, 11, 0.96);
+  --play-line: rgba(168, 214, 188, 0.22);
+  --play-ink: #eaf5ee;
+  --play-ink-muted: #b6d0bf;
+  --play-accent: #38a0ff;
+  --play-accent-warn: #ff6b60;
+  --play-focus: rgba(56, 160, 255, 0.58);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-layout {
+  grid-template-columns: minmax(0, 700px) minmax(250px, 320px);
+  gap: 12px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card {
+  width: min(100%, 700px);
+  padding: clamp(8px, 1.2vw, 12px);
+  border-color: var(--play-line);
+  background: linear-gradient(180deg, var(--play-surface), var(--play-surface-strong));
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-meta {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-status-badge {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--play-ink-muted);
+  font-size: 0.82rem;
+  font-weight: 720;
+  line-height: 1.2;
+  text-align: center;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card.has-disconnected-seat .elm-play-status-badge {
+  border-color: rgba(255, 181, 84, 0.4);
+  background: rgba(255, 181, 84, 0.14);
+  color: #ffe6bf;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card .elm-timer-display {
+  margin-bottom: 0;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator {
+  margin-bottom: 0;
+  border-color: rgba(56, 160, 255, 0.34);
+  background: rgba(56, 160, 255, 0.14);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator.red {
+  border-color: rgba(255, 107, 96, 0.35);
+  background: rgba(255, 107, 96, 0.16);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card .board-stage {
+  width: calc(var(--board-fit-width) + 10px);
+  padding: 6px;
+  border-radius: 20px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(56, 160, 255, 0.09), transparent 44%),
+    linear-gradient(180deg, rgba(0, 13, 6, 0.88), rgba(0, 0, 0, 0.45));
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card .board-replay {
+  margin-top: 8px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-match-aside .card {
+  border-color: var(--play-line);
+  background: linear-gradient(180deg, rgba(8, 29, 18, 0.92), rgba(4, 16, 11, 0.96));
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-match-aside #status {
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--play-ink);
+  font-size: 0.9rem;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-actions,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-panel-actions {
+  gap: 8px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-icon,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-panel-actions button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-continue {
+  min-height: 44px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(6, 28, 16, 0.9), rgba(4, 17, 11, 0.95));
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card .elm-mobile-status-banner {
+  min-height: 44px;
+  display: grid;
+  align-content: center;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip {
+  min-height: 28px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card button {
+  min-height: 44px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card [role="button"],
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card [role="button"] {
+  min-height: 44px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] button:focus-visible,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] [role="button"]:focus-visible {
+  outline: 3px solid var(--play-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1024px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-layout {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card {
+    border-radius: 18px;
+    padding: 8px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .board-stage {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    margin-left: calc(50% - 50vw + 12px);
+    margin-right: calc(50% - 50vw + 12px);
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-board-turn-chip {
+    width: clamp(30px, 8.5vw, 42px);
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-board-turn-clock {
+    min-width: 58px;
+    min-height: 33px;
+  }
+}
+
+@media (max-width: 420px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    padding: 10px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card *,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-match-aside *,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ── Play board visual phase 2: state hierarchy and action feedback ───────── */
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-status-badge,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] #status {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-status-badge {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card.is-paused .elm-play-status-badge,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card.is-paused .elm-play-turn-indicator {
+  border-style: double;
+  border-width: 3px;
+  background: rgba(112, 78, 195, 0.16);
+  color: #f2ecff;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-context-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-context-actions button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .seat-actions button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-round-result button {
+  min-height: 44px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] button.is-pending {
+  cursor: wait;
+  opacity: 0.82;
+  border-style: dashed;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner {
+  border-left: 4px solid rgba(56, 160, 255, 0.9);
+  border-right: 4px solid rgba(56, 160, 255, 0.9);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner.is-red-turn {
+  border-left-color: #ff766d;
+  border-right-color: #ff766d;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card.is-paused .elm-mobile-status-banner {
+  border-style: double;
+  border-width: 3px;
+  border-color: #b89cff;
+  background: rgba(112, 78, 195, 0.22);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card.is-round-complete .elm-mobile-status-banner {
+  border-style: solid;
+  border-width: 1px;
+  border-color: rgba(255, 230, 109, 0.72);
+  background: rgba(255, 230, 109, 0.12);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-round-result {
+  border: 1px solid rgba(255, 230, 109, 0.28);
+  border-radius: 16px;
+  background: rgba(255, 230, 109, 0.07);
+  padding: 12px;
+}
+
+/* ── Play board visual phase 3: interaction polish + accessibility ───────── */
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-status-badge.is-warning,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator.is-warning,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner.is-warning {
+  border-color: rgba(255, 230, 109, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 230, 109, 0.34);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-status-badge.is-danger,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator.is-danger,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner.is-danger {
+  border-color: rgba(255, 118, 109, 0.82);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 118, 109, 0.4),
+    0 0 0 2px rgba(255, 118, 109, 0.14);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-timer-display.is-warning,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip.is-warning {
+  border-color: rgba(255, 230, 109, 0.62);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-timer-display.is-danger,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip.is-danger {
+  border-color: rgba(255, 118, 109, 0.8);
+  background: rgba(63, 18, 18, 0.68);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-icon.is-disabled,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn.is-disabled,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-btn.is-disabled,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-controls button.is-disabled {
+  opacity: 0.78;
+  cursor: not-allowed;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.08) 0 5px,
+    rgba(255, 255, 255, 0) 5px 10px
+  );
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] button.is-pending,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn.is-pending {
+  border-style: dashed;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-controls button.is-active,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-btn.is-active {
+  border-color: rgba(141, 255, 174, 0.76);
+  box-shadow: 0 0 0 2px rgba(141, 255, 174, 0.22);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] [data-elm-legal-context="own-turn"] {
+  outline: none;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] [data-elm-legal-context="own-turn"] circle:last-child {
+  transition:
+    stroke-width 130ms ease,
+    filter 130ms ease,
+    opacity 130ms ease;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] [data-elm-legal-context="own-turn"]:active circle:last-child {
+  stroke-width: 4.5;
+  filter: drop-shadow(0 0 10px rgba(255, 230, 109, 0.84));
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] [data-elm-legal-context="own-turn"]:focus-visible circle:last-child {
+  stroke: #ffffff;
+  stroke-width: 4.5;
+  filter: drop-shadow(0 0 12px rgba(56, 160, 255, 0.88));
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-primary-action-btn,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-btn {
+  text-align: center;
+  line-height: 1.15;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-context-actions {
+  margin-top: 12px;
+}
+
+@media (max-width: 420px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card .elm-mobile-status-banner {
+    font-size: 0.9rem;
+    padding: 10px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn {
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 390px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    padding: 9px;
+    gap: 7px;
+  }
+}
+
+@media (max-width: 360px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    padding: 8px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card button,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card button {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 320px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .board-stage {
+    width: calc(100vw - 18px);
+    max-width: calc(100vw - 18px);
+    margin-left: calc(50% - 50vw + 9px);
+    margin-right: calc(50% - 50vw + 9px);
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    border-radius: 16px;
+  }
+}
+
+/* ── Play/Lobby visual harmonization ──────────────────────────────────────
+ * Play chrome uses the exact Lobby token vocabulary. The board stage and SVG
+ * deliberately remain green/dark so the playing field stays visually dominant.
+ */
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] {
+  color-scheme: light;
+  --play-surface: var(--lobby-surface);
+  --play-surface-strong: var(--lobby-surface-strong);
+  --play-line: var(--lobby-hairline);
+  --play-ink: var(--lobby-ink);
+  --play-ink-muted: var(--lobby-ink-muted);
+  --play-accent: var(--lobby-accent);
+  --play-accent-warn: var(--lobby-status-warning);
+  --play-focus: rgba(0, 102, 204, 0.45);
+  color: var(--lobby-ink);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-header,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .hero,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-match-aside .elm-match-panel,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .board-replay,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-card {
+  border: 1px solid var(--lobby-hairline);
+  background: var(--lobby-surface) !important;
+  color: var(--lobby-ink) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.07);
+  backdrop-filter: blur(18px);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-header {
+  padding: 8px 10px !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.07) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-header::after {
+  display: none;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-header-title,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-header-title *,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-card-label,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-card-label *,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-replay-title,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-replay-title *,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-replay-copy,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-replay-copy *,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-heading-title,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-subtitle {
+  color: var(--lobby-ink) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-card-label,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-replay-copy,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-subtitle {
+  color: var(--lobby-ink-muted) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-card-accent,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-card-accent * {
+  color: var(--lobby-accent) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card {
+  padding: 0 !important;
+  border: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+  gap: 10px;
+  padding: 14px !important;
+  border-radius: 18px !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-meta {
+  padding: 2px;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-status-badge,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-timer-display,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel #status {
+  border: 1px solid var(--lobby-hairline) !important;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: var(--lobby-ink) !important;
+  box-shadow: none !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner.is-red-turn {
+  border-color: rgba(255, 59, 48, 0.3) !important;
+  background: rgba(255, 59, 48, 0.08) !important;
+  color: #a3201a !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator:not(.red),
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner:not(.is-red-turn) {
+  border-color: rgba(0, 102, 204, 0.24) !important;
+  background: rgba(0, 102, 204, 0.09) !important;
+  color: #005aa8 !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip * {
+  color: var(--lobby-ink) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip {
+  width: max-content;
+  min-width: 116px;
+  flex: 0 0 auto;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-score-pill {
+  border: 1px solid var(--lobby-hairline) !important;
+  background: var(--lobby-surface-strong) !important;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.05);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-score-name,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-score-name *,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-score-value,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-score-value * {
+  color: var(--lobby-ink) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-header-control,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-controls button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-icon {
+  min-height: 44px;
+  border: 1px solid var(--lobby-hairline) !important;
+  border-radius: 14px !important;
+  background: var(--lobby-surface-strong) !important;
+  color: var(--lobby-ink) !important;
+  box-shadow: none !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-play-header-control *,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-button *,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-controls button *,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-icon * {
+  color: inherit !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-button-primary,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-primary-action-btn {
+  border-color: rgba(0, 91, 181, 0.9) !important;
+  background: var(--lobby-accent) !important;
+  color: var(--lobby-accent-ink) !important;
+  box-shadow: 0 8px 18px rgba(0, 102, 204, 0.24) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-button-secondary,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-segment-btn.is-active {
+  border-color: rgba(0, 102, 204, 0.24) !important;
+  background: rgba(0, 102, 204, 0.09) !important;
+  color: var(--lobby-accent) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-button-destructive {
+  border-color: rgba(198, 40, 40, 0.25) !important;
+  background: rgba(198, 40, 40, 0.08) !important;
+  color: var(--lobby-status-error) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-button:disabled,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .tb-segment-btn:disabled {
+  opacity: 0.52;
+  background-image: none !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-card {
+  background: var(--lobby-surface-strong) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-kicker,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-card h2,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-card p,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-kicker,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-name {
+  color: var(--lobby-ink) !important;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-progress {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-progress-fill,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card [style*="background-color: rgb(24, 221, 79)"] {
+  background: var(--lobby-accent) !important;
+}
+
+@media (max-width: 640px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card {
+    padding: 10px;
+    background: var(--lobby-surface) !important;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    padding: 12px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] [data-elm-legal-context="own-turn"] circle:last-child {
+    transition: none !important;
+    filter: none !important;
+  }
+}
+
+/* ── Play board visual phase 5: Lobby Apple-like finish pass ─────────────── */
+/*
+ * Component mapping:
+ * - Lobby tb-surface/tb-lobby-card  -> play board-card / mobile-card
+ * - Lobby tb-segmented/tb-segment-btn -> replay segmented-looking controls
+ * - Lobby tb-button/tb-button-*      -> match, pause, winner, replay actions
+ * - Lobby chips/badges                -> status, turn, timer, score pills
+ * - Lobby --lobby-hairline/ink/radii -> play board tokens below
+ */
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] {
+  --play-line: var(--lobby-hairline);
+  --play-ink: var(--lobby-ink);
+  --play-ink-muted: var(--lobby-ink-muted);
+  --play-accent: var(--lobby-accent);
+  --play-accent-warn: var(--lobby-status-warning);
+  --play-focus: rgba(0, 102, 204, 0.58);
+  --play-radius-card: 20px;
+  --play-radius-control: 14px;
+  --play-space-1: 8px;
+  --play-space-2: 12px;
+  --play-space-3: 16px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .board-replay,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-card {
+  border-radius: var(--play-radius-card);
+  border-color: var(--play-line);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.07);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-status-badge,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-timer-display,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-board-badge,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-board-turn-clock,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-board-turn-chip {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, ui-sans-serif,
+    system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-status-badge,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner {
+  border-radius: 999px;
+  font-size: 0.88rem;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner {
+  border-left-width: 1px;
+  border-right-width: 1px;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-icon,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-primary-action-btn,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-btn,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-controls button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-actions button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-panel-actions button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-close,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-new-round,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-continue {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--play-radius-control);
+  transition:
+    background 200ms ease,
+    color 180ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn:active,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-primary-action-btn:active,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-btn:active,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-controls button:active,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-icon:active {
+  transform: scale(0.985);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-round-result,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-disconnected-seat,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel #status {
+  border-radius: var(--play-radius-control);
+  overflow-wrap: anywhere;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-card,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-card {
+  border: 1px solid var(--lobby-hairline);
+  background: var(--lobby-surface-strong);
+  color: var(--lobby-ink);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-kicker,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-kicker {
+  color: var(--lobby-ink-muted);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-name,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-card h2 {
+  color: var(--lobby-ink);
+  text-wrap: balance;
+}
+
+@media (max-width: 420px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    border-radius: 18px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-primary-action-btn,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card {
+    border-radius: 16px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card button,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-board-card *,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel *,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card *,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .board-replay *,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-card *,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-card * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn:active,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-primary-action-btn:active,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-btn:active,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-controls button:active,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-icon:active {
+    transform: none !important;
+  }
+}
+
+/* ── Play board visual phase 4: final motion, accessibility, and release polish ─ */
+@keyframes tb-play-chip-change {
+  0% {
+    opacity: 0.72;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tb-play-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  [data-motion-surface="play-status"][data-motion-state="confirmed"],
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  [data-motion-surface="play-turn"][data-motion-state="confirmed"] {
+  animation: tb-play-chip-change 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  [data-motion-surface="play-replay"] {
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  [data-motion-surface="play-replay"][data-motion-state="replay"] {
+  border-color: rgba(141, 255, 174, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(141, 255, 174, 0.12);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .replay-progress-fill {
+  transition: width 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  .pause-overlay,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  .pause-card[data-motion-state="entered"],
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  .winner-overlay[data-motion-state="entered"],
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  .winner-card {
+  animation: tb-play-panel-enter 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] [role="button"] {
+  scroll-margin:
+    calc(var(--safe-top) + 12px)
+    calc(var(--safe-right) + 8px)
+    calc(var(--safe-bottom) + 12px)
+    calc(var(--safe-left) + 8px);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  button:focus-visible,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  [role="button"]:focus-visible {
+  outline: 3px solid #a9d8ff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(56, 160, 255, 0.28);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  button[aria-busy="true"] {
+  cursor: wait;
+  border-style: dashed;
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  .winner-close,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  .winner-new-round,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  .pause-actions button,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+  .pause-panel-actions button {
+  min-height: 44px;
+}
+
+@media (max-width: 360px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .elm-mobile-top-card,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .elm-mobile-replay-card {
+    padding-inline:
+      max(8px, var(--safe-left))
+      max(8px, var(--safe-right));
+  }
+}
+
+@media (max-width: 320px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .elm-mobile-action-btn,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .elm-mobile-primary-action-btn,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .elm-mobile-replay-btn,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .replay-controls button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    [data-motion-surface="play-status"],
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    [data-motion-surface="play-turn"],
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    [data-motion-surface="play-replay"],
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .pause-overlay,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .pause-card,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .winner-overlay,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .winner-card,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"]
+    .replay-progress-fill {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ── Small-screen iOS ergonomics pass ───────────────────────────────────── */
+@media (max-width: 640px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] {
+    min-height: 100dvh;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"].shell {
+    width: 100%;
+    max-width: 100%;
+    padding:
+      calc(8px + var(--safe-top))
+      max(8px, var(--safe-right))
+      calc(10px + var(--safe-bottom))
+      max(8px, var(--safe-left));
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .hero {
+    margin-left: max(0px, env(safe-area-inset-left, 0px));
+    margin-right: max(0px, env(safe-area-inset-right, 0px));
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-layout {
+    gap: 8px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    width: 100%;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card {
+    gap: 8px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner {
+    min-height: 44px;
+    padding:
+      9px
+      max(10px, calc(var(--safe-right) + 4px))
+      9px
+      max(10px, calc(var(--safe-left) + 4px));
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-timer-chip {
+    min-height: 32px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-action-btn,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-primary-action-btn,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-btn {
+    min-height: 44px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card {
+    margin-bottom: 0;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card [role="button"] {
+    min-height: 46px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .board-stage {
+    width:
+      calc(
+        100vw -
+        16px -
+        max(var(--safe-left), var(--safe-right))
+      );
+    max-width:
+      calc(
+        100vw -
+        16px -
+        max(var(--safe-left), var(--safe-right))
+      );
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-overlay,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-overlay {
+    padding:
+      max(12px, var(--safe-top))
+      max(12px, calc(var(--safe-right) + 4px))
+      max(12px, calc(var(--safe-bottom) + 4px))
+      max(12px, calc(var(--safe-left) + 4px));
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-panel {
+    padding:
+      14px
+      max(14px, calc(var(--safe-right) + 6px))
+      calc(16px + var(--safe-bottom))
+      max(14px, calc(var(--safe-left) + 6px));
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .pause-panel-actions button,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-continue,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .winner-new-round {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 390px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    gap: 7px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card {
+    padding:
+      9px
+      max(8px, var(--safe-right))
+      9px
+      max(8px, var(--safe-left));
+  }
+}
+
+@media (max-width: 360px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-top-card,
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card {
+    border-radius: 16px;
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-replay-card [role="button"] {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 320px) {
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"].shell {
+    padding-left: max(6px, var(--safe-left));
+    padding-right: max(6px, var(--safe-right));
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-card {
+    padding-inline: max(6px, var(--safe-left)) max(6px, var(--safe-right));
+  }
+
+  main[data-elm-mode="playing"][data-elm-lobby-open="false"] .board-stage {
+    width:
+      calc(
+        100vw -
+        12px -
+        max(var(--safe-left), var(--safe-right))
+      );
+    max-width:
+      calc(
+        100vw -
+        12px -
+        max(var(--safe-left), var(--safe-right))
+      );
   }
 }

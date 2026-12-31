@@ -86,6 +86,8 @@ type alias Model =
     , turnHopSerial : Int
     , createPending : Bool
     , watchPending : Bool
+    , pendingPlayAction : Maybe String
+    , waitingListMember : Bool
     , boardActionPending : Maybe PendingBoardAction
     , boardListLoading : Bool
     , boardListError : Maybe String
@@ -122,6 +124,7 @@ type Msg
     | ClaimSeat String
     | JoinWaitingList
     | LeaveWaitingList
+    | FreeDisconnectedSeat String
     | LeaveSeat
     | ResumeOnlinePause
     | ClickLegalMove Point
@@ -251,6 +254,8 @@ init flags =
             , turnHopSerial = 0
             , createPending = False
             , watchPending = False
+            , pendingPlayAction = Nothing
+            , waitingListMember = False
             , boardActionPending = Nothing
             , boardListLoading = True
             , boardListError = Nothing
@@ -389,6 +394,7 @@ applyIncoming incoming model =
                     , lastOnlineTurn = nextTurn
                     , watchPending = False
                     , createPending = False
+                    , pendingPlayAction = Nothing
                     , turnHopSerial =
                         if turnChanged then
                             model.turnHopSerial + 1
@@ -526,11 +532,19 @@ update msg model =
                             )
 
                         WaitingListJoined ->
-                            ( { model | error = Nothing }, Cmd.none )
+                                            ( { model
+                                                | error = Nothing
+                                                , waitingListMember = True
+                                                , pendingPlayAction = Nothing
+                                              }
+                                            , Cmd.none
+                                            )
 
                         WaitingListLeft ->
                             ( { model
                                 | error = Nothing
+                                                , waitingListMember = False
+                                                , pendingPlayAction = Nothing
                                 , toast = Just "You left the waiting list."
                                 , toastExpiresAtMs = Just (model.currentTimeMs + 2200)
                                 , toastExiting = False
@@ -771,7 +785,7 @@ update msg model =
             ( { nextModel | error = Nothing }, Cmd.none )
 
         PauseOnlineGame ->
-            ( model
+            ( { model | pendingPlayAction = Just "pause" }
             , outgoingClientCommand Commands.pauseCommand
             )
 
@@ -787,7 +801,7 @@ update msg model =
                     else
                         seatId
             in
-            ( model
+            ( { model | pendingPlayAction = Just ("claim-" ++ normalizeSeatId seatId) }
             , outgoingClientCommand
                 (Encode.object
                     [ ( "type", Encode.string "claimSeat" )
@@ -800,7 +814,7 @@ update msg model =
             )
 
         JoinWaitingList ->
-            ( model
+            ( { model | pendingPlayAction = Just "join-waiting" }
             , outgoingClientCommand
                 (Encode.object
                     [ ( "type", Encode.string "joinWaitingList" )
@@ -812,7 +826,7 @@ update msg model =
             )
 
         LeaveWaitingList ->
-            ( model
+            ( { model | pendingPlayAction = Just "leave-waiting" }
             , outgoingClientCommand
                 (Encode.object
                     [ ( "type", Encode.string "leaveWaitingList" )
@@ -822,13 +836,31 @@ update msg model =
                 )
             )
 
+        FreeDisconnectedSeat seatId ->
+            ( { model | pendingPlayAction = Just "free-seat" }
+            , outgoingClientCommand
+                (Encode.object
+                    [ ( "type", Encode.string "freeSeat" )
+                    , ( "seatId"
+                      , Encode.string
+                            (if normalizeSeatId seatId == "blue" then
+                                "p1"
+
+                             else
+                                "p2"
+                            )
+                      )
+                    ]
+                )
+            )
+
         LeaveSeat ->
-            ( { model | joinedSeat = Nothing }
+            ( { model | joinedSeat = Nothing, pendingPlayAction = Just "leave" }
             , outgoingClientCommand (Encode.object [ ( "type", Encode.string "leave" ) ])
             )
 
         ResumeOnlinePause ->
-            ( model
+            ( { model | pendingPlayAction = Just "resume" }
             , outgoingClientCommand Commands.resumeCommand
             )
 
@@ -891,7 +923,7 @@ update msg model =
                     )
 
                 Nothing ->
-                    ( model
+                    ( { model | pendingPlayAction = Just "continue" }
                     , outgoingClientCommand (Encode.object [ ( "type", Encode.string "reset" ) ])
                     )
 
@@ -1450,7 +1482,11 @@ heroStatusFor model =
                         "You are " ++ turnColorLabel seatId
 
                     Nothing ->
-                        "Watching"
+                        if model.waitingListMember then
+                            "Waiting list"
+
+                        else
+                            "Watching"
             , roleClass = ownSeat |> Maybe.map normalizeSeatId |> Maybe.withDefault ""
             , turnText =
                 if String.isEmpty turn then
@@ -1576,7 +1612,12 @@ viewLocalGameHtml model lg =
         , showJoinBlue = False
         , showJoinRed = False
         , showSeatActions = False
+        , waitingListMember = False
+        , pendingPlayAction = model.pendingPlayAction
         , shareAction = Nothing
+        , joinWaitingAction = Nothing
+        , leaveWaitingAction = Nothing
+        , freeSeatAction = Nothing
         , leaveAction = Just LeaveLocalGame
         , pauseAction = Just ToggleLocalPause
         , newRoundAction =
@@ -1656,8 +1697,8 @@ viewOnlineGameHtml model board =
         , showWinnerOverlay = winnerKeyForBoard board /= model.dismissedWinnerKey
         , timerSecs = onlineTimerSecs
         , timerRemainingSecs = onlineTimerRemaining
-        , statusText = onlineStatusText board ownSeat turn winnerName
-        , turnIndicatorText = onlineTurnIndicatorText board turn winnerName
+        , statusText = onlineStatusText model.currentTimeMs board ownSeat turn winnerName onlineTimerRemaining onlineTimerSecs
+        , turnIndicatorText = onlineTurnIndicatorText board ownSeat turn winnerName
         , turnIndicatorIsRed = normalizeSeatId turn == "red"
         , matchSubtitle = "Board " ++ board.code
         , moveCount = currentMoveCount model
@@ -1665,7 +1706,43 @@ viewOnlineGameHtml model board =
         , showJoinBlue = ownSeat == Nothing && seatIsVacant board.blue
         , showJoinRed = ownSeat == Nothing && seatIsVacant board.red
         , showSeatActions = True
+        , waitingListMember = model.waitingListMember
+        , pendingPlayAction = model.pendingPlayAction
         , shareAction = shareAction
+        , joinWaitingAction =
+            if ownSeat == Nothing && not model.waitingListMember && not (seatIsVacant board.blue) && not (seatIsVacant board.red) then
+                Just JoinWaitingList
+
+            else
+                Nothing
+        , leaveWaitingAction =
+            if model.waitingListMember then
+                Just LeaveWaitingList
+
+            else
+                Nothing
+        , freeSeatAction =
+            if ownSeat /= Nothing then
+                case ( board.blue.state, board.red.state ) of
+                    ( DisconnectedReserved, _ ) ->
+                        if board.blue.canBeFreed then
+                            Just (FreeDisconnectedSeat "blue")
+
+                        else
+                            Nothing
+
+                    ( _, DisconnectedReserved ) ->
+                        if board.red.canBeFreed then
+                            Just (FreeDisconnectedSeat "red")
+
+                        else
+                            Nothing
+
+                    _ ->
+                        Nothing
+
+            else
+                Nothing
         , leaveAction = ownSeat |> Maybe.map (\_ -> LeaveSeat)
         , pauseAction =
             if board.state == SessionActive && seatMatchesTurn ownSeat turn then
@@ -1902,51 +1979,171 @@ localTurnIndicatorText model _ turn winnerName =
                 turnColorLabel turn ++ " to move"
 
 
-onlineStatusText : Board -> Maybe String -> String -> Maybe String -> String
-onlineStatusText board ownSeat turn winnerName =
+onlineStatusText : Int -> Board -> Maybe String -> String -> Maybe String -> Maybe Int -> Maybe Int -> String
+onlineStatusText nowMs board ownSeat turn winnerName timerRemaining timerLimit =
+    case disconnectedSeatInfo board of
+        Just ( disconnectedColor, seat ) ->
+            disconnectedStatusText nowMs ownSeat disconnectedColor seat
+
+        Nothing ->
+            case winnerName of
+                Just name ->
+                    name ++ " wins. " ++ (board.currentSession |> Maybe.andThen .round |> Maybe.andThen .endReason |> Maybe.withDefault "Round complete.")
+
+                Nothing ->
+                    case board.state of
+                        WaitingForPlayers ->
+                            waitingStatusTextForBoard board
+
+                        OneSeatOccupied ->
+                            waitingStatusTextForBoard board
+
+                        SessionPaused ->
+                            pausedStatusText nowMs board ownSeat turn
+
+                        _ ->
+                            if String.isEmpty turn then
+                                waitingStatusTextForBoard board
+
+                            else
+                                activeTurnStatusText board ownSeat turn
+                                    ++ timerRuntimeSentence timerRemaining timerLimit
+
+
+disconnectedStatusText : Int -> Maybe String -> String -> Seat -> String
+disconnectedStatusText nowMs ownSeat disconnectedColor seat =
+    let
+        selfDisconnected =
+            case ownSeat of
+                Just seatId ->
+                    normalizeSeatId seatId == String.toLower disconnectedColor
+
+                Nothing ->
+                    False
+    in
+    if selfDisconnected then
+        "Reconnecting as " ++ disconnectedColor ++ " — seat reserved."
+
+    else if seat.canBeFreed then
+        disconnectedColor ++ " disconnected — grace ended. Make seat available."
+
+    else
+        disconnectedColor
+            ++ " disconnected — reconnect window "
+            ++ graceWindowCopy nowMs seat
+
+
+disconnectedSeatInfo : Board -> Maybe ( String, Seat )
+disconnectedSeatInfo board =
+    if seatIsDisconnected board.blue then
+        Just ( "Blue", board.blue )
+
+    else if seatIsDisconnected board.red then
+        Just ( "Red", board.red )
+
+    else
+        Nothing
+
+
+graceWindowCopy : Int -> Seat -> String
+graceWindowCopy nowMs seat =
+    if seat.canBeFreed then
+        "ended."
+
+    else
+        case graceRemainingSeconds nowMs seat of
+            Just seconds ->
+                String.fromInt seconds ++ "s."
+
+            Nothing ->
+                "active."
+
+
+graceRemainingSeconds : Int -> Seat -> Maybe Int
+graceRemainingSeconds nowMs seat =
+    seat.canBeFreedAt
+        |> Maybe.map (\canBeFreedAt -> max 0 ((canBeFreedAt - nowMs + 999) // 1000))
+
+
+timerRuntimeSentence : Maybe Int -> Maybe Int -> String
+timerRuntimeSentence timerRemaining timerLimit =
+    case timerRemaining of
+        Just remaining ->
+            " — " ++ String.fromInt remaining ++ "s left."
+
+        Nothing ->
+            case timerLimit of
+                Just limit ->
+                    " — " ++ String.fromInt limit ++ "s turn timer."
+
+                Nothing ->
+                    "."
+
+
+pausedStatusText : Int -> Board -> Maybe String -> String -> String
+pausedStatusText nowMs board ownSeat turn =
+    case disconnectedSeatInfo board of
+        Just ( disconnectedColor, seat ) ->
+            "Paused — " ++ disconnectedColor ++ " disconnected. Reconnect window " ++ graceWindowCopy nowMs seat
+
+        Nothing ->
+            case ownSeat of
+                Just seatId ->
+                    if seatMatchesTurn (Just seatId) turn then
+                        "Paused by you. You can resume."
+
+                    else
+                        "Paused by opponent. " ++ turnOwnerName board turn ++ " resumes."
+
+                Nothing ->
+                    "Paused — watching. " ++ turnOwnerName board turn ++ " resumes."
+
+
+activeTurnStatusText : Board -> Maybe String -> String -> String
+activeTurnStatusText board ownSeat turn =
+    case ownSeat of
+        Just seatId ->
+            if seatMatchesTurn (Just seatId) turn then
+                "Your turn — " ++ turnOwnerName board turn
+
+            else
+                "Opponent turn — " ++ turnOwnerName board turn
+
+        Nothing ->
+            "Watching — " ++ turnOwnerName board turn ++ "'s turn"
+
+
+seatIsDisconnected : Seat -> Bool
+seatIsDisconnected seat =
+    seat.state == DisconnectedReserved
+
+
+onlineTurnIndicatorText : Board -> Maybe String -> String -> Maybe String -> String
+onlineTurnIndicatorText board ownSeat turn winnerName =
     case winnerName of
         Just name ->
-            name ++ " wins. " ++ (board.currentSession |> Maybe.andThen .round |> Maybe.andThen .endReason |> Maybe.withDefault "Round complete.")
+            name ++ " wins the round"
 
         Nothing ->
             case board.state of
-                WaitingForPlayers ->
-                    waitingStatusTextForBoard board
-
-                OneSeatOccupied ->
-                    waitingStatusTextForBoard board
-
                 SessionPaused ->
-                    "Paused. " ++ turnOwnerName board turn ++ " moves next."
+                    "Paused"
 
                 _ ->
                     if String.isEmpty turn then
                         waitingStatusTextForBoard board
 
                     else
-                        turnOwnerName board turn
-                            ++ "'s turn"
-                            ++ (if seatMatchesTurn ownSeat turn then
-                                    " - your move"
+                        case ownSeat of
+                            Just seatId ->
+                                if seatMatchesTurn (Just seatId) turn then
+                                    "Your turn — " ++ turnColorLabel turn
 
                                 else
-                                    ""
-                               )
-                            ++ timerSentence (board.currentSession |> Maybe.andThen .moveTimeLimitSeconds |> Maybe.andThen positiveMaybe)
+                                    "Opponent turn — " ++ turnColorLabel turn
 
-
-onlineTurnIndicatorText : Board -> String -> Maybe String -> String
-onlineTurnIndicatorText board turn winnerName =
-    case winnerName of
-        Just name ->
-            name ++ " wins the round"
-
-        Nothing ->
-            if String.isEmpty turn then
-                waitingStatusTextForBoard board
-
-            else
-                turnColorLabel turn ++ " to move"
+                            Nothing ->
+                                "Watching — " ++ turnColorLabel turn ++ " to move"
 
 
 seatMatchesTurn : Maybe String -> String -> Bool
@@ -1976,7 +2173,7 @@ timerSentence : Maybe Int -> String
 timerSentence timerSecs =
     case timerSecs of
         Just secs ->
-            " - " ++ String.fromInt secs ++ "s timer."
+            " — " ++ String.fromInt secs ++ "s turn timer."
 
         Nothing ->
             "."
@@ -2132,7 +2329,12 @@ viewHistoryReplayHtml model lg =
         , showJoinBlue = False
         , showJoinRed = False
         , showSeatActions = False
+        , waitingListMember = False
+        , pendingPlayAction = Nothing
         , shareAction = Nothing
+        , joinWaitingAction = Nothing
+        , leaveWaitingAction = Nothing
+        , freeSeatAction = Nothing
         , leaveAction = Just CloseHistoryReplay
         , pauseAction = Nothing
         , newRoundAction = Nothing

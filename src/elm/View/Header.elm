@@ -25,36 +25,39 @@ viewMobileGame actions =
         , spacing 8
         , Border.rounded 22
         , Border.width 1
-        , Border.color (rgba255 115 176 132 60)
-        , Bg.color (rgba255 1 22 8 240)
-        , Font.color (rgb255 244 255 246)
+        , Border.color (rgba255 0 0 0 31)
+        , Bg.color (rgba255 255 255 255 240)
+        , Font.color (rgb255 29 29 31)
+        , Element.htmlAttribute (Html.Attributes.class "tb-mobile-lobby-header tb-play-header tb-surface")
         ]
         [ Input.button
             [ width (px 44)
             , height (px 44)
             , Border.rounded 16
             , Border.width 1
-            , Border.color (rgb255 64 88 69)
-            , Bg.color (rgb255 10 36 18)
+            , Border.color (rgba255 0 0 0 31)
+            , Bg.color (rgba255 255 255 255 240)
             , Font.size 22
-            , Font.color (rgb255 244 255 246)
+            , Font.color (rgb255 29 29 31)
+            , Element.htmlAttribute (Html.Attributes.class "tb-mobile-lobby-menu-btn tb-play-header-control tb-button tb-button-ghost")
             ]
             { onPress = Just actions.toggleLobby
-            , label = el [ centerX, centerY, Font.color (rgb255 244 255 246), Element.htmlAttribute (Html.Attributes.attribute "aria-label" "Open lobby") ] (text "←")
+            , label = el [ centerX, centerY, Font.color (rgb255 29 29 31), Element.htmlAttribute (Html.Attributes.attribute "aria-label" "Open lobby") ] (text "←")
             }
-        , el [ width fill, centerX, Font.size 16, Font.bold, Font.color (rgb255 244 255 246) ] (text "Game")
+        , el [ width fill, centerX, Font.size 17, Font.bold, Font.color (rgb255 29 29 31), Element.htmlAttribute (Html.Attributes.class "tb-play-header-title") ] (text "Game")
         , Input.button
             [ width (px 44)
             , height (px 44)
             , Border.rounded 16
             , Border.width 1
-            , Border.color (rgb255 64 88 69)
-            , Bg.color (rgb255 10 36 18)
+            , Border.color (rgba255 0 0 0 31)
+            , Bg.color (rgba255 255 255 255 240)
             , Font.size 20
-            , Font.color (rgb255 244 255 246)
+            , Font.color (rgb255 29 29 31)
+            , Element.htmlAttribute (Html.Attributes.class "tb-mobile-lobby-menu-btn tb-play-header-control tb-button tb-button-ghost")
             ]
             { onPress = Just actions.openMenu
-            , label = el [ centerX, centerY, Font.color (rgb255 244 255 246), Element.htmlAttribute (Html.Attributes.attribute "aria-label" "Open app menu") ] (text "☰")
+            , label = el [ centerX, centerY, Font.color (rgb255 29 29 31), Element.htmlAttribute (Html.Attributes.attribute "aria-label" "Open app menu") ] (text "☰")
             }
         ]
 

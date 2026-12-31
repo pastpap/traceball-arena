@@ -124,6 +124,9 @@ test.describe("Reconnect regressions", () => {
       await expect(bluePausePanel).toBeVisible();
       await expect(bluePausePanel).toContainText("Game paused");
       await expect(bluePausePanel).toContainText(/Next:\s*P1|Blue/i);
+      await expect(blue.locator("#status")).toContainText(
+        /Reconnect window|grace ended/i,
+      );
 
       const blueResume = bluePausePanel.getByRole("button", {
         name: "Resume game",

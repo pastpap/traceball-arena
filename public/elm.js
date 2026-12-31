@@ -112,60 +112,6 @@ function parseRawBoardCodeFromLocation() {
   return String(p.get("board") || p.get("room") || p.get("code") || "").trim();
 }
 
-function installMobileBoardHero(root) {
-  if (!root) return;
-
-  let rafId = 0;
-
-  const update = () => {
-    rafId = 0;
-    const boardStage = root.querySelector(".mobile-hero-board");
-    if (!boardStage) return;
-
-    const isMobile =
-      window.matchMedia?.("(max-width: 640px)")?.matches ??
-      window.innerWidth <= 640;
-    if (!isMobile) {
-      boardStage.classList.remove("mobile-hero-board-active");
-      return;
-    }
-
-    const rect = boardStage.getBoundingClientRect();
-    const viewportHeight =
-      window.innerHeight || document.documentElement.clientHeight || 0;
-    const viewportCenter = viewportHeight / 2;
-    const boardCenter = rect.top + rect.height / 2;
-    const centeredEnough =
-      Math.abs(boardCenter - viewportCenter) <=
-      Math.min(90, viewportHeight * 0.18);
-
-    const scrollBottom = window.scrollY + viewportHeight;
-    const docHeight = Math.max(
-      document.body.scrollHeight,
-      document.documentElement.scrollHeight,
-    );
-    const reachedBottom = scrollBottom >= docHeight - 4;
-
-    boardStage.classList.toggle(
-      "mobile-hero-board-active",
-      centeredEnough || reachedBottom,
-    );
-  };
-
-  const requestUpdate = () => {
-    if (rafId) return;
-    rafId = window.requestAnimationFrame(update);
-  };
-
-  window.addEventListener("scroll", requestUpdate, { passive: true });
-  window.addEventListener("resize", requestUpdate);
-
-  const observer = new MutationObserver(requestUpdate);
-  observer.observe(root, { childList: true, subtree: true });
-
-  requestUpdate();
-}
-
 async function mountElmRuntime(root, { boardCode } = {}) {
   const elmMain = window.Elm?.Main;
   if (!elmMain?.init) return false;
@@ -505,7 +451,6 @@ async function mount() {
   const root = document.querySelector("#elm-root");
   if (!root) return;
   await mountElmRuntime(root, { boardCode: parseRawBoardCodeFromLocation() });
-  installMobileBoardHero(root);
 }
 
 window.TraceballElmBridge = {

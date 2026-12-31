@@ -1,6 +1,6 @@
 module Game.Screen exposing (BoardScreenConfig, BoardScreenRenderConfig, PauseOverlayConfig, ReplayActions, mobileCard, shareIconSvg, viewBoardScreenHtml, viewBoardBadgeHtml, viewBoardStageHtml, viewBoardTurnChipHtml, viewBoardTurnClockSlotHtml, viewBoardTurnWidgetsHtml, viewDesktopBoardScreenHtml, viewDesktopMatchPanelHtml, viewGhostButtonHtml, viewMobileActionButton, viewMobileBoardScreen, viewMobileJoinSeatButton, viewMobilePrimaryActionButton, viewMobileReplayCard, viewMobileScorePill, viewMobileTimerChip, viewMobileTopCard, viewPauseOverlayHtml, viewPausePanelHtml, viewReplayHtml, viewRoundSummaryHtml, viewShareIconButtonHtml, viewShareMobileButton, viewSquareIconButtonHtml, viewTimerPillHtml, viewWinnerOverlayHtml)
 
-import Board.Types exposing (Board, BoardState(..))
+import Board.Types exposing (Board, BoardState(..), Seat, SeatState(..))
 import Element exposing (Element, alignRight, centerX, centerY, clip, clipX, column, el, fill, fillPortion, height, none, padding, paddingXY, paragraph, px, rgb255, row, spacing, text, width, wrappedRow)
 import Element.Background as Bg
 import Element.Border as Border
@@ -40,7 +40,12 @@ type alias BoardScreenConfig msg =
     , showJoinBlue : Bool
     , showJoinRed : Bool
     , showSeatActions : Bool
+    , waitingListMember : Bool
+    , pendingPlayAction : Maybe String
     , shareAction : Maybe msg
+    , joinWaitingAction : Maybe msg
+    , leaveWaitingAction : Maybe msg
+    , freeSeatAction : Maybe msg
     , leaveAction : Maybe msg
     , pauseAction : Maybe msg
     , newRoundAction : Maybe msg
@@ -88,13 +93,23 @@ viewReplayHtml actions replayIndex moveCount =
                             ""
                        )
     in
-    Html.div [ Html.Attributes.class "board-replay replay" ]
+    Html.div
+        [ Html.Attributes.class "board-replay replay tb-lobby-card tb-surface"
+        , Html.Attributes.attribute "data-motion-surface" "play-replay"
+        , Html.Attributes.attribute "data-motion-state"
+            (if isLive then
+                "live"
+
+             else
+                "replay"
+            )
+        ]
         [ Html.h2 [] [ Html.text "Replay" ]
         , Html.div [ Html.Attributes.class "replay-controls" ]
-            [ viewReplayButton (moveCount > 0) (Just actions.toStart) "⏮" "Start"
-            , viewReplayButton (moveCount > 0) (Just actions.stepBack) "◀" "Back"
-            , viewReplayButton (moveCount > 0) (Just actions.stepForward) "▶" "Next"
-            , viewReplayButton (moveCount > 0) (Just actions.toLive) "⏭" "Live"
+            [ viewReplayButton (moveCount > 0) (Just actions.toStart) "⏮" "Start" (moveCount > 0 && currentIndex == 0 && not isLive)
+            , viewReplayButton (moveCount > 0) (Just actions.stepBack) "◀" "Back" False
+            , viewReplayButton (moveCount > 0) (Just actions.stepForward) "▶" "Next" False
+            , viewReplayButton (moveCount > 0) (Just actions.toLive) "⏭" "Live" isLive
             ]
         , Html.div [ Html.Attributes.class "replay-progress", Html.Attributes.attribute "aria-hidden" "true" ]
             [ Html.div [ Html.Attributes.class "replay-progress-fill", Html.Attributes.style "width" replayProgress ] [] ]
@@ -102,11 +117,18 @@ viewReplayHtml actions replayIndex moveCount =
         ]
 
 
-viewReplayButton : Bool -> Maybe msg -> String -> String -> Html msg
-viewReplayButton enabled onPress icon label =
+viewReplayButton : Bool -> Maybe msg -> String -> String -> Bool -> Html msg
+viewReplayButton enabled onPress icon label isActive =
     Html.button
         ([ Html.Attributes.type_ "button"
          , Html.Attributes.disabled (not enabled)
+         , Html.Attributes.classList
+            [ ( "is-disabled", not enabled )
+            , ( "is-active", isActive )
+            , ( "tb-button", True )
+            , ( "tb-segment-btn", True )
+            ]
+         , Html.Attributes.attribute "aria-pressed" (if isActive then "true" else "false")
          , Html.Attributes.attribute "aria-label" label
          ]
             ++ onClickAttributes
@@ -134,7 +156,14 @@ viewRoundSummaryHtml winnerName blueScore redScore onNewRound =
 
 viewPauseOverlayHtml : PauseOverlayConfig msg -> Html msg
 viewPauseOverlayHtml overlay =
-    Html.div [ Html.Attributes.id "pauseOverlay", Html.Attributes.class "pause-overlay", Html.Attributes.attribute "aria-live" "polite" ]
+    Html.div
+        [ Html.Attributes.id "pauseOverlay"
+        , Html.Attributes.class "pause-overlay"
+        , Html.Attributes.attribute "role" "status"
+        , Html.Attributes.attribute "aria-live" "polite"
+        , Html.Attributes.attribute "aria-atomic" "true"
+        , Html.Attributes.attribute "data-motion-state" "entered"
+        ]
         [ Html.div [ Html.Attributes.class "pause-card" ]
             [ Html.div [ Html.Attributes.class "pause-kicker" ] [ Html.text "Paused" ]
             , Html.h2 [] [ Html.text overlay.title ]
@@ -164,7 +193,12 @@ viewPausePanelHtml overlay =
     Html.div
         [ Html.Attributes.class "pause-card pause-panel"
         , Html.Attributes.attribute "data-elm-pause-panel" "true"
+        , Html.Attributes.attribute "data-motion-state" "entered"
+        , Html.Attributes.attribute "role" "status"
         , Html.Attributes.attribute "aria-live" "polite"
+        , Html.Attributes.attribute "aria-atomic" "true"
+        , Html.Attributes.attribute "data-motion-surface" "play-status"
+        , Html.Attributes.attribute "data-motion-state" "confirmed"
         ]
         ([ Html.div [ Html.Attributes.class "pause-kicker" ] [ Html.text "Paused" ]
          , Html.h2 [] [ Html.text overlay.title ]
@@ -197,7 +231,10 @@ viewWinnerOverlayHtml isCompactLayout winnerName onNewRound onDismiss =
             [ ( "winner-overlay", True )
             , ( "winner-overlay-mobile", isCompactLayout )
             ]
+        , Html.Attributes.attribute "role" "status"
         , Html.Attributes.attribute "aria-live" "polite"
+        , Html.Attributes.attribute "aria-atomic" "true"
+        , Html.Attributes.attribute "data-motion-state" "entered"
         ]
         [ Html.div [ Html.Attributes.class "winner-card" ]
             [ Html.button
@@ -232,6 +269,10 @@ viewGhostButtonHtml baseClass isVisible onPress label =
          , Html.Attributes.disabled (onPress == Nothing)
          , Html.Attributes.classList
             [ ( baseClass, True )
+            , ( "tb-button", True )
+            , ( "tb-button-destructive", String.contains "danger" baseClass )
+            , ( "tb-button-primary", String.contains "continue" baseClass )
+            , ( "tb-button-ghost", not (String.contains "danger" baseClass) && not (String.contains "continue" baseClass) )
             , ( "hidden", not isVisible )
             ]
          ]
@@ -246,9 +287,35 @@ viewSquareIconButtonHtml className onPress icon ariaLabel =
         ([ Html.Attributes.type_ "button"
          , Html.Attributes.classList
             [ ( className, True )
-            , ( "hidden", onPress == Nothing )
+            , ( "tb-button", True )
+            , ( "tb-button-destructive", String.contains "danger" className )
+            , ( "tb-button-secondary", String.contains "success" className )
+            , ( "tb-button-ghost", not (String.contains "danger" className) && not (String.contains "success" className) )
+            , ( "hidden"
+              , onPress == Nothing
+                    && ariaLabel /= "Leaving"
+                    && ariaLabel /= "Pausing"
+                    && ariaLabel /= "Resuming"
+                    && ariaLabel /= "Starting round"
+              )
+            , ( "is-pending"
+              , ariaLabel == "Leaving"
+                    || ariaLabel == "Pausing"
+                    || ariaLabel == "Resuming"
+                    || ariaLabel == "Starting round"
+              )
+            , ( "is-disabled", onPress == Nothing )
             ]
          , Html.Attributes.disabled (onPress == Nothing)
+         , Html.Attributes.attribute "aria-disabled" (if onPress == Nothing then "true" else "false")
+         , Html.Attributes.attribute
+            "aria-busy"
+            (if ariaLabel == "Leaving" || ariaLabel == "Pausing" || ariaLabel == "Resuming" || ariaLabel == "Starting round" then
+                "true"
+
+             else
+                "false"
+            )
          , Html.Attributes.attribute "aria-label" ariaLabel
          , Html.Attributes.attribute
             "data-elm-command"
@@ -331,20 +398,51 @@ viewBoardScreenHtml normalizeSeatId config render =
 
 viewDesktopBoardScreenHtml : (String -> String) -> BoardScreenConfig msg -> BoardScreenRenderConfig msg -> Html msg
 viewDesktopBoardScreenHtml normalizeSeatId config render =
-    Html.section [ Html.Attributes.class "game-layout" ]
+    let
+        urgencyClass =
+            timerUrgencyClass config
+    in
+    Html.section
+        [ Html.Attributes.class "game-layout elm-play-layout"
+        , Html.Attributes.attribute "data-board-state" (boardStateClass config.board.state)
+        ]
         [ Html.div
-            [ Html.Attributes.class "board-card mobile-page active"
+            [ Html.Attributes.class "board-card mobile-page active elm-play-board-card tb-lobby-card tb-surface"
             , Html.Attributes.attribute "data-mobile-page" "play"
-            ]
-            [ Html.div [ Html.Attributes.id "playStatus", Html.Attributes.class "play-status" ] [ Html.text config.statusText ]
-            , viewTimerPillHtml config.timerSecs config.timerRemainingSecs
-            , Html.div
-                [ Html.Attributes.classList
-                    [ ( "turn-indicator", True )
-                    , ( "red", config.turnIndicatorIsRed )
-                    ]
+            , Html.Attributes.classList
+                [ ( "is-paused", config.isPaused )
+                , ( "has-disconnected-seat", hasDisconnectedSeat config.board )
                 ]
-                [ Html.text config.turnIndicatorText ]
+            ]
+            [ Html.div [ Html.Attributes.class "elm-play-board-meta" ]
+                [ Html.div
+                    [ Html.Attributes.id "playStatus"
+                    , Html.Attributes.classList
+                        [ ( "play-status", True )
+                        , ( "elm-play-status-badge", True )
+                        , ( urgencyClass, True )
+                        ]
+                    , Html.Attributes.attribute "role" "status"
+                    , Html.Attributes.attribute "aria-live" "polite"
+                    , Html.Attributes.attribute "aria-atomic" "true"
+                    , Html.Attributes.attribute "data-motion-surface" "play-status"
+                    , Html.Attributes.attribute "data-motion-state" "confirmed"
+                    ]
+                    [ Html.text config.statusText ]
+                , viewTimerPillHtml config.timerSecs config.timerRemainingSecs urgencyClass
+                , Html.div
+                    [ Html.Attributes.classList
+                        [ ( "turn-indicator", True )
+                        , ( "elm-play-turn-indicator", True )
+                        , ( "red", config.turnIndicatorIsRed )
+                        , ( urgencyClass, True )
+                        ]
+                    , Html.Attributes.attribute "role" "status"
+                    , Html.Attributes.attribute "data-motion-surface" "play-turn"
+                    , Html.Attributes.attribute "data-motion-state" "confirmed"
+                    ]
+                    [ Html.text config.turnIndicatorText ]
+                ]
             , viewBoardStageHtml
                 normalizeSeatId
                 True
@@ -359,16 +457,20 @@ viewDesktopBoardScreenHtml normalizeSeatId config render =
 viewDesktopMatchPanelHtml : BoardScreenConfig msg -> BoardScreenRenderConfig msg -> Html msg
 viewDesktopMatchPanelHtml config render =
     Html.aside
-        [ Html.Attributes.class "side mobile-page active"
+        [ Html.Attributes.class "side mobile-page active elm-play-match-aside"
         , Html.Attributes.attribute "data-mobile-page" "match"
         ]
-        [ Html.div [ Html.Attributes.class "card scoreboard elm-match-panel" ]
+        [ Html.div [ Html.Attributes.class "card scoreboard elm-match-panel tb-lobby-card tb-surface" ]
             ([ Html.div [ Html.Attributes.class "elm-match-heading" ]
                 [ Html.h2 [ Html.Attributes.class "elm-match-heading-title" ] [ Html.text "Match" ]
                 , viewShareIconButtonHtml "elm-match-icon share elm-match-share-corner" config.shareAction "Share board"
                 ]
              , Html.p [ Html.Attributes.class "elm-match-subtitle" ] [ Html.text config.matchSubtitle ]
-             , Html.div [ Html.Attributes.id "status" ] [ Html.text config.statusText ]
+             , Html.div
+                [ Html.Attributes.id "status"
+                , Html.Attributes.attribute "role" "status"
+                ]
+                [ Html.text config.statusText ]
              , Html.div [ Html.Attributes.class "players score-strip", Html.Attributes.attribute "aria-label" "Room score" ]
                 [ Html.div [ Html.Attributes.class "score-name blue-name" ]
                     [ Html.span [ Html.Attributes.class "dot blue" ] []
@@ -384,17 +486,62 @@ viewDesktopMatchPanelHtml config render =
                 , Html.div [ Html.Attributes.class "score-number red-score" ] [ Html.text (String.fromInt render.redScore) ]
                 ]
              , Html.div [ Html.Attributes.class "elm-match-actions" ]
-                [ viewSquareIconButtonHtml "elm-match-icon danger" config.leaveAction "✕" "Leave game"
+                [ viewSquareIconButtonHtml "elm-match-icon danger"
+                    (if config.pendingPlayAction == Just "leave" then
+                        Nothing
+
+                     else
+                        config.leaveAction
+                    )
+                    (if config.pendingPlayAction == Just "leave" then "…" else "✕")
+                    (if config.pendingPlayAction == Just "leave" then
+                        "Leaving"
+
+                     else
+                        "Leave game"
+                    )
                 , viewSquareIconButtonHtml "elm-match-icon"
-                    config.pauseAction
-                    (if config.isPaused then
+                    (if config.pendingPlayAction == Just "pause" || config.pendingPlayAction == Just "resume" then
+                        Nothing
+
+                     else
+                        config.pauseAction
+                    )
+                    (if config.pendingPlayAction == Just "pause" || config.pendingPlayAction == Just "resume" then
+                        "…"
+
+                     else if config.isPaused then
                         "▶"
 
                      else
                         "⏸"
                     )
-                    "Pause game"
-                , viewSquareIconButtonHtml "elm-match-icon success" config.newRoundAction "↺" "Start new round"
+                    (if config.pendingPlayAction == Just "pause" then
+                        "Pausing"
+
+                     else if config.pendingPlayAction == Just "resume" then
+                        "Resuming"
+
+                     else if config.isPaused then
+                        "Resume game"
+
+                     else
+                        "Pause game"
+                    )
+                , viewSquareIconButtonHtml "elm-match-icon success"
+                    (if config.pendingPlayAction == Just "continue" then
+                        Nothing
+
+                     else
+                        config.newRoundAction
+                    )
+                    (if config.pendingPlayAction == Just "continue" then "…" else "↺")
+                    (if config.pendingPlayAction == Just "continue" then
+                        "Starting round"
+
+                     else
+                        "Start new round"
+                    )
                 ]
              ]
                 ++ (case config.pauseOverlay of
@@ -413,19 +560,56 @@ viewDesktopMatchPanelHtml config render =
                    )
                 ++ [ if config.showSeatActions && (config.showJoinBlue || config.showJoinRed) then
                         Html.div [ Html.Attributes.class "seat-actions" ]
-                            [ viewGhostButtonHtml "ghost" config.showJoinBlue render.joinBlueAction "Join Blue"
-                            , viewGhostButtonHtml "ghost" config.showJoinRed render.joinRedAction "Join Red"
+                            [ viewGhostButtonHtml "ghost"
+                                (config.pendingPlayAction /= Just "claim-blue")
+                                (if config.pendingPlayAction == Just "claim-blue" then Nothing else render.joinBlueAction)
+                                (if config.pendingPlayAction == Just "claim-blue" then "Claiming…" else "Join Blue")
+                            , viewGhostButtonHtml "ghost"
+                                (config.pendingPlayAction /= Just "claim-red")
+                                (if config.pendingPlayAction == Just "claim-red" then Nothing else render.joinRedAction)
+                                (if config.pendingPlayAction == Just "claim-red" then "Claiming…" else "Join Red")
                             ]
 
                      else
                         Html.text ""
                    ]
+                ++ [ Html.div [ Html.Attributes.class "elm-play-context-actions" ]
+                     [ case config.joinWaitingAction of
+                        Just action ->
+                            viewGhostButtonHtml "ghost" (config.pendingPlayAction /= Just "join-waiting")
+                                (if config.pendingPlayAction == Just "join-waiting" then Nothing else Just action)
+                                (if config.pendingPlayAction == Just "join-waiting" then "Joining…" else "Join waiting list")
+
+                        Nothing ->
+                            Html.text ""
+                     , case config.leaveWaitingAction of
+                        Just action ->
+                            viewGhostButtonHtml "ghost" (config.pendingPlayAction /= Just "leave-waiting")
+                                (if config.pendingPlayAction == Just "leave-waiting" then Nothing else Just action)
+                                (if config.pendingPlayAction == Just "leave-waiting" then "Leaving…" else "Leave waiting list")
+
+                        Nothing ->
+                            Html.text ""
+                     , case config.freeSeatAction of
+                        Just action ->
+                            viewGhostButtonHtml "ghost success" (config.pendingPlayAction /= Just "free-seat")
+                                (if config.pendingPlayAction == Just "free-seat" then Nothing else Just action)
+                                (if config.pendingPlayAction == Just "free-seat" then "Freeing…" else "Make seat available")
+
+                        Nothing ->
+                            Html.text ""
+                     ]
+                   ]
             )
         ]
 
 
-viewMobileActionButton : Bool -> msg -> String -> String -> Element msg
-viewMobileActionButton isDanger msg icon label =
+viewMobileActionButton : Bool -> Maybe msg -> String -> String -> Element msg
+viewMobileActionButton isDanger onPress icon label =
+    let
+        pending =
+            String.contains "…" label
+    in
     Input.button
         [ width fill
         , paddingXY 0 10
@@ -450,6 +634,18 @@ viewMobileActionButton isDanger msg icon label =
         , Font.bold
         , Element.htmlAttribute (Html.Attributes.attribute "aria-label" label)
         , Element.htmlAttribute
+            (Html.Attributes.classList
+                [ ( "elm-mobile-action-btn", True )
+                , ( "tb-button", True )
+                , ( "tb-button-destructive", isDanger )
+                , ( "tb-button-ghost", not isDanger )
+                , ( "is-danger", isDanger )
+                , ( "is-disabled", onPress == Nothing )
+                , ( "is-pending", pending )
+                ]
+            )
+        , Element.htmlAttribute (Html.Attributes.attribute "aria-busy" (if pending then "true" else "false"))
+        , Element.htmlAttribute
             (Html.Attributes.attribute
                 "data-elm-command"
                 (if label == "Pause" then
@@ -463,11 +659,17 @@ viewMobileActionButton isDanger msg icon label =
                 )
             )
         ]
-        { onPress = Just msg, label = el [ centerX, centerY ] (text icon) }
+        { onPress = onPress
+        , label =
+            row [ centerX, centerY, spacing 8 ]
+                [ el [ Font.size 16 ] (text icon)
+                , el [ Font.size 13, Font.semiBold ] (text label)
+                ]
+        }
 
 
-viewMobileJoinSeatButton : String -> msg -> Element msg
-viewMobileJoinSeatButton seat msg =
+viewMobileJoinSeatButton : String -> Maybe msg -> Element msg
+viewMobileJoinSeatButton seat onPress =
     let
         seatLabel =
             if seat == "red" then
@@ -501,8 +703,16 @@ viewMobileJoinSeatButton seat msg =
         , Font.size 14
         , Font.bold
         , Element.htmlAttribute (Html.Attributes.attribute "aria-label" ("Join " ++ seatLabel))
+        , Element.htmlAttribute
+            (Html.Attributes.classList
+                [ ( "elm-mobile-action-btn", True )
+                , ( "tb-button", True )
+                , ( "tb-button-secondary", True )
+                , ( "is-join", True )
+                ]
+            )
         ]
-        { onPress = Just msg
+        { onPress = onPress
         , label =
             row [ centerX, centerY, spacing 8 ]
                 [ el [ Font.color dotColor, Font.size 14 ] (text "●")
@@ -522,8 +732,15 @@ viewMobilePrimaryActionButton msg icon label =
         , Font.bold
         , Font.size 16
         , Element.htmlAttribute (Html.Attributes.attribute "aria-label" label)
+        , Element.htmlAttribute (Html.Attributes.class "elm-mobile-primary-action-btn tb-button tb-button-primary")
         ]
-        { onPress = Just msg, label = el [ centerX, centerY ] (text icon) }
+        { onPress = Just msg
+        , label =
+            row [ centerX, centerY, spacing 8 ]
+                [ text icon
+                , el [ Font.size 13, Font.semiBold ] (text label)
+                ]
+        }
 
 
 viewShareMobileButton : msg -> Element msg
@@ -539,16 +756,19 @@ viewShareMobileButton shareMsg =
         , Font.size 16
         , Font.bold
         , Element.htmlAttribute (Html.Attributes.attribute "aria-label" "Share")
+        , Element.htmlAttribute (Html.Attributes.class "elm-mobile-action-btn elm-mobile-share-btn tb-button tb-button-secondary")
         ]
         { onPress = Just shareMsg
         , label =
-            el [ centerX, centerY ]
-                (Element.html shareIconSvg)
+            row [ centerX, centerY, spacing 8 ]
+                [ el [ Font.size 15 ] (Element.html shareIconSvg)
+                , el [ Font.size 13, Font.semiBold ] (text "Share")
+                ]
         }
 
 
-viewMobileTimerChip : Maybe Int -> Maybe Int -> Element msg
-viewMobileTimerChip timerSecs timerRemainingSecs =
+viewMobileTimerChip : Maybe Int -> Maybe Int -> String -> Element msg
+viewMobileTimerChip timerSecs timerRemainingSecs urgencyClass =
     case timerSecs of
         Just secs ->
             row
@@ -561,6 +781,13 @@ viewMobileTimerChip timerSecs timerRemainingSecs =
                 , Font.color (rgb255 240 255 244)
                 , Font.size 12
                 , Font.bold
+                , Element.htmlAttribute (Html.Attributes.class "elm-mobile-timer-chip tb-board-state-badge")
+                , Element.htmlAttribute
+                    (Html.Attributes.classList
+                        [ ( "is-warning", urgencyClass == "is-warning" )
+                        , ( "is-danger", urgencyClass == "is-danger" )
+                        ]
+                    )
                 ]
                 (text ("Timer: " ++ String.fromInt secs ++ "s")
                     :: (case timerRemainingSecs of
@@ -595,13 +822,13 @@ viewMobileScorePill color name score =
         scoreRow =
             if color == "blue" then
                 row [ width fill ]
-                    [ el [ alignRight, Font.size 32, Font.bold, Font.color (rgb255 255 255 255) ]
+                    [ el [ alignRight, Font.size 32, Font.bold, Font.color (rgb255 255 255 255), Element.htmlAttribute (Html.Attributes.class "elm-mobile-score-value") ]
                         (text (String.fromInt score))
                     ]
 
             else
                 row [ width fill ]
-                    [ el [ Font.size 32, Font.bold, Font.color (rgb255 255 255 255) ]
+                    [ el [ Font.size 32, Font.bold, Font.color (rgb255 255 255 255), Element.htmlAttribute (Html.Attributes.class "elm-mobile-score-value") ]
                         (text (String.fromInt score))
                     ]
     in
@@ -611,7 +838,7 @@ viewMobileScorePill color name score =
         , spacing 4
         , paddingXY 10 9
         , Border.rounded 18
-        , Bg.color (rgb255 15 42 22)
+        , Bg.color (Element.rgba255 255 255 255 230)
         , Border.width 1
         , Border.color
             (if color == "blue" then
@@ -621,6 +848,7 @@ viewMobileScorePill color name score =
                 rgb255 142 49 45
             )
         , clip
+        , Element.htmlAttribute (Html.Attributes.class "elm-mobile-score-pill")
         ]
         [ nameRow
         , scoreRow
@@ -648,6 +876,7 @@ viewMobileEllipsisText alignEnd size label =
         , Element.htmlAttribute (Html.Attributes.style "overflow" "hidden")
         , Element.htmlAttribute (Html.Attributes.style "text-overflow" "ellipsis")
         , Element.htmlAttribute (Html.Attributes.style "white-space" "nowrap")
+        , Element.htmlAttribute (Html.Attributes.class "elm-mobile-score-name")
         ]
         (text label)
 
@@ -673,7 +902,6 @@ viewBoardStageHtml normalizeSeatId showWinnerOverlay config render =
         [ Html.Attributes.classList
             [ ( "board-stage", True )
             , ( "paused", config.isPaused )
-            , ( "mobile-hero-board", config.isCompactLayout )
             , ( "board-stage-flipped", config.boardFlipped )
             ]
         ]
@@ -722,11 +950,25 @@ viewMobileBoardScreen normalizeSeatId config render =
 
 viewMobileTopCard : BoardScreenConfig msg -> BoardScreenRenderConfig msg -> Element msg
 viewMobileTopCard config render =
+    let
+        topCardClass =
+            Element.htmlAttribute
+                (Html.Attributes.classList
+                    [ ( "elm-mobile-top-card", True )
+                    , ( "tb-lobby-card", True )
+                    , ( "tb-surface", True )
+                    , ( "is-paused", config.isPaused )
+                    , ( "is-round-complete", config.newRoundAction /= Nothing )
+                    , ( timerUrgencyClass config, True )
+                    ]
+                )
+    in
     if config.newRoundAction /= Nothing then
-        mobileCard
+        el [ width fill, topCardClass ] <|
+            mobileCard
             [ row [ width fill, centerY ]
-                [ el [ Font.color (Element.rgba255 255 255 255 170), Font.size 11, Font.semiBold ] (text config.matchSubtitle)
-                , el [ alignRight, Font.color (rgb255 141 255 174), Font.size 11, Font.bold, Font.letterSpacing 1 ] (text "ROUND COMPLETE")
+                [ el [ Font.color (Element.rgba255 255 255 255 170), Font.size 11, Font.semiBold, Element.htmlAttribute (Html.Attributes.class "tb-play-card-label") ] (text config.matchSubtitle)
+                , el [ alignRight, Font.color (rgb255 141 255 174), Font.size 11, Font.bold, Font.letterSpacing 1, Element.htmlAttribute (Html.Attributes.class "tb-play-card-accent") ] (text "ROUND COMPLETE")
                 ]
             , row [ width fill, spacing 8, centerY ]
                 [ viewMobileScorePill "blue" render.blueName render.blueScore
@@ -735,15 +977,17 @@ viewMobileTopCard config render =
             , row [ width fill, spacing 10 ] <|
                 List.filterMap identity
                     [ config.newRoundAction |> Maybe.map (\msg -> viewMobilePrimaryActionButton msg "▶" "Continue")
-                    , config.leaveAction |> Maybe.map (\msg -> viewMobileActionButton True msg "✕" "Leave")
+                    , config.leaveAction |> Maybe.map (\msg -> viewMobileActionButton True (if config.pendingPlayAction == Just "leave" then Nothing else Just msg) "✕" (if config.pendingPlayAction == Just "leave" then "Leaving…" else "Leave"))
                     ]
             ]
 
     else
-        mobileCard
+        el [ width fill, topCardClass ] <|
+            mobileCard
             [ row [ width fill, centerY ]
                 [ viewMobileTimerChip config.timerSecs config.timerRemainingSecs
-                , el [ alignRight, Font.color (Element.rgba255 255 255 255 170), Font.size 11, Font.semiBold ] (text config.matchSubtitle)
+                    (timerUrgencyClass config)
+                , el [ alignRight, Font.color (Element.rgba255 255 255 255 170), Font.size 11, Font.semiBold, Element.htmlAttribute (Html.Attributes.class "tb-play-card-label") ] (text config.matchSubtitle)
                 ]
             , el
                 [ width fill
@@ -761,6 +1005,18 @@ viewMobileTopCard config render =
                 , Font.color (rgb255 245 249 244)
                 , Font.size 15
                 , Font.bold
+                , Element.htmlAttribute
+                    (Html.Attributes.classList
+                        [ ( "elm-mobile-status-banner", True )
+                        , ( "is-red-turn", config.turnIndicatorIsRed )
+                        , ( timerUrgencyClass config, True )
+                        ]
+                    )
+                , Element.htmlAttribute (Html.Attributes.attribute "role" "status")
+                , Element.htmlAttribute (Html.Attributes.attribute "aria-live" "polite")
+                , Element.htmlAttribute (Html.Attributes.attribute "aria-atomic" "true")
+                , Element.htmlAttribute (Html.Attributes.attribute "data-motion-surface" "play-status")
+                , Element.htmlAttribute (Html.Attributes.attribute "data-motion-state" "confirmed")
                 ]
                 (paragraph [] [ text render.statusBanner ])
             , row [ width fill, spacing 8, centerY ]
@@ -769,13 +1025,48 @@ viewMobileTopCard config render =
                 ]
             , wrappedRow [ width fill, spacing 10 ] <|
                 List.filterMap identity
-                    [ render.joinBlueAction |> Maybe.map (viewMobileJoinSeatButton "blue")
-                    , render.joinRedAction |> Maybe.map (viewMobileJoinSeatButton "red")
+                    [ render.joinBlueAction |> Maybe.map (\msg -> viewMobileJoinSeatButton "blue" (if config.pendingPlayAction == Just "claim-blue" then Nothing else Just msg))
+                    , render.joinRedAction |> Maybe.map (\msg -> viewMobileJoinSeatButton "red" (if config.pendingPlayAction == Just "claim-red" then Nothing else Just msg))
+                    , config.joinWaitingAction
+                        |> Maybe.map
+                            (\msg ->
+                                viewMobileActionButton False
+                                    (if config.pendingPlayAction == Just "join-waiting" then Nothing else Just msg)
+                                    "＋"
+                                    (if config.pendingPlayAction == Just "join-waiting" then
+                                        "Joining…"
+
+                                     else
+                                        "Join waiting"
+                                    )
+                            )
+                    , config.leaveWaitingAction
+                        |> Maybe.map
+                            (\msg ->
+                                viewMobileActionButton True (if config.pendingPlayAction == Just "leave-waiting" then Nothing else Just msg) "−"
+                                    (if config.pendingPlayAction == Just "leave-waiting" then
+                                        "Leaving…"
+
+                                     else
+                                        "Leave waiting"
+                                    )
+                            )
+                    , config.freeSeatAction
+                        |> Maybe.map
+                            (\msg ->
+                                viewMobileActionButton False (if config.pendingPlayAction == Just "free-seat" then Nothing else Just msg) "◎"
+                                    (if config.pendingPlayAction == Just "free-seat" then
+                                        "Freeing…"
+
+                                     else
+                                        "Make seat available"
+                                    )
+                            )
                     , config.pauseAction
                         |> Maybe.map
                             (\msg ->
                                 viewMobileActionButton False
-                                    msg
+                                    (if config.pendingPlayAction == Just "pause" || config.pendingPlayAction == Just "resume" then Nothing else Just msg)
                                     (if config.isPaused then
                                         "▶"
 
@@ -790,7 +1081,7 @@ viewMobileTopCard config render =
                                     )
                             )
                     , config.shareAction |> Maybe.map viewShareMobileButton
-                    , config.leaveAction |> Maybe.map (\msg -> viewMobileActionButton True msg "✕" "Leave")
+                    , config.leaveAction |> Maybe.map (\msg -> viewMobileActionButton True (if config.pendingPlayAction == Just "leave" then Nothing else Just msg) "✕" (if config.pendingPlayAction == Just "leave" then "Leaving…" else "Leave"))
                     ]
             , case config.pauseOverlay of
                 Just overlay ->
@@ -830,13 +1121,28 @@ viewMobileReplayCard actions replayIndex moveCount =
             else
                 round ((toFloat currentIndex / toFloat moveCount) * 100)
     in
-    mobileCard
-        [ el [ Font.size 15, Font.bold, Font.color (rgb255 244 255 246) ] (text "Replay")
+    el
+        [ width fill
+        , Element.htmlAttribute (Html.Attributes.class "elm-mobile-replay-card tb-lobby-card tb-surface")
+        , Element.htmlAttribute (Html.Attributes.attribute "data-motion-surface" "play-replay")
+        , Element.htmlAttribute
+            (Html.Attributes.attribute "data-motion-state"
+                (if replayIndex == Nothing then
+                    "live"
+
+                 else
+                    "replay"
+                )
+            )
+        ]
+        <|
+        mobileCard
+        [ el [ Font.size 15, Font.bold, Font.color (rgb255 244 255 246), Element.htmlAttribute (Html.Attributes.class "tb-play-replay-title") ] (text "Replay")
         , row [ width fill, spacing 8 ]
-            [ viewMobileReplayButton (moveCount > 0) (Just actions.toStart) "⏮" "Start"
-            , viewMobileReplayButton (moveCount > 0) (Just actions.stepBack) "◀" "Back"
-            , viewMobileReplayButton (moveCount > 0) (Just actions.stepForward) "▶" "Next"
-            , viewMobileReplayButton (moveCount > 0) (Just actions.toLive) "⏭" "Live"
+            [ viewMobileReplayButton (moveCount > 0) (Just actions.toStart) "⏮" "Start" (moveCount > 0 && currentIndex == 0 && replayIndex /= Nothing)
+            , viewMobileReplayButton (moveCount > 0) (Just actions.stepBack) "◀" "Back" False
+            , viewMobileReplayButton (moveCount > 0) (Just actions.stepForward) "▶" "Next" False
+            , viewMobileReplayButton (moveCount > 0) (Just actions.toLive) "⏭" "Live" (replayIndex == Nothing)
             ]
         , el
             [ width fill
@@ -853,12 +1159,12 @@ viewMobileReplayCard actions replayIndex moveCount =
                 ]
                 none
             )
-        , paragraph [ width fill, Font.size 13, Font.color (rgb255 200 220 200), Font.bold ] [ text label ]
+        , paragraph [ width fill, Font.size 13, Font.color (rgb255 200 220 200), Font.bold, Element.htmlAttribute (Html.Attributes.class "tb-play-replay-copy") ] [ text label ]
         ]
 
 
-viewMobileReplayButton : Bool -> Maybe msg -> String -> String -> Element msg
-viewMobileReplayButton enabled onPress icon label =
+viewMobileReplayButton : Bool -> Maybe msg -> String -> String -> Bool -> Element msg
+viewMobileReplayButton enabled onPress icon label isActive =
     Input.button
         [ width fill
         , paddingXY 0 8
@@ -876,6 +1182,16 @@ viewMobileReplayButton enabled onPress icon label =
         , Font.size 16
         , Font.bold
         , Element.htmlAttribute (Html.Attributes.attribute "aria-label" label)
+        , Element.htmlAttribute (Html.Attributes.attribute "aria-pressed" (if isActive then "true" else "false"))
+        , Element.htmlAttribute
+            (Html.Attributes.classList
+                [ ( "elm-mobile-replay-btn", True )
+                , ( "tb-button", True )
+                , ( "tb-segment-btn", True )
+                , ( "is-active", isActive )
+                , ( "is-disabled", not enabled )
+                ]
+            )
         ]
         { onPress =
             if enabled then
@@ -883,7 +1199,11 @@ viewMobileReplayButton enabled onPress icon label =
 
             else
                 Nothing
-        , label = el [ centerX, centerY ] (text icon)
+        , label =
+            column [ centerX, centerY, spacing 2 ]
+                [ el [ Font.size 16 ] (text icon)
+                , el [ Font.size 11, Font.semiBold ] (text label)
+                ]
         }
 
 
@@ -899,6 +1219,7 @@ mobileCard children =
         , Bg.color (Element.rgba255 2 29 10 214)
         , Font.color (rgb255 244 255 246)
         , Font.size 13
+        , Element.htmlAttribute (Html.Attributes.class "elm-mobile-card tb-lobby-card tb-surface")
         ]
         children
 
@@ -994,11 +1315,17 @@ boardTurnWidgetData normalizeSeatId config =
                 )
 
 
-viewTimerPillHtml : Maybe Int -> Maybe Int -> Html msg
-viewTimerPillHtml timerSecs timerRemainingSecs =
+viewTimerPillHtml : Maybe Int -> Maybe Int -> String -> Html msg
+viewTimerPillHtml timerSecs timerRemainingSecs urgencyClass =
     case timerSecs of
         Just secs ->
-            Html.div [ Html.Attributes.class "elm-timer-display" ]
+            Html.div
+                [ Html.Attributes.classList
+                    [ ( "elm-timer-display", True )
+                    , ( "is-warning", urgencyClass == "is-warning" )
+                    , ( "is-danger", urgencyClass == "is-danger" )
+                    ]
+                ]
                 (Html.text ("Timer: " ++ String.fromInt secs ++ "s")
                     :: (case timerRemainingSecs of
                             Just remainingSecs ->
@@ -1011,6 +1338,41 @@ viewTimerPillHtml timerSecs timerRemainingSecs =
 
         Nothing ->
             Html.text ""
+
+
+timerUrgencyClass : BoardScreenConfig msg -> String
+timerUrgencyClass config =
+    if config.isPaused || config.replayIndex /= Nothing || config.board.state /= SessionActive then
+        "is-calm"
+
+    else
+        let
+            warningThreshold =
+                config.timerSecs
+                    |> Maybe.map (\limit -> min 5 (max 1 (round (toFloat limit * 0.34))))
+                    |> Maybe.withDefault 5
+
+            activeSeconds =
+                case config.timerRemainingSecs of
+                    Just remaining ->
+                        Just remaining
+
+                    Nothing ->
+                        config.timerSecs
+        in
+        case activeSeconds of
+            Just remaining ->
+                if remaining <= 3 then
+                    "is-danger"
+
+                else if remaining <= warningThreshold then
+                    "is-warning"
+
+                else
+                    "is-calm"
+
+            Nothing ->
+                "is-calm"
 
 
 viewBoardBadgeHtml : String -> String -> String -> Int -> Html msg
@@ -1066,3 +1428,46 @@ onClickAttributes onPress =
 
         Nothing ->
             []
+
+
+boardStateClass : BoardState -> String
+boardStateClass state =
+    case state of
+        WaitingForPlayers ->
+            "waiting"
+
+        OneSeatOccupied ->
+            "one-seat"
+
+        SessionActive ->
+            "active"
+
+        SessionPaused ->
+            "paused"
+
+        BetweenRounds ->
+            "between-rounds"
+
+        SessionEnded ->
+            "ended"
+
+        BoardExpired ->
+            "expired"
+
+        UnknownBoardState value ->
+            "unknown-" ++ value
+
+
+hasDisconnectedSeat : Board -> Bool
+hasDisconnectedSeat board =
+    seatIsDisconnected board.blue || seatIsDisconnected board.red
+
+
+seatIsDisconnected : Seat -> Bool
+seatIsDisconnected seat =
+    case seat.state of
+        DisconnectedReserved ->
+            True
+
+        _ ->
+            False

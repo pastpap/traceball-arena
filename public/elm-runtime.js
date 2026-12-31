@@ -5656,7 +5656,7 @@ var $author$project$Main$watchBoardCommand = F2(
 			A2($author$project$Port$Commands$watchCommand, boardCode, clientId)) : $elm$core$Platform$Cmd$none;
 	});
 var $author$project$Main$init = function (flags) {
-	var emptyModel = {board: $elm$core$Maybe$Nothing, boardActionPending: $elm$core$Maybe$Nothing, boardCode: '', boardList: _List_Nil, boardListError: $elm$core$Maybe$Nothing, boardListLastLoadedAtMs: $elm$core$Maybe$Nothing, boardListLoading: true, clientId: '', confirmLeaveOnlineForLocal: false, connectionStatus: 'idle', createPending: false, currentTimeMs: 0, dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: '', draftFreeSeat: 'p1', error: $elm$core$Maybe$Nothing, gameHistory: _List_Nil, historyReplayGame: $elm$core$Maybe$Nothing, ignoredStaleVersion: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, lastOnlineTurn: $elm$core$Maybe$Nothing, localBlueName: 'Blue', localGame: $elm$core$Maybe$Nothing, localLobbyTab: false, localMoveTimer: 15, localPaused: false, localRedName: 'Red', mainTab: 'game', menuPanel: $elm$core$Maybe$Nothing, onlineMoveTimer: 15, playerName: 'Player', rawHistoryEntries: _List_Nil, replayIndex: $elm$core$Maybe$Nothing, showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing, toast: $elm$core$Maybe$Nothing, toastExiting: false, toastExpiresAtMs: $elm$core$Maybe$Nothing, turnHopSerial: 0, version: 0, viewportWidth: 1024, watchPending: false};
+	var emptyModel = {board: $elm$core$Maybe$Nothing, boardActionPending: $elm$core$Maybe$Nothing, boardCode: '', boardList: _List_Nil, boardListError: $elm$core$Maybe$Nothing, boardListLastLoadedAtMs: $elm$core$Maybe$Nothing, boardListLoading: true, clientId: '', confirmLeaveOnlineForLocal: false, connectionStatus: 'idle', createPending: false, currentTimeMs: 0, dismissedWinnerKey: $elm$core$Maybe$Nothing, draftBoardCode: '', draftFreeSeat: 'p1', error: $elm$core$Maybe$Nothing, gameHistory: _List_Nil, historyReplayGame: $elm$core$Maybe$Nothing, ignoredStaleVersion: $elm$core$Maybe$Nothing, inviteUrl: $elm$core$Maybe$Nothing, joinedSeat: $elm$core$Maybe$Nothing, lastOnlineTurn: $elm$core$Maybe$Nothing, localBlueName: 'Blue', localGame: $elm$core$Maybe$Nothing, localLobbyTab: false, localMoveTimer: 15, localPaused: false, localRedName: 'Red', mainTab: 'game', menuPanel: $elm$core$Maybe$Nothing, onlineMoveTimer: 15, pendingPlayAction: $elm$core$Maybe$Nothing, playerName: 'Player', rawHistoryEntries: _List_Nil, replayIndex: $elm$core$Maybe$Nothing, showLobby: true, showTimerSheet: $elm$core$Maybe$Nothing, toast: $elm$core$Maybe$Nothing, toastExiting: false, toastExpiresAtMs: $elm$core$Maybe$Nothing, turnHopSerial: 0, version: 0, viewportWidth: 1024, waitingListMember: false, watchPending: false};
 	var model = A2($author$project$Main$applyFlags, flags, emptyModel);
 	var initialCommands = A2(
 		$elm$core$List$cons,
@@ -6690,6 +6690,7 @@ var $author$project$Main$applyIncoming = F2(
 						error: $elm$core$Maybe$Nothing,
 						ignoredStaleVersion: $elm$core$Maybe$Nothing,
 						lastOnlineTurn: nextTurn,
+						pendingPlayAction: $elm$core$Maybe$Nothing,
 						replayIndex: $elm$core$Maybe$Nothing,
 						turnHopSerial: turnChanged ? (model.turnHopSerial + 1) : model.turnHopSerial,
 						version: incoming.version,
@@ -8486,7 +8487,7 @@ var $author$project$Main$update = F2(
 							return _Utils_Tuple2(
 								_Utils_update(
 									model,
-									{error: $elm$core$Maybe$Nothing}),
+									{error: $elm$core$Maybe$Nothing, pendingPlayAction: $elm$core$Maybe$Nothing, waitingListMember: true}),
 								$elm$core$Platform$Cmd$none);
 						case 'WaitingListLeft':
 							return _Utils_Tuple2(
@@ -8494,9 +8495,11 @@ var $author$project$Main$update = F2(
 									model,
 									{
 										error: $elm$core$Maybe$Nothing,
+										pendingPlayAction: $elm$core$Maybe$Nothing,
 										toast: $elm$core$Maybe$Just('You left the waiting list.'),
 										toastExiting: false,
-										toastExpiresAtMs: $elm$core$Maybe$Just(model.currentTimeMs + 2200)
+										toastExpiresAtMs: $elm$core$Maybe$Just(model.currentTimeMs + 2200),
+										waitingListMember: false
 									}),
 								$elm$core$Platform$Cmd$none);
 						case 'SeatFreed':
@@ -8822,13 +8825,22 @@ var $author$project$Main$update = F2(
 					$elm$core$Platform$Cmd$none);
 			case 'PauseOnlineGame':
 				return _Utils_Tuple2(
-					model,
+					_Utils_update(
+						model,
+						{
+							pendingPlayAction: $elm$core$Maybe$Just('pause')
+						}),
 					$author$project$Main$outgoingClientCommand($author$project$Port$Commands$pauseCommand));
 			case 'ClaimSeat':
 				var seatId = msg.a;
 				var serverSeatId = (seatId === 'blue') ? 'p1' : ((seatId === 'red') ? 'p2' : seatId);
 				return _Utils_Tuple2(
-					model,
+					_Utils_update(
+						model,
+						{
+							pendingPlayAction: $elm$core$Maybe$Just(
+								'claim-' + $author$project$Main$normalizeSeatId(seatId))
+						}),
 					$author$project$Main$outgoingClientCommand(
 						$elm$json$Json$Encode$object(
 							_List_fromArray(
@@ -8851,7 +8863,11 @@ var $author$project$Main$update = F2(
 								]))));
 			case 'JoinWaitingList':
 				return _Utils_Tuple2(
-					model,
+					_Utils_update(
+						model,
+						{
+							pendingPlayAction: $elm$core$Maybe$Just('join-waiting')
+						}),
 					$author$project$Main$outgoingClientCommand(
 						$elm$json$Json$Encode$object(
 							_List_fromArray(
@@ -8871,7 +8887,11 @@ var $author$project$Main$update = F2(
 								]))));
 			case 'LeaveWaitingList':
 				return _Utils_Tuple2(
-					model,
+					_Utils_update(
+						model,
+						{
+							pendingPlayAction: $elm$core$Maybe$Just('leave-waiting')
+						}),
 					$author$project$Main$outgoingClientCommand(
 						$elm$json$Json$Encode$object(
 							_List_fromArray(
@@ -8886,11 +8906,34 @@ var $author$project$Main$update = F2(
 									'clientId',
 									$elm$json$Json$Encode$string(model.clientId))
 								]))));
+			case 'FreeDisconnectedSeat':
+				var seatId = msg.a;
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{
+							pendingPlayAction: $elm$core$Maybe$Just('free-seat')
+						}),
+					$author$project$Main$outgoingClientCommand(
+						$elm$json$Json$Encode$object(
+							_List_fromArray(
+								[
+									_Utils_Tuple2(
+									'type',
+									$elm$json$Json$Encode$string('freeSeat')),
+									_Utils_Tuple2(
+									'seatId',
+									$elm$json$Json$Encode$string(
+										($author$project$Main$normalizeSeatId(seatId) === 'blue') ? 'p1' : 'p2'))
+								]))));
 			case 'LeaveSeat':
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{joinedSeat: $elm$core$Maybe$Nothing}),
+						{
+							joinedSeat: $elm$core$Maybe$Nothing,
+							pendingPlayAction: $elm$core$Maybe$Just('leave')
+						}),
 					$author$project$Main$outgoingClientCommand(
 						$elm$json$Json$Encode$object(
 							_List_fromArray(
@@ -8901,7 +8944,11 @@ var $author$project$Main$update = F2(
 								]))));
 			case 'ResumeOnlinePause':
 				return _Utils_Tuple2(
-					model,
+					_Utils_update(
+						model,
+						{
+							pendingPlayAction: $elm$core$Maybe$Just('resume')
+						}),
 					$author$project$Main$outgoingClientCommand($author$project$Port$Commands$resumeCommand));
 			case 'ClickLegalMove':
 				var point = msg.a;
@@ -9013,7 +9060,11 @@ var $author$project$Main$update = F2(
 							false));
 				} else {
 					return _Utils_Tuple2(
-						model,
+						_Utils_update(
+							model,
+							{
+								pendingPlayAction: $elm$core$Maybe$Just('continue')
+							}),
 						$author$project$Main$outgoingClientCommand(
 							$elm$json$Json$Encode$object(
 								_List_fromArray(
@@ -16396,7 +16447,7 @@ var $author$project$Main$heroStatusFor = function (model) {
 					var seatId = ownSeat.a;
 					return 'You are ' + $author$project$Main$turnColorLabel(seatId);
 				} else {
-					return 'Watching';
+					return model.waitingListMember ? 'Waiting list' : 'Watching';
 				}
 			}(),
 			turnText: $elm$core$String$isEmpty(turn) ? $author$project$Main$waitingStatusTextForBoard(board) : ('Turn: ' + $author$project$Main$turnColorLabel(turn))
@@ -17379,12 +17430,15 @@ var $author$project$Board$View$viewGridDot = F3(
 				_List_Nil)));
 		}
 	});
+var $elm$svg$Svg$Attributes$class = _VirtualDom_attribute('class');
+var $elm$svg$Svg$Events$on = $elm$html$Html$Events$on;
 var $elm$svg$Svg$Events$onClick = function (msg) {
 	return A2(
 		$elm$html$Html$Events$on,
 		'click',
 		$elm$json$Json$Decode$succeed(msg));
 };
+var $elm$svg$Svg$Attributes$pointerEvents = _VirtualDom_attribute('pointer-events');
 var $author$project$Board$View$viewLegalTarget = F3(
 	function (onMove, color, pt) {
 		return A2(
@@ -17393,7 +17447,24 @@ var $author$project$Board$View$viewLegalTarget = F3(
 				[
 					$elm$svg$Svg$Events$onClick(
 					onMove(pt)),
+					A2(
+					$elm$svg$Svg$Events$on,
+					'keydown',
+					A2(
+						$elm$json$Json$Decode$andThen,
+						function (key) {
+							return ((key === 'Enter') || (key === ' ')) ? $elm$json$Json$Decode$succeed(
+								onMove(pt)) : $elm$json$Json$Decode$fail('Not an activation key');
+						},
+						A2($elm$json$Json$Decode$field, 'key', $elm$json$Json$Decode$string))),
 					$elm$svg$Svg$Attributes$style('cursor:pointer'),
+					$elm$svg$Svg$Attributes$class('elm-legal-target elm-legal-own-turn'),
+					A2($elm$html$Html$Attributes$attribute, 'role', 'button'),
+					A2($elm$html$Html$Attributes$attribute, 'tabindex', '0'),
+					A2(
+					$elm$html$Html$Attributes$attribute,
+					'aria-label',
+					'Move to ' + ($elm$core$String$fromInt(pt.x) + (', ' + $elm$core$String$fromInt(pt.y)))),
 					A2($elm$html$Html$Attributes$attribute, 'data-elm-legal-context', 'own-turn'),
 					A2(
 					$elm$html$Html$Attributes$attribute,
@@ -17410,8 +17481,9 @@ var $author$project$Board$View$viewLegalTarget = F3(
 							$author$project$Board$View$sx(pt.x)),
 							$elm$svg$Svg$Attributes$cy(
 							$author$project$Board$View$sy(pt.y)),
-							$elm$svg$Svg$Attributes$r('24'),
-							$elm$svg$Svg$Attributes$fill('transparent')
+							$elm$svg$Svg$Attributes$r('33'),
+							$elm$svg$Svg$Attributes$fill('transparent'),
+							$elm$svg$Svg$Attributes$pointerEvents('all')
 						]),
 					_List_Nil),
 					A2(
@@ -17539,7 +17611,6 @@ var $author$project$Board$View$buildBurstPieces = function (burst) {
 		},
 		A2($elm$core$List$range, 0, 9));
 };
-var $elm$svg$Svg$Attributes$class = _VirtualDom_attribute('class');
 var $elm$core$Basics$modBy = _Basics_modBy;
 var $elm$svg$Svg$Attributes$width = _VirtualDom_attribute('width');
 var $elm$svg$Svg$Attributes$x = _VirtualDom_attribute('x');
@@ -18072,6 +18143,27 @@ var $author$project$Board$View$viewBoard = F5(
 					A2($author$project$Board$View$viewBall, ball, ballDisplayY)
 				]));
 	});
+var $author$project$Game$Screen$boardStateClass = function (state) {
+	switch (state.$) {
+		case 'WaitingForPlayers':
+			return 'waiting';
+		case 'OneSeatOccupied':
+			return 'one-seat';
+		case 'SessionActive':
+			return 'active';
+		case 'SessionPaused':
+			return 'paused';
+		case 'BetweenRounds':
+			return 'between-rounds';
+		case 'SessionEnded':
+			return 'ended';
+		case 'BoardExpired':
+			return 'expired';
+		default:
+			var value = state.a;
+			return 'unknown-' + value;
+	}
+};
 var $elm$html$Html$Attributes$classList = function (classes) {
 	return $elm$html$Html$Attributes$class(
 		A2(
@@ -18081,6 +18173,53 @@ var $elm$html$Html$Attributes$classList = function (classes) {
 				$elm$core$List$map,
 				$elm$core$Tuple$first,
 				A2($elm$core$List$filter, $elm$core$Tuple$second, classes))));
+};
+var $author$project$Game$Screen$seatIsDisconnected = function (seat) {
+	var _v0 = seat.state;
+	if (_v0.$ === 'DisconnectedReserved') {
+		return true;
+	} else {
+		return false;
+	}
+};
+var $author$project$Game$Screen$hasDisconnectedSeat = function (board) {
+	return $author$project$Game$Screen$seatIsDisconnected(board.blue) || $author$project$Game$Screen$seatIsDisconnected(board.red);
+};
+var $author$project$Game$Screen$timerUrgencyClass = function (config) {
+	if (config.isPaused || ((!_Utils_eq(config.replayIndex, $elm$core$Maybe$Nothing)) || (!_Utils_eq(config.board.state, $author$project$Board$Types$SessionActive)))) {
+		return 'is-calm';
+	} else {
+		var warningThreshold = A2(
+			$elm$core$Maybe$withDefault,
+			5,
+			A2(
+				$elm$core$Maybe$map,
+				function (limit) {
+					return A2(
+						$elm$core$Basics$min,
+						5,
+						A2(
+							$elm$core$Basics$max,
+							1,
+							$elm$core$Basics$round(limit * 0.34)));
+				},
+				config.timerSecs));
+		var activeSeconds = function () {
+			var _v1 = config.timerRemainingSecs;
+			if (_v1.$ === 'Just') {
+				var remaining = _v1.a;
+				return $elm$core$Maybe$Just(remaining);
+			} else {
+				return config.timerSecs;
+			}
+		}();
+		if (activeSeconds.$ === 'Just') {
+			var remaining = activeSeconds.a;
+			return (remaining <= 3) ? 'is-danger' : ((_Utils_cmp(remaining, warningThreshold) < 1) ? 'is-warning' : 'is-calm');
+		} else {
+			return 'is-calm';
+		}
+	}
 };
 var $author$project$Game$Screen$viewBoardBadgeHtml = F4(
 	function (position, color, name, score) {
@@ -18345,7 +18484,10 @@ var $author$project$Game$Screen$viewPauseOverlayHtml = function (overlay) {
 			[
 				$elm$html$Html$Attributes$id('pauseOverlay'),
 				$elm$html$Html$Attributes$class('pause-overlay'),
-				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')
+				A2($elm$html$Html$Attributes$attribute, 'role', 'status'),
+				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite'),
+				A2($elm$html$Html$Attributes$attribute, 'aria-atomic', 'true'),
+				A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'entered')
 			]),
 		_List_fromArray(
 			[
@@ -18439,7 +18581,10 @@ var $author$project$Game$Screen$viewWinnerOverlayHtml = F4(
 							_Utils_Tuple2('winner-overlay', true),
 							_Utils_Tuple2('winner-overlay-mobile', isCompactLayout)
 						])),
-					A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')
+					A2($elm$html$Html$Attributes$attribute, 'role', 'status'),
+					A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite'),
+					A2($elm$html$Html$Attributes$attribute, 'aria-atomic', 'true'),
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'entered')
 				]),
 			_List_fromArray(
 				[
@@ -18520,7 +18665,6 @@ var $author$project$Game$Screen$viewBoardStageHtml = F4(
 						[
 							_Utils_Tuple2('board-stage', true),
 							_Utils_Tuple2('paused', config.isPaused),
-							_Utils_Tuple2('mobile-hero-board', config.isCompactLayout),
 							_Utils_Tuple2('board-stage-flipped', config.boardFlipped)
 						]))
 				]),
@@ -18578,6 +18722,16 @@ var $author$project$Game$Screen$viewGhostButtonHtml = F4(
 						_List_fromArray(
 							[
 								_Utils_Tuple2(baseClass, true),
+								_Utils_Tuple2('tb-button', true),
+								_Utils_Tuple2(
+								'tb-button-destructive',
+								A2($elm$core$String$contains, 'danger', baseClass)),
+								_Utils_Tuple2(
+								'tb-button-primary',
+								A2($elm$core$String$contains, 'continue', baseClass)),
+								_Utils_Tuple2(
+								'tb-button-ghost',
+								(!A2($elm$core$String$contains, 'danger', baseClass)) && (!A2($elm$core$String$contains, 'continue', baseClass))),
 								_Utils_Tuple2('hidden', !isVisible)
 							]))
 					]),
@@ -18594,7 +18748,12 @@ var $author$project$Game$Screen$viewPausePanelHtml = function (overlay) {
 			[
 				$elm$html$Html$Attributes$class('pause-card pause-panel'),
 				A2($elm$html$Html$Attributes$attribute, 'data-elm-pause-panel', 'true'),
-				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')
+				A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'entered'),
+				A2($elm$html$Html$Attributes$attribute, 'role', 'status'),
+				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite'),
+				A2($elm$html$Html$Attributes$attribute, 'aria-atomic', 'true'),
+				A2($elm$html$Html$Attributes$attribute, 'data-motion-surface', 'play-status'),
+				A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed')
 			]),
 		_Utils_ap(
 			_List_fromArray(
@@ -18811,12 +18970,34 @@ var $author$project$Game$Screen$viewSquareIconButtonHtml = F4(
 						_List_fromArray(
 							[
 								_Utils_Tuple2(className, true),
+								_Utils_Tuple2('tb-button', true),
+								_Utils_Tuple2(
+								'tb-button-destructive',
+								A2($elm$core$String$contains, 'danger', className)),
+								_Utils_Tuple2(
+								'tb-button-secondary',
+								A2($elm$core$String$contains, 'success', className)),
+								_Utils_Tuple2(
+								'tb-button-ghost',
+								(!A2($elm$core$String$contains, 'danger', className)) && (!A2($elm$core$String$contains, 'success', className))),
 								_Utils_Tuple2(
 								'hidden',
+								_Utils_eq(onPress, $elm$core$Maybe$Nothing) && ((ariaLabel !== 'Leaving') && ((ariaLabel !== 'Pausing') && ((ariaLabel !== 'Resuming') && (ariaLabel !== 'Starting round'))))),
+								_Utils_Tuple2('is-pending', (ariaLabel === 'Leaving') || ((ariaLabel === 'Pausing') || ((ariaLabel === 'Resuming') || (ariaLabel === 'Starting round')))),
+								_Utils_Tuple2(
+								'is-disabled',
 								_Utils_eq(onPress, $elm$core$Maybe$Nothing))
 							])),
 						$elm$html$Html$Attributes$disabled(
 						_Utils_eq(onPress, $elm$core$Maybe$Nothing)),
+						A2(
+						$elm$html$Html$Attributes$attribute,
+						'aria-disabled',
+						_Utils_eq(onPress, $elm$core$Maybe$Nothing) ? 'true' : 'false'),
+						A2(
+						$elm$html$Html$Attributes$attribute,
+						'aria-busy',
+						((ariaLabel === 'Leaving') || ((ariaLabel === 'Pausing') || ((ariaLabel === 'Resuming') || (ariaLabel === 'Starting round')))) ? 'true' : 'false'),
 						A2($elm$html$Html$Attributes$attribute, 'aria-label', ariaLabel),
 						A2(
 						$elm$html$Html$Attributes$attribute,
@@ -18844,7 +19025,7 @@ var $author$project$Game$Screen$viewDesktopMatchPanelHtml = F2(
 			$elm$html$Html$aside,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('side mobile-page active'),
+					$elm$html$Html$Attributes$class('side mobile-page active elm-play-match-aside'),
 					A2($elm$html$Html$Attributes$attribute, 'data-mobile-page', 'match')
 				]),
 			_List_fromArray(
@@ -18853,7 +19034,7 @@ var $author$project$Game$Screen$viewDesktopMatchPanelHtml = F2(
 					$elm$html$Html$div,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('card scoreboard elm-match-panel')
+							$elm$html$Html$Attributes$class('card scoreboard elm-match-panel tb-lobby-card tb-surface')
 						]),
 					_Utils_ap(
 						_List_fromArray(
@@ -18892,7 +19073,8 @@ var $author$project$Game$Screen$viewDesktopMatchPanelHtml = F2(
 								$elm$html$Html$div,
 								_List_fromArray(
 									[
-										$elm$html$Html$Attributes$id('status')
+										$elm$html$Html$Attributes$id('status'),
+										A2($elm$html$Html$Attributes$attribute, 'role', 'status')
 									]),
 								_List_fromArray(
 									[
@@ -19002,14 +19184,48 @@ var $author$project$Game$Screen$viewDesktopMatchPanelHtml = F2(
 									]),
 								_List_fromArray(
 									[
-										A4($author$project$Game$Screen$viewSquareIconButtonHtml, 'elm-match-icon danger', config.leaveAction, '✕', 'Leave game'),
+										A4(
+										$author$project$Game$Screen$viewSquareIconButtonHtml,
+										'elm-match-icon danger',
+										_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('leave')) ? $elm$core$Maybe$Nothing : config.leaveAction,
+										_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('leave')) ? '…' : '✕',
+										_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('leave')) ? 'Leaving' : 'Leave game'),
 										A4(
 										$author$project$Game$Screen$viewSquareIconButtonHtml,
 										'elm-match-icon',
-										config.pauseAction,
-										config.isPaused ? '▶' : '⏸',
-										'Pause game'),
-										A4($author$project$Game$Screen$viewSquareIconButtonHtml, 'elm-match-icon success', config.newRoundAction, '↺', 'Start new round')
+										(_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('pause')) || _Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('resume'))) ? $elm$core$Maybe$Nothing : config.pauseAction,
+										(_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('pause')) || _Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('resume'))) ? '…' : (config.isPaused ? '▶' : '⏸'),
+										_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('pause')) ? 'Pausing' : (_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('resume')) ? 'Resuming' : (config.isPaused ? 'Resume game' : 'Pause game'))),
+										A4(
+										$author$project$Game$Screen$viewSquareIconButtonHtml,
+										'elm-match-icon success',
+										_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('continue')) ? $elm$core$Maybe$Nothing : config.newRoundAction,
+										_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('continue')) ? '…' : '↺',
+										_Utils_eq(
+											config.pendingPlayAction,
+											$elm$core$Maybe$Just('continue')) ? 'Starting round' : 'Start new round')
 									]))
 							]),
 						_Utils_ap(
@@ -19038,24 +19254,119 @@ var $author$project$Game$Screen$viewDesktopMatchPanelHtml = F2(
 										return _List_Nil;
 									}
 								}(),
-								_List_fromArray(
-									[
-										(config.showSeatActions && (config.showJoinBlue || config.showJoinRed)) ? A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('seat-actions')
-											]),
-										_List_fromArray(
-											[
-												A4($author$project$Game$Screen$viewGhostButtonHtml, 'ghost', config.showJoinBlue, render.joinBlueAction, 'Join Blue'),
-												A4($author$project$Game$Screen$viewGhostButtonHtml, 'ghost', config.showJoinRed, render.joinRedAction, 'Join Red')
-											])) : $elm$html$Html$text('')
-									])))))
+								_Utils_ap(
+									_List_fromArray(
+										[
+											(config.showSeatActions && (config.showJoinBlue || config.showJoinRed)) ? A2(
+											$elm$html$Html$div,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('seat-actions')
+												]),
+											_List_fromArray(
+												[
+													A4(
+													$author$project$Game$Screen$viewGhostButtonHtml,
+													'ghost',
+													!_Utils_eq(
+														config.pendingPlayAction,
+														$elm$core$Maybe$Just('claim-blue')),
+													_Utils_eq(
+														config.pendingPlayAction,
+														$elm$core$Maybe$Just('claim-blue')) ? $elm$core$Maybe$Nothing : render.joinBlueAction,
+													_Utils_eq(
+														config.pendingPlayAction,
+														$elm$core$Maybe$Just('claim-blue')) ? 'Claiming…' : 'Join Blue'),
+													A4(
+													$author$project$Game$Screen$viewGhostButtonHtml,
+													'ghost',
+													!_Utils_eq(
+														config.pendingPlayAction,
+														$elm$core$Maybe$Just('claim-red')),
+													_Utils_eq(
+														config.pendingPlayAction,
+														$elm$core$Maybe$Just('claim-red')) ? $elm$core$Maybe$Nothing : render.joinRedAction,
+													_Utils_eq(
+														config.pendingPlayAction,
+														$elm$core$Maybe$Just('claim-red')) ? 'Claiming…' : 'Join Red')
+												])) : $elm$html$Html$text('')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$div,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('elm-play-context-actions')
+												]),
+											_List_fromArray(
+												[
+													function () {
+													var _v2 = config.joinWaitingAction;
+													if (_v2.$ === 'Just') {
+														var action = _v2.a;
+														return A4(
+															$author$project$Game$Screen$viewGhostButtonHtml,
+															'ghost',
+															!_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('join-waiting')),
+															_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('join-waiting')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(action),
+															_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('join-waiting')) ? 'Joining…' : 'Join waiting list');
+													} else {
+														return $elm$html$Html$text('');
+													}
+												}(),
+													function () {
+													var _v3 = config.leaveWaitingAction;
+													if (_v3.$ === 'Just') {
+														var action = _v3.a;
+														return A4(
+															$author$project$Game$Screen$viewGhostButtonHtml,
+															'ghost',
+															!_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('leave-waiting')),
+															_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('leave-waiting')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(action),
+															_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('leave-waiting')) ? 'Leaving…' : 'Leave waiting list');
+													} else {
+														return $elm$html$Html$text('');
+													}
+												}(),
+													function () {
+													var _v4 = config.freeSeatAction;
+													if (_v4.$ === 'Just') {
+														var action = _v4.a;
+														return A4(
+															$author$project$Game$Screen$viewGhostButtonHtml,
+															'ghost success',
+															!_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('free-seat')),
+															_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('free-seat')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(action),
+															_Utils_eq(
+																config.pendingPlayAction,
+																$elm$core$Maybe$Just('free-seat')) ? 'Freeing…' : 'Make seat available');
+													} else {
+														return $elm$html$Html$text('');
+													}
+												}()
+												]))
+										]))))))
 				]));
 	});
-var $author$project$Game$Screen$viewReplayButton = F4(
-	function (enabled, onPress, icon, label) {
+var $author$project$Game$Screen$viewReplayButton = F5(
+	function (enabled, onPress, icon, label, isActive) {
 		return A2(
 			$elm$html$Html$button,
 			_Utils_ap(
@@ -19063,6 +19374,18 @@ var $author$project$Game$Screen$viewReplayButton = F4(
 					[
 						$elm$html$Html$Attributes$type_('button'),
 						$elm$html$Html$Attributes$disabled(!enabled),
+						$elm$html$Html$Attributes$classList(
+						_List_fromArray(
+							[
+								_Utils_Tuple2('is-disabled', !enabled),
+								_Utils_Tuple2('is-active', isActive),
+								_Utils_Tuple2('tb-button', true),
+								_Utils_Tuple2('tb-segment-btn', true)
+							])),
+						A2(
+						$elm$html$Html$Attributes$attribute,
+						'aria-pressed',
+						isActive ? 'true' : 'false'),
 						A2($elm$html$Html$Attributes$attribute, 'aria-label', label)
 					]),
 				$author$project$Game$Screen$onClickAttributes(
@@ -19102,7 +19425,12 @@ var $author$project$Game$Screen$viewReplayHtml = F3(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('board-replay replay')
+					$elm$html$Html$Attributes$class('board-replay replay tb-lobby-card tb-surface'),
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-surface', 'play-replay'),
+					A2(
+					$elm$html$Html$Attributes$attribute,
+					'data-motion-state',
+					isLive ? 'live' : 'replay')
 				]),
 			_List_fromArray(
 				[
@@ -19121,30 +19449,34 @@ var $author$project$Game$Screen$viewReplayHtml = F3(
 						]),
 					_List_fromArray(
 						[
-							A4(
+							A5(
 							$author$project$Game$Screen$viewReplayButton,
 							moveCount > 0,
 							$elm$core$Maybe$Just(actions.toStart),
 							'⏮',
-							'Start'),
-							A4(
+							'Start',
+							(moveCount > 0) && ((!currentIndex) && (!isLive))),
+							A5(
 							$author$project$Game$Screen$viewReplayButton,
 							moveCount > 0,
 							$elm$core$Maybe$Just(actions.stepBack),
 							'◀',
-							'Back'),
-							A4(
+							'Back',
+							false),
+							A5(
 							$author$project$Game$Screen$viewReplayButton,
 							moveCount > 0,
 							$elm$core$Maybe$Just(actions.stepForward),
 							'▶',
-							'Next'),
-							A4(
+							'Next',
+							false),
+							A5(
 							$author$project$Game$Screen$viewReplayButton,
 							moveCount > 0,
 							$elm$core$Maybe$Just(actions.toLive),
 							'⏭',
-							'Live')
+							'Live',
+							isLive)
 						])),
 					A2(
 					$elm$html$Html$div,
@@ -19176,15 +19508,21 @@ var $author$project$Game$Screen$viewReplayHtml = F3(
 						]))
 				]));
 	});
-var $author$project$Game$Screen$viewTimerPillHtml = F2(
-	function (timerSecs, timerRemainingSecs) {
+var $author$project$Game$Screen$viewTimerPillHtml = F3(
+	function (timerSecs, timerRemainingSecs, urgencyClass) {
 		if (timerSecs.$ === 'Just') {
 			var secs = timerSecs.a;
 			return A2(
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
-						$elm$html$Html$Attributes$class('elm-timer-display')
+						$elm$html$Html$Attributes$classList(
+						_List_fromArray(
+							[
+								_Utils_Tuple2('elm-timer-display', true),
+								_Utils_Tuple2('is-warning', urgencyClass === 'is-warning'),
+								_Utils_Tuple2('is-danger', urgencyClass === 'is-danger')
+							]))
 					]),
 				A2(
 					$elm$core$List$cons,
@@ -19217,11 +19555,16 @@ var $author$project$Game$Screen$viewTimerPillHtml = F2(
 	});
 var $author$project$Game$Screen$viewDesktopBoardScreenHtml = F3(
 	function (normalizeSeatId, config, render) {
+		var urgencyClass = $author$project$Game$Screen$timerUrgencyClass(config);
 		return A2(
 			$elm$html$Html$section,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('game-layout')
+					$elm$html$Html$Attributes$class('game-layout elm-play-layout'),
+					A2(
+					$elm$html$Html$Attributes$attribute,
+					'data-board-state',
+					$author$project$Game$Screen$boardStateClass(config.board.state))
 				]),
 			_List_fromArray(
 				[
@@ -19229,8 +19572,16 @@ var $author$project$Game$Screen$viewDesktopBoardScreenHtml = F3(
 					$elm$html$Html$div,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('board-card mobile-page active'),
-							A2($elm$html$Html$Attributes$attribute, 'data-mobile-page', 'play')
+							$elm$html$Html$Attributes$class('board-card mobile-page active elm-play-board-card tb-lobby-card tb-surface'),
+							A2($elm$html$Html$Attributes$attribute, 'data-mobile-page', 'play'),
+							$elm$html$Html$Attributes$classList(
+							_List_fromArray(
+								[
+									_Utils_Tuple2('is-paused', config.isPaused),
+									_Utils_Tuple2(
+									'has-disconnected-seat',
+									$author$project$Game$Screen$hasDisconnectedSeat(config.board))
+								]))
 						]),
 					_List_fromArray(
 						[
@@ -19238,28 +19589,53 @@ var $author$project$Game$Screen$viewDesktopBoardScreenHtml = F3(
 							$elm$html$Html$div,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$id('playStatus'),
-									$elm$html$Html$Attributes$class('play-status')
+									$elm$html$Html$Attributes$class('elm-play-board-meta')
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text(config.statusText)
-								])),
-							A2($author$project$Game$Screen$viewTimerPillHtml, config.timerSecs, config.timerRemainingSecs),
-							A2(
-							$elm$html$Html$div,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$classList(
+									A2(
+									$elm$html$Html$div,
 									_List_fromArray(
 										[
-											_Utils_Tuple2('turn-indicator', true),
-											_Utils_Tuple2('red', config.turnIndicatorIsRed)
+											$elm$html$Html$Attributes$id('playStatus'),
+											$elm$html$Html$Attributes$classList(
+											_List_fromArray(
+												[
+													_Utils_Tuple2('play-status', true),
+													_Utils_Tuple2('elm-play-status-badge', true),
+													_Utils_Tuple2(urgencyClass, true)
+												])),
+											A2($elm$html$Html$Attributes$attribute, 'role', 'status'),
+											A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite'),
+											A2($elm$html$Html$Attributes$attribute, 'aria-atomic', 'true'),
+											A2($elm$html$Html$Attributes$attribute, 'data-motion-surface', 'play-status'),
+											A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text(config.statusText)
+										])),
+									A3($author$project$Game$Screen$viewTimerPillHtml, config.timerSecs, config.timerRemainingSecs, urgencyClass),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$classList(
+											_List_fromArray(
+												[
+													_Utils_Tuple2('turn-indicator', true),
+													_Utils_Tuple2('elm-play-turn-indicator', true),
+													_Utils_Tuple2('red', config.turnIndicatorIsRed),
+													_Utils_Tuple2(urgencyClass, true)
+												])),
+											A2($elm$html$Html$Attributes$attribute, 'role', 'status'),
+											A2($elm$html$Html$Attributes$attribute, 'data-motion-surface', 'play-turn'),
+											A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text(config.turnIndicatorText)
 										]))
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text(config.turnIndicatorText)
 								])),
 							A4($author$project$Game$Screen$viewBoardStageHtml, normalizeSeatId, true, config, render),
 							A3($author$project$Game$Screen$viewReplayHtml, render.replayActions, config.replayIndex, config.moveCount)
@@ -19307,7 +19683,9 @@ var $author$project$Game$Screen$mobileCard = function (children) {
 				A4($mdgriffith$elm_ui$Element$rgba255, 2, 29, 10, 214)),
 				$mdgriffith$elm_ui$Element$Font$color(
 				A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246)),
-				$mdgriffith$elm_ui$Element$Font$size(13)
+				$mdgriffith$elm_ui$Element$Font$size(13),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				$elm$html$Html$Attributes$class('elm-mobile-card tb-lobby-card tb-surface'))
 			]),
 		children);
 };
@@ -19330,8 +19708,8 @@ var $mdgriffith$elm_ui$Element$paragraph = F2(
 						attrs))),
 			$mdgriffith$elm_ui$Internal$Model$Unkeyed(children));
 	});
-var $author$project$Game$Screen$viewMobileReplayButton = F4(
-	function (enabled, onPress, icon, label) {
+var $author$project$Game$Screen$viewMobileReplayButton = F5(
+	function (enabled, onPress, icon, label, isActive) {
 		return A2(
 			$mdgriffith$elm_ui$Element$Input$button,
 			_List_fromArray(
@@ -19349,14 +19727,50 @@ var $author$project$Game$Screen$viewMobileReplayButton = F4(
 					$mdgriffith$elm_ui$Element$Font$size(16),
 					$mdgriffith$elm_ui$Element$Font$bold,
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					A2($elm$html$Html$Attributes$attribute, 'aria-label', label))
+					A2($elm$html$Html$Attributes$attribute, 'aria-label', label)),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2(
+						$elm$html$Html$Attributes$attribute,
+						'aria-pressed',
+						isActive ? 'true' : 'false')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$classList(
+						_List_fromArray(
+							[
+								_Utils_Tuple2('elm-mobile-replay-btn', true),
+								_Utils_Tuple2('tb-button', true),
+								_Utils_Tuple2('tb-segment-btn', true),
+								_Utils_Tuple2('is-active', isActive),
+								_Utils_Tuple2('is-disabled', !enabled)
+							])))
 				]),
 			{
 				label: A2(
-					$mdgriffith$elm_ui$Element$el,
+					$mdgriffith$elm_ui$Element$column,
 					_List_fromArray(
-						[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-					$mdgriffith$elm_ui$Element$text(icon)),
+						[
+							$mdgriffith$elm_ui$Element$centerX,
+							$mdgriffith$elm_ui$Element$centerY,
+							$mdgriffith$elm_ui$Element$spacing(2)
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$size(16)
+								]),
+							$mdgriffith$elm_ui$Element$text(icon)),
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$size(11),
+									$mdgriffith$elm_ui$Element$Font$semiBold
+								]),
+							$mdgriffith$elm_ui$Element$text(label))
+						])),
 				onPress: enabled ? onPress : $elm$core$Maybe$Nothing
 			});
 	});
@@ -19365,92 +19779,115 @@ var $author$project$Game$Screen$viewMobileReplayCard = F3(
 		var currentIndex = A2($elm$core$Maybe$withDefault, moveCount, replayIndex);
 		var label = (!moveCount) ? 'Replay appears once moves are made.' : ('Move ' + ($elm$core$String$fromInt(currentIndex) + (' of ' + ($elm$core$String$fromInt(moveCount) + (_Utils_eq(replayIndex, $elm$core$Maybe$Nothing) ? ' - live board' : '')))));
 		var progress = (moveCount <= 0) ? 0 : $elm$core$Basics$round((currentIndex / moveCount) * 100);
-		return $author$project$Game$Screen$mobileCard(
+		return A2(
+			$mdgriffith$elm_ui$Element$el,
 			_List_fromArray(
 				[
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$class('elm-mobile-replay-card tb-lobby-card tb-surface')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2($elm$html$Html$Attributes$attribute, 'data-motion-surface', 'play-replay')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
 					A2(
-					$mdgriffith$elm_ui$Element$el,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$Font$size(15),
-							$mdgriffith$elm_ui$Element$Font$bold,
-							$mdgriffith$elm_ui$Element$Font$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
-						]),
-					$mdgriffith$elm_ui$Element$text('Replay')),
-					A2(
-					$mdgriffith$elm_ui$Element$row,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$spacing(8)
-						]),
-					_List_fromArray(
-						[
-							A4(
-							$author$project$Game$Screen$viewMobileReplayButton,
-							moveCount > 0,
-							$elm$core$Maybe$Just(actions.toStart),
-							'⏮',
-							'Start'),
-							A4(
-							$author$project$Game$Screen$viewMobileReplayButton,
-							moveCount > 0,
-							$elm$core$Maybe$Just(actions.stepBack),
-							'◀',
-							'Back'),
-							A4(
-							$author$project$Game$Screen$viewMobileReplayButton,
-							moveCount > 0,
-							$elm$core$Maybe$Just(actions.stepForward),
-							'▶',
-							'Next'),
-							A4(
-							$author$project$Game$Screen$viewMobileReplayButton,
-							moveCount > 0,
-							$elm$core$Maybe$Just(actions.toLive),
-							'⏭',
-							'Live')
-						])),
-					A2(
-					$mdgriffith$elm_ui$Element$el,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$height(
-							$mdgriffith$elm_ui$Element$px(8)),
-							$mdgriffith$elm_ui$Element$Border$rounded(999),
-							$mdgriffith$elm_ui$Element$Background$color(
-							A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 28)),
-							$mdgriffith$elm_ui$Element$clip
-						]),
-					A2(
+						$elm$html$Html$Attributes$attribute,
+						'data-motion-state',
+						_Utils_eq(replayIndex, $elm$core$Maybe$Nothing) ? 'live' : 'replay'))
+				]),
+			$author$project$Game$Screen$mobileCard(
+				_List_fromArray(
+					[
+						A2(
 						$mdgriffith$elm_ui$Element$el,
 						_List_fromArray(
 							[
-								$mdgriffith$elm_ui$Element$width(
-								$mdgriffith$elm_ui$Element$fillPortion(progress)),
-								$mdgriffith$elm_ui$Element$height($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$Font$size(15),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246)),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								$elm$html$Html$Attributes$class('tb-play-replay-title'))
+							]),
+						$mdgriffith$elm_ui$Element$text('Replay')),
+						A2(
+						$mdgriffith$elm_ui$Element$row,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$spacing(8)
+							]),
+						_List_fromArray(
+							[
+								A5(
+								$author$project$Game$Screen$viewMobileReplayButton,
+								moveCount > 0,
+								$elm$core$Maybe$Just(actions.toStart),
+								'⏮',
+								'Start',
+								(moveCount > 0) && ((!currentIndex) && (!_Utils_eq(replayIndex, $elm$core$Maybe$Nothing)))),
+								A5(
+								$author$project$Game$Screen$viewMobileReplayButton,
+								moveCount > 0,
+								$elm$core$Maybe$Just(actions.stepBack),
+								'◀',
+								'Back',
+								false),
+								A5(
+								$author$project$Game$Screen$viewMobileReplayButton,
+								moveCount > 0,
+								$elm$core$Maybe$Just(actions.stepForward),
+								'▶',
+								'Next',
+								false),
+								A5(
+								$author$project$Game$Screen$viewMobileReplayButton,
+								moveCount > 0,
+								$elm$core$Maybe$Just(actions.toLive),
+								'⏭',
+								'Live',
+								_Utils_eq(replayIndex, $elm$core$Maybe$Nothing))
+							])),
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$height(
+								$mdgriffith$elm_ui$Element$px(8)),
 								$mdgriffith$elm_ui$Element$Border$rounded(999),
 								$mdgriffith$elm_ui$Element$Background$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 24, 221, 79))
+								A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 28)),
+								$mdgriffith$elm_ui$Element$clip
 							]),
-						$mdgriffith$elm_ui$Element$none)),
-					A2(
-					$mdgriffith$elm_ui$Element$paragraph,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$Font$size(13),
-							$mdgriffith$elm_ui$Element$Font$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 200, 220, 200)),
-							$mdgriffith$elm_ui$Element$Font$bold
-						]),
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$text(label)
-						]))
-				]));
+						A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$width(
+									$mdgriffith$elm_ui$Element$fillPortion(progress)),
+									$mdgriffith$elm_ui$Element$height($mdgriffith$elm_ui$Element$fill),
+									$mdgriffith$elm_ui$Element$Border$rounded(999),
+									$mdgriffith$elm_ui$Element$Background$color(
+									A3($mdgriffith$elm_ui$Element$rgb255, 24, 221, 79))
+								]),
+							$mdgriffith$elm_ui$Element$none)),
+						A2(
+						$mdgriffith$elm_ui$Element$paragraph,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$Font$size(13),
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 200, 220, 200)),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								$elm$html$Html$Attributes$class('tb-play-replay-copy'))
+							]),
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$text(label)
+							]))
+					])));
 	});
 var $mdgriffith$elm_ui$Internal$Flag$letterSpacing = $mdgriffith$elm_ui$Internal$Flag$flag(16);
 var $mdgriffith$elm_ui$Element$Font$letterSpacing = function (offset) {
@@ -19464,7 +19901,8 @@ var $mdgriffith$elm_ui$Element$Font$letterSpacing = function (offset) {
 			$elm$core$String$fromFloat(offset) + 'px'));
 };
 var $author$project$Game$Screen$viewMobileActionButton = F4(
-	function (isDanger, msg, icon, label) {
+	function (isDanger, onPress, icon, label) {
+		var pending = A2($elm$core$String$contains, '…', label);
 		return A2(
 			$mdgriffith$elm_ui$Element$Input$button,
 			_List_fromArray(
@@ -19484,6 +19922,25 @@ var $author$project$Game$Screen$viewMobileActionButton = F4(
 					$mdgriffith$elm_ui$Element$htmlAttribute(
 					A2($elm$html$Html$Attributes$attribute, 'aria-label', label)),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$classList(
+						_List_fromArray(
+							[
+								_Utils_Tuple2('elm-mobile-action-btn', true),
+								_Utils_Tuple2('tb-button', true),
+								_Utils_Tuple2('tb-button-destructive', isDanger),
+								_Utils_Tuple2('tb-button-ghost', !isDanger),
+								_Utils_Tuple2('is-danger', isDanger),
+								_Utils_Tuple2(
+								'is-disabled',
+								_Utils_eq(onPress, $elm$core$Maybe$Nothing)),
+								_Utils_Tuple2('is-pending', pending)
+							]))),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					A2(
+						$elm$html$Html$Attributes$attribute,
+						'aria-busy',
+						pending ? 'true' : 'false')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
 					A2(
 						$elm$html$Html$Attributes$attribute,
 						'data-elm-command',
@@ -19491,15 +19948,36 @@ var $author$project$Game$Screen$viewMobileActionButton = F4(
 				]),
 			{
 				label: A2(
-					$mdgriffith$elm_ui$Element$el,
+					$mdgriffith$elm_ui$Element$row,
 					_List_fromArray(
-						[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-					$mdgriffith$elm_ui$Element$text(icon)),
-				onPress: $elm$core$Maybe$Just(msg)
+						[
+							$mdgriffith$elm_ui$Element$centerX,
+							$mdgriffith$elm_ui$Element$centerY,
+							$mdgriffith$elm_ui$Element$spacing(8)
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$size(16)
+								]),
+							$mdgriffith$elm_ui$Element$text(icon)),
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$size(13),
+									$mdgriffith$elm_ui$Element$Font$semiBold
+								]),
+							$mdgriffith$elm_ui$Element$text(label))
+						])),
+				onPress: onPress
 			});
 	});
 var $author$project$Game$Screen$viewMobileJoinSeatButton = F2(
-	function (seat, msg) {
+	function (seat, onPress) {
 		var seatLabel = (seat === 'red') ? 'Red' : 'Blue';
 		var dotColor = (seat === 'red') ? A3($mdgriffith$elm_ui$Element$rgb255, 255, 88, 80) : A3($mdgriffith$elm_ui$Element$rgb255, 58, 151, 255);
 		var borderColor = (seat === 'red') ? A3($mdgriffith$elm_ui$Element$rgb255, 153, 55, 51) : A3($mdgriffith$elm_ui$Element$rgb255, 54, 106, 173);
@@ -19519,7 +19997,16 @@ var $author$project$Game$Screen$viewMobileJoinSeatButton = F2(
 					$mdgriffith$elm_ui$Element$Font$size(14),
 					$mdgriffith$elm_ui$Element$Font$bold,
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Join ' + seatLabel))
+					A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Join ' + seatLabel)),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$classList(
+						_List_fromArray(
+							[
+								_Utils_Tuple2('elm-mobile-action-btn', true),
+								_Utils_Tuple2('tb-button', true),
+								_Utils_Tuple2('tb-button-secondary', true),
+								_Utils_Tuple2('is-join', true)
+							])))
 				]),
 			{
 				label: A2(
@@ -19542,7 +20029,7 @@ var $author$project$Game$Screen$viewMobileJoinSeatButton = F2(
 							$mdgriffith$elm_ui$Element$text('●')),
 							$mdgriffith$elm_ui$Element$text('Join ' + seatLabel)
 						])),
-				onPress: $elm$core$Maybe$Just(msg)
+				onPress: onPress
 			});
 	});
 var $author$project$Game$Screen$viewMobilePrimaryActionButton = F3(
@@ -19561,14 +20048,31 @@ var $author$project$Game$Screen$viewMobilePrimaryActionButton = F3(
 					$mdgriffith$elm_ui$Element$Font$bold,
 					$mdgriffith$elm_ui$Element$Font$size(16),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					A2($elm$html$Html$Attributes$attribute, 'aria-label', label))
+					A2($elm$html$Html$Attributes$attribute, 'aria-label', label)),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$class('elm-mobile-primary-action-btn tb-button tb-button-primary'))
 				]),
 			{
 				label: A2(
-					$mdgriffith$elm_ui$Element$el,
+					$mdgriffith$elm_ui$Element$row,
 					_List_fromArray(
-						[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-					$mdgriffith$elm_ui$Element$text(icon)),
+						[
+							$mdgriffith$elm_ui$Element$centerX,
+							$mdgriffith$elm_ui$Element$centerY,
+							$mdgriffith$elm_ui$Element$spacing(8)
+						]),
+					_List_fromArray(
+						[
+							$mdgriffith$elm_ui$Element$text(icon),
+							A2(
+							$mdgriffith$elm_ui$Element$el,
+							_List_fromArray(
+								[
+									$mdgriffith$elm_ui$Element$Font$size(13),
+									$mdgriffith$elm_ui$Element$Font$semiBold
+								]),
+							$mdgriffith$elm_ui$Element$text(label))
+						])),
 				onPress: $elm$core$Maybe$Just(msg)
 			});
 	});
@@ -19595,7 +20099,9 @@ var $author$project$Game$Screen$viewMobileEllipsisText = F3(
 					$mdgriffith$elm_ui$Element$htmlAttribute(
 					A2($elm$html$Html$Attributes$style, 'text-overflow', 'ellipsis')),
 					$mdgriffith$elm_ui$Element$htmlAttribute(
-					A2($elm$html$Html$Attributes$style, 'white-space', 'nowrap'))
+					A2($elm$html$Html$Attributes$style, 'white-space', 'nowrap')),
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$class('elm-mobile-score-name'))
 				]),
 			$mdgriffith$elm_ui$Element$text(label));
 	});
@@ -19617,7 +20123,9 @@ var $author$project$Game$Screen$viewMobileScorePill = F3(
 							$mdgriffith$elm_ui$Element$Font$size(32),
 							$mdgriffith$elm_ui$Element$Font$bold,
 							$mdgriffith$elm_ui$Element$Font$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 255, 255, 255))
+							A3($mdgriffith$elm_ui$Element$rgb255, 255, 255, 255)),
+							$mdgriffith$elm_ui$Element$htmlAttribute(
+							$elm$html$Html$Attributes$class('elm-mobile-score-value'))
 						]),
 					$mdgriffith$elm_ui$Element$text(
 						$elm$core$String$fromInt(score)))
@@ -19636,7 +20144,9 @@ var $author$project$Game$Screen$viewMobileScorePill = F3(
 							$mdgriffith$elm_ui$Element$Font$size(32),
 							$mdgriffith$elm_ui$Element$Font$bold,
 							$mdgriffith$elm_ui$Element$Font$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 255, 255, 255))
+							A3($mdgriffith$elm_ui$Element$rgb255, 255, 255, 255)),
+							$mdgriffith$elm_ui$Element$htmlAttribute(
+							$elm$html$Html$Attributes$class('elm-mobile-score-value'))
 						]),
 					$mdgriffith$elm_ui$Element$text(
 						$elm$core$String$fromInt(score)))
@@ -19706,17 +20216,19 @@ var $author$project$Game$Screen$viewMobileScorePill = F3(
 					A2($mdgriffith$elm_ui$Element$paddingXY, 10, 9),
 					$mdgriffith$elm_ui$Element$Border$rounded(18),
 					$mdgriffith$elm_ui$Element$Background$color(
-					A3($mdgriffith$elm_ui$Element$rgb255, 15, 42, 22)),
+					A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 230)),
 					$mdgriffith$elm_ui$Element$Border$width(1),
 					$mdgriffith$elm_ui$Element$Border$color(
 					(color === 'blue') ? A3($mdgriffith$elm_ui$Element$rgb255, 34, 90, 160) : A3($mdgriffith$elm_ui$Element$rgb255, 142, 49, 45)),
-					$mdgriffith$elm_ui$Element$clip
+					$mdgriffith$elm_ui$Element$clip,
+					$mdgriffith$elm_ui$Element$htmlAttribute(
+					$elm$html$Html$Attributes$class('elm-mobile-score-pill'))
 				]),
 			_List_fromArray(
 				[nameRow, scoreRow]));
 	});
-var $author$project$Game$Screen$viewMobileTimerChip = F2(
-	function (timerSecs, timerRemainingSecs) {
+var $author$project$Game$Screen$viewMobileTimerChip = F3(
+	function (timerSecs, timerRemainingSecs, urgencyClass) {
 		if (timerSecs.$ === 'Just') {
 			var secs = timerSecs.a;
 			return A2(
@@ -19734,7 +20246,16 @@ var $author$project$Game$Screen$viewMobileTimerChip = F2(
 						$mdgriffith$elm_ui$Element$Font$color(
 						A3($mdgriffith$elm_ui$Element$rgb255, 240, 255, 244)),
 						$mdgriffith$elm_ui$Element$Font$size(12),
-						$mdgriffith$elm_ui$Element$Font$bold
+						$mdgriffith$elm_ui$Element$Font$bold,
+						$mdgriffith$elm_ui$Element$htmlAttribute(
+						$elm$html$Html$Attributes$class('elm-mobile-timer-chip tb-board-state-badge')),
+						$mdgriffith$elm_ui$Element$htmlAttribute(
+						$elm$html$Html$Attributes$classList(
+							_List_fromArray(
+								[
+									_Utils_Tuple2('is-warning', urgencyClass === 'is-warning'),
+									_Utils_Tuple2('is-danger', urgencyClass === 'is-danger')
+								])))
 					]),
 				A2(
 					$elm$core$List$cons,
@@ -19781,210 +20302,373 @@ var $author$project$Game$Screen$viewShareMobileButton = function (shareMsg) {
 				$mdgriffith$elm_ui$Element$Font$size(16),
 				$mdgriffith$elm_ui$Element$Font$bold,
 				$mdgriffith$elm_ui$Element$htmlAttribute(
-				A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Share'))
+				A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Share')),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				$elm$html$Html$Attributes$class('elm-mobile-action-btn elm-mobile-share-btn tb-button tb-button-secondary'))
 			]),
 		{
 			label: A2(
-				$mdgriffith$elm_ui$Element$el,
+				$mdgriffith$elm_ui$Element$row,
 				_List_fromArray(
-					[$mdgriffith$elm_ui$Element$centerX, $mdgriffith$elm_ui$Element$centerY]),
-				$mdgriffith$elm_ui$Element$html($author$project$Game$Screen$shareIconSvg)),
+					[
+						$mdgriffith$elm_ui$Element$centerX,
+						$mdgriffith$elm_ui$Element$centerY,
+						$mdgriffith$elm_ui$Element$spacing(8)
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$size(15)
+							]),
+						$mdgriffith$elm_ui$Element$html($author$project$Game$Screen$shareIconSvg)),
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$Font$size(13),
+								$mdgriffith$elm_ui$Element$Font$semiBold
+							]),
+						$mdgriffith$elm_ui$Element$text('Share'))
+					])),
 			onPress: $elm$core$Maybe$Just(shareMsg)
 		});
 };
 var $author$project$Game$Screen$viewMobileTopCard = F2(
 	function (config, render) {
-		return (!_Utils_eq(config.newRoundAction, $elm$core$Maybe$Nothing)) ? $author$project$Game$Screen$mobileCard(
+		var topCardClass = $mdgriffith$elm_ui$Element$htmlAttribute(
+			$elm$html$Html$Attributes$classList(
+				_List_fromArray(
+					[
+						_Utils_Tuple2('elm-mobile-top-card', true),
+						_Utils_Tuple2('tb-lobby-card', true),
+						_Utils_Tuple2('tb-surface', true),
+						_Utils_Tuple2('is-paused', config.isPaused),
+						_Utils_Tuple2(
+						'is-round-complete',
+						!_Utils_eq(config.newRoundAction, $elm$core$Maybe$Nothing)),
+						_Utils_Tuple2(
+						$author$project$Game$Screen$timerUrgencyClass(config),
+						true)
+					])));
+		return (!_Utils_eq(config.newRoundAction, $elm$core$Maybe$Nothing)) ? A2(
+			$mdgriffith$elm_ui$Element$el,
 			_List_fromArray(
 				[
-					A2(
-					$mdgriffith$elm_ui$Element$row,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$centerY
-						]),
-					_List_fromArray(
-						[
-							A2(
-							$mdgriffith$elm_ui$Element$el,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$Font$color(
-									A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 170)),
-									$mdgriffith$elm_ui$Element$Font$size(11),
-									$mdgriffith$elm_ui$Element$Font$semiBold
-								]),
-							$mdgriffith$elm_ui$Element$text(config.matchSubtitle)),
-							A2(
-							$mdgriffith$elm_ui$Element$el,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$alignRight,
-									$mdgriffith$elm_ui$Element$Font$color(
-									A3($mdgriffith$elm_ui$Element$rgb255, 141, 255, 174)),
-									$mdgriffith$elm_ui$Element$Font$size(11),
-									$mdgriffith$elm_ui$Element$Font$bold,
-									$mdgriffith$elm_ui$Element$Font$letterSpacing(1)
-								]),
-							$mdgriffith$elm_ui$Element$text('ROUND COMPLETE'))
-						])),
-					A2(
-					$mdgriffith$elm_ui$Element$row,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$spacing(8),
-							$mdgriffith$elm_ui$Element$centerY
-						]),
-					_List_fromArray(
-						[
-							A3($author$project$Game$Screen$viewMobileScorePill, 'blue', render.blueName, render.blueScore),
-							A3($author$project$Game$Screen$viewMobileScorePill, 'red', render.redName, render.redScore)
-						])),
-					A2(
-					$mdgriffith$elm_ui$Element$row,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$spacing(10)
-						]),
-					A2(
-						$elm$core$List$filterMap,
-						$elm$core$Basics$identity,
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					topCardClass
+				]),
+			$author$project$Game$Screen$mobileCard(
+				_List_fromArray(
+					[
+						A2(
+						$mdgriffith$elm_ui$Element$row,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$centerY
+							]),
 						_List_fromArray(
 							[
 								A2(
-								$elm$core$Maybe$map,
-								function (msg) {
-									return A3($author$project$Game$Screen$viewMobilePrimaryActionButton, msg, '▶', 'Continue');
-								},
-								config.newRoundAction),
+								$mdgriffith$elm_ui$Element$el,
+								_List_fromArray(
+									[
+										$mdgriffith$elm_ui$Element$Font$color(
+										A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 170)),
+										$mdgriffith$elm_ui$Element$Font$size(11),
+										$mdgriffith$elm_ui$Element$Font$semiBold,
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$class('tb-play-card-label'))
+									]),
+								$mdgriffith$elm_ui$Element$text(config.matchSubtitle)),
 								A2(
-								$elm$core$Maybe$map,
-								function (msg) {
-									return A4($author$project$Game$Screen$viewMobileActionButton, true, msg, '✕', 'Leave');
-								},
-								config.leaveAction)
-							])))
-				])) : $author$project$Game$Screen$mobileCard(
+								$mdgriffith$elm_ui$Element$el,
+								_List_fromArray(
+									[
+										$mdgriffith$elm_ui$Element$alignRight,
+										$mdgriffith$elm_ui$Element$Font$color(
+										A3($mdgriffith$elm_ui$Element$rgb255, 141, 255, 174)),
+										$mdgriffith$elm_ui$Element$Font$size(11),
+										$mdgriffith$elm_ui$Element$Font$bold,
+										$mdgriffith$elm_ui$Element$Font$letterSpacing(1),
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$class('tb-play-card-accent'))
+									]),
+								$mdgriffith$elm_ui$Element$text('ROUND COMPLETE'))
+							])),
+						A2(
+						$mdgriffith$elm_ui$Element$row,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$spacing(8),
+								$mdgriffith$elm_ui$Element$centerY
+							]),
+						_List_fromArray(
+							[
+								A3($author$project$Game$Screen$viewMobileScorePill, 'blue', render.blueName, render.blueScore),
+								A3($author$project$Game$Screen$viewMobileScorePill, 'red', render.redName, render.redScore)
+							])),
+						A2(
+						$mdgriffith$elm_ui$Element$row,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$spacing(10)
+							]),
+						A2(
+							$elm$core$List$filterMap,
+							$elm$core$Basics$identity,
+							_List_fromArray(
+								[
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A3($author$project$Game$Screen$viewMobilePrimaryActionButton, msg, '▶', 'Continue');
+									},
+									config.newRoundAction),
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A4(
+											$author$project$Game$Screen$viewMobileActionButton,
+											true,
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('leave')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(msg),
+											'✕',
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('leave')) ? 'Leaving…' : 'Leave');
+									},
+									config.leaveAction)
+								])))
+					]))) : A2(
+			$mdgriffith$elm_ui$Element$el,
 			_List_fromArray(
 				[
-					A2(
-					$mdgriffith$elm_ui$Element$row,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$centerY
-						]),
-					_List_fromArray(
-						[
-							A2($author$project$Game$Screen$viewMobileTimerChip, config.timerSecs, config.timerRemainingSecs),
-							A2(
-							$mdgriffith$elm_ui$Element$el,
-							_List_fromArray(
-								[
-									$mdgriffith$elm_ui$Element$alignRight,
-									$mdgriffith$elm_ui$Element$Font$color(
-									A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 170)),
-									$mdgriffith$elm_ui$Element$Font$size(11),
-									$mdgriffith$elm_ui$Element$Font$semiBold
-								]),
-							$mdgriffith$elm_ui$Element$text(config.matchSubtitle))
-						])),
-					A2(
-					$mdgriffith$elm_ui$Element$el,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							A2($mdgriffith$elm_ui$Element$paddingXY, 12, 10),
-							$mdgriffith$elm_ui$Element$Border$rounded(18),
-							$mdgriffith$elm_ui$Element$Background$color(
-							config.turnIndicatorIsRed ? A3($mdgriffith$elm_ui$Element$rgb255, 83, 29, 26) : A3($mdgriffith$elm_ui$Element$rgb255, 17, 54, 76)),
-							$mdgriffith$elm_ui$Element$Border$width(1),
-							$mdgriffith$elm_ui$Element$Border$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 76, 106, 118)),
-							$mdgriffith$elm_ui$Element$Font$color(
-							A3($mdgriffith$elm_ui$Element$rgb255, 245, 249, 244)),
-							$mdgriffith$elm_ui$Element$Font$size(15),
-							$mdgriffith$elm_ui$Element$Font$bold
-						]),
-					A2(
-						$mdgriffith$elm_ui$Element$paragraph,
-						_List_Nil,
+					$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+					topCardClass
+				]),
+			$author$project$Game$Screen$mobileCard(
+				_List_fromArray(
+					[
+						A2(
+						$mdgriffith$elm_ui$Element$row,
 						_List_fromArray(
 							[
-								$mdgriffith$elm_ui$Element$text(render.statusBanner)
-							]))),
-					A2(
-					$mdgriffith$elm_ui$Element$row,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$spacing(8),
-							$mdgriffith$elm_ui$Element$centerY
-						]),
-					_List_fromArray(
-						[
-							A3($author$project$Game$Screen$viewMobileScorePill, 'blue', render.blueName, render.blueScore),
-							A3($author$project$Game$Screen$viewMobileScorePill, 'red', render.redName, render.redScore)
-						])),
-					A2(
-					$mdgriffith$elm_ui$Element$wrappedRow,
-					_List_fromArray(
-						[
-							$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
-							$mdgriffith$elm_ui$Element$spacing(10)
-						]),
-					A2(
-						$elm$core$List$filterMap,
-						$elm$core$Basics$identity,
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$centerY
+							]),
 						_List_fromArray(
 							[
+								A3(
+								$author$project$Game$Screen$viewMobileTimerChip,
+								config.timerSecs,
+								config.timerRemainingSecs,
+								$author$project$Game$Screen$timerUrgencyClass(config)),
 								A2(
-								$elm$core$Maybe$map,
-								$author$project$Game$Screen$viewMobileJoinSeatButton('blue'),
-								render.joinBlueAction),
-								A2(
-								$elm$core$Maybe$map,
-								$author$project$Game$Screen$viewMobileJoinSeatButton('red'),
-								render.joinRedAction),
-								A2(
-								$elm$core$Maybe$map,
-								function (msg) {
-									return A4(
-										$author$project$Game$Screen$viewMobileActionButton,
-										false,
-										msg,
-										config.isPaused ? '▶' : '⏸',
-										config.isPaused ? 'Resume' : 'Pause');
-								},
-								config.pauseAction),
-								A2($elm$core$Maybe$map, $author$project$Game$Screen$viewShareMobileButton, config.shareAction),
-								A2(
-								$elm$core$Maybe$map,
-								function (msg) {
-									return A4($author$project$Game$Screen$viewMobileActionButton, true, msg, '✕', 'Leave');
-								},
-								config.leaveAction)
-							]))),
-					function () {
-					var _v0 = config.pauseOverlay;
-					if (_v0.$ === 'Just') {
-						var overlay = _v0.a;
-						return A2(
-							$mdgriffith$elm_ui$Element$el,
+								$mdgriffith$elm_ui$Element$el,
+								_List_fromArray(
+									[
+										$mdgriffith$elm_ui$Element$alignRight,
+										$mdgriffith$elm_ui$Element$Font$color(
+										A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 170)),
+										$mdgriffith$elm_ui$Element$Font$size(11),
+										$mdgriffith$elm_ui$Element$Font$semiBold,
+										$mdgriffith$elm_ui$Element$htmlAttribute(
+										$elm$html$Html$Attributes$class('tb-play-card-label'))
+									]),
+								$mdgriffith$elm_ui$Element$text(config.matchSubtitle))
+							])),
+						A2(
+						$mdgriffith$elm_ui$Element$el,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								A2($mdgriffith$elm_ui$Element$paddingXY, 12, 10),
+								$mdgriffith$elm_ui$Element$Border$rounded(18),
+								$mdgriffith$elm_ui$Element$Background$color(
+								config.turnIndicatorIsRed ? A3($mdgriffith$elm_ui$Element$rgb255, 83, 29, 26) : A3($mdgriffith$elm_ui$Element$rgb255, 17, 54, 76)),
+								$mdgriffith$elm_ui$Element$Border$width(1),
+								$mdgriffith$elm_ui$Element$Border$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 76, 106, 118)),
+								$mdgriffith$elm_ui$Element$Font$color(
+								A3($mdgriffith$elm_ui$Element$rgb255, 245, 249, 244)),
+								$mdgriffith$elm_ui$Element$Font$size(15),
+								$mdgriffith$elm_ui$Element$Font$bold,
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								$elm$html$Html$Attributes$classList(
+									_List_fromArray(
+										[
+											_Utils_Tuple2('elm-mobile-status-banner', true),
+											_Utils_Tuple2('is-red-turn', config.turnIndicatorIsRed),
+											_Utils_Tuple2(
+											$author$project$Game$Screen$timerUrgencyClass(config),
+											true)
+										]))),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								A2($elm$html$Html$Attributes$attribute, 'role', 'status')),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								A2($elm$html$Html$Attributes$attribute, 'aria-atomic', 'true')),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								A2($elm$html$Html$Attributes$attribute, 'data-motion-surface', 'play-status')),
+								$mdgriffith$elm_ui$Element$htmlAttribute(
+								A2($elm$html$Html$Attributes$attribute, 'data-motion-state', 'confirmed'))
+							]),
+						A2(
+							$mdgriffith$elm_ui$Element$paragraph,
+							_List_Nil,
 							_List_fromArray(
 								[
-									$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
-								]),
-							$mdgriffith$elm_ui$Element$html(
-								$author$project$Game$Screen$viewPausePanelHtml(overlay)));
-					} else {
-						return $mdgriffith$elm_ui$Element$none;
-					}
-				}()
-				]));
+									$mdgriffith$elm_ui$Element$text(render.statusBanner)
+								]))),
+						A2(
+						$mdgriffith$elm_ui$Element$row,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$spacing(8),
+								$mdgriffith$elm_ui$Element$centerY
+							]),
+						_List_fromArray(
+							[
+								A3($author$project$Game$Screen$viewMobileScorePill, 'blue', render.blueName, render.blueScore),
+								A3($author$project$Game$Screen$viewMobileScorePill, 'red', render.redName, render.redScore)
+							])),
+						A2(
+						$mdgriffith$elm_ui$Element$wrappedRow,
+						_List_fromArray(
+							[
+								$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
+								$mdgriffith$elm_ui$Element$spacing(10)
+							]),
+						A2(
+							$elm$core$List$filterMap,
+							$elm$core$Basics$identity,
+							_List_fromArray(
+								[
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A2(
+											$author$project$Game$Screen$viewMobileJoinSeatButton,
+											'blue',
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('claim-blue')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(msg));
+									},
+									render.joinBlueAction),
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A2(
+											$author$project$Game$Screen$viewMobileJoinSeatButton,
+											'red',
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('claim-red')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(msg));
+									},
+									render.joinRedAction),
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A4(
+											$author$project$Game$Screen$viewMobileActionButton,
+											false,
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('join-waiting')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(msg),
+											'＋',
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('join-waiting')) ? 'Joining…' : 'Join waiting');
+									},
+									config.joinWaitingAction),
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A4(
+											$author$project$Game$Screen$viewMobileActionButton,
+											true,
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('leave-waiting')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(msg),
+											'−',
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('leave-waiting')) ? 'Leaving…' : 'Leave waiting');
+									},
+									config.leaveWaitingAction),
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A4(
+											$author$project$Game$Screen$viewMobileActionButton,
+											false,
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('free-seat')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(msg),
+											'◎',
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('free-seat')) ? 'Freeing…' : 'Make seat available');
+									},
+									config.freeSeatAction),
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A4(
+											$author$project$Game$Screen$viewMobileActionButton,
+											false,
+											(_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('pause')) || _Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('resume'))) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(msg),
+											config.isPaused ? '▶' : '⏸',
+											config.isPaused ? 'Resume' : 'Pause');
+									},
+									config.pauseAction),
+									A2($elm$core$Maybe$map, $author$project$Game$Screen$viewShareMobileButton, config.shareAction),
+									A2(
+									$elm$core$Maybe$map,
+									function (msg) {
+										return A4(
+											$author$project$Game$Screen$viewMobileActionButton,
+											true,
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('leave')) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(msg),
+											'✕',
+											_Utils_eq(
+												config.pendingPlayAction,
+												$elm$core$Maybe$Just('leave')) ? 'Leaving…' : 'Leave');
+									},
+									config.leaveAction)
+								]))),
+						function () {
+						var _v0 = config.pauseOverlay;
+						if (_v0.$ === 'Just') {
+							var overlay = _v0.a;
+							return A2(
+								$mdgriffith$elm_ui$Element$el,
+								_List_fromArray(
+									[
+										$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill)
+									]),
+								$mdgriffith$elm_ui$Element$html(
+									$author$project$Game$Screen$viewPausePanelHtml(overlay)));
+						} else {
+							return $mdgriffith$elm_ui$Element$none;
+						}
+					}()
+					])));
 	});
 var $author$project$Game$Screen$viewMobileBoardScreen = F3(
 	function (normalizeSeatId, config, render) {
@@ -20165,15 +20849,19 @@ var $author$project$Main$viewHistoryReplayHtml = F2(
 			{
 				board: board,
 				boardFlipped: false,
+				freeSeatAction: $elm$core$Maybe$Nothing,
 				isCompactLayout: model.viewportWidth <= 640,
 				isPaused: false,
+				joinWaitingAction: $elm$core$Maybe$Nothing,
 				leaveAction: $elm$core$Maybe$Just($author$project$Main$CloseHistoryReplay),
+				leaveWaitingAction: $elm$core$Maybe$Nothing,
 				matchSubtitle: 'History Replay',
 				moveCount: $elm$core$List$length(lg.moves),
 				newRoundAction: $elm$core$Maybe$Nothing,
 				ownSeat: $elm$core$Maybe$Nothing,
 				pauseAction: $elm$core$Maybe$Nothing,
 				pauseOverlay: $elm$core$Maybe$Nothing,
+				pendingPlayAction: $elm$core$Maybe$Nothing,
 				replayIndex: model.replayIndex,
 				shareAction: $elm$core$Maybe$Nothing,
 				showJoinBlue: false,
@@ -20185,7 +20873,8 @@ var $author$project$Main$viewHistoryReplayHtml = F2(
 				timerSecs: $elm$core$Maybe$Nothing,
 				turnHopSerial: 0,
 				turnIndicatorIsRed: false,
-				turnIndicatorText: lg.blueName + (' vs ' + lg.redName)
+				turnIndicatorText: lg.blueName + (' vs ' + lg.redName),
+				waitingListMember: false
 			});
 	});
 var $author$project$Lobby$View$gradientTabButton = F3(
@@ -20318,7 +21007,7 @@ var $author$project$Main$positiveMaybe = function (value) {
 var $author$project$Main$timerSentence = function (timerSecs) {
 	if (timerSecs.$ === 'Just') {
 		var secs = timerSecs.a;
-		return ' - ' + ($elm$core$String$fromInt(secs) + 's timer.');
+		return ' — ' + ($elm$core$String$fromInt(secs) + 's turn timer.');
 	} else {
 		return '.';
 	}
@@ -20373,15 +21062,19 @@ var $author$project$Main$viewLocalGameHtml = F2(
 			{
 				board: board,
 				boardFlipped: false,
+				freeSeatAction: $elm$core$Maybe$Nothing,
 				isCompactLayout: model.viewportWidth <= 640,
 				isPaused: model.localPaused,
+				joinWaitingAction: $elm$core$Maybe$Nothing,
 				leaveAction: $elm$core$Maybe$Just($author$project$Main$LeaveLocalGame),
+				leaveWaitingAction: $elm$core$Maybe$Nothing,
 				matchSubtitle: 'Board LOCAL',
 				moveCount: $elm$core$List$length(lg.moves),
 				newRoundAction: (!_Utils_eq(winnerName, $elm$core$Maybe$Nothing)) ? $elm$core$Maybe$Just($author$project$Main$LocalNewRound) : $elm$core$Maybe$Nothing,
 				ownSeat: $elm$core$Maybe$Just(lg.turn),
 				pauseAction: $elm$core$Maybe$Just($author$project$Main$ToggleLocalPause),
 				pauseOverlay: pauseOverlay,
+				pendingPlayAction: model.pendingPlayAction,
 				replayIndex: model.replayIndex,
 				shareAction: $elm$core$Maybe$Nothing,
 				showJoinBlue: false,
@@ -20395,7 +21088,8 @@ var $author$project$Main$viewLocalGameHtml = F2(
 				timerSecs: timerSecs,
 				turnHopSerial: 0,
 				turnIndicatorIsRed: $author$project$Main$normalizeSeatId(lg.turn) === 'red',
-				turnIndicatorText: A4($author$project$Main$localTurnIndicatorText, model, board, lg.turn, winnerName)
+				turnIndicatorText: A4($author$project$Main$localTurnIndicatorText, model, board, lg.turn, winnerName),
+				waitingListMember: false
 			});
 	});
 var $author$project$Lobby$View$formFieldAttrs = _List_fromArray(
@@ -21723,11 +22417,13 @@ var $author$project$View$Header$viewMobileGame = function (actions) {
 				$mdgriffith$elm_ui$Element$Border$rounded(22),
 				$mdgriffith$elm_ui$Element$Border$width(1),
 				$mdgriffith$elm_ui$Element$Border$color(
-				A4($mdgriffith$elm_ui$Element$rgba255, 115, 176, 132, 60)),
+				A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 31)),
 				$mdgriffith$elm_ui$Element$Background$color(
-				A4($mdgriffith$elm_ui$Element$rgba255, 1, 22, 8, 240)),
+				A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 240)),
 				$mdgriffith$elm_ui$Element$Font$color(
-				A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
+				A3($mdgriffith$elm_ui$Element$rgb255, 29, 29, 31)),
+				$mdgriffith$elm_ui$Element$htmlAttribute(
+				$elm$html$Html$Attributes$class('tb-mobile-lobby-header tb-play-header tb-surface'))
 			]),
 		_List_fromArray(
 			[
@@ -21742,12 +22438,14 @@ var $author$project$View$Header$viewMobileGame = function (actions) {
 						$mdgriffith$elm_ui$Element$Border$rounded(16),
 						$mdgriffith$elm_ui$Element$Border$width(1),
 						$mdgriffith$elm_ui$Element$Border$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 64, 88, 69)),
+						A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 31)),
 						$mdgriffith$elm_ui$Element$Background$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 10, 36, 18)),
+						A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 240)),
 						$mdgriffith$elm_ui$Element$Font$size(22),
 						$mdgriffith$elm_ui$Element$Font$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
+						A3($mdgriffith$elm_ui$Element$rgb255, 29, 29, 31)),
+						$mdgriffith$elm_ui$Element$htmlAttribute(
+						$elm$html$Html$Attributes$class('tb-mobile-lobby-menu-btn tb-play-header-control tb-button tb-button-ghost'))
 					]),
 				{
 					label: A2(
@@ -21757,7 +22455,7 @@ var $author$project$View$Header$viewMobileGame = function (actions) {
 								$mdgriffith$elm_ui$Element$centerX,
 								$mdgriffith$elm_ui$Element$centerY,
 								$mdgriffith$elm_ui$Element$Font$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246)),
+								A3($mdgriffith$elm_ui$Element$rgb255, 29, 29, 31)),
 								$mdgriffith$elm_ui$Element$htmlAttribute(
 								A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open lobby'))
 							]),
@@ -21770,10 +22468,12 @@ var $author$project$View$Header$viewMobileGame = function (actions) {
 					[
 						$mdgriffith$elm_ui$Element$width($mdgriffith$elm_ui$Element$fill),
 						$mdgriffith$elm_ui$Element$centerX,
-						$mdgriffith$elm_ui$Element$Font$size(16),
+						$mdgriffith$elm_ui$Element$Font$size(17),
 						$mdgriffith$elm_ui$Element$Font$bold,
 						$mdgriffith$elm_ui$Element$Font$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
+						A3($mdgriffith$elm_ui$Element$rgb255, 29, 29, 31)),
+						$mdgriffith$elm_ui$Element$htmlAttribute(
+						$elm$html$Html$Attributes$class('tb-play-header-title'))
 					]),
 				$mdgriffith$elm_ui$Element$text('Game')),
 				A2(
@@ -21787,12 +22487,14 @@ var $author$project$View$Header$viewMobileGame = function (actions) {
 						$mdgriffith$elm_ui$Element$Border$rounded(16),
 						$mdgriffith$elm_ui$Element$Border$width(1),
 						$mdgriffith$elm_ui$Element$Border$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 64, 88, 69)),
+						A4($mdgriffith$elm_ui$Element$rgba255, 0, 0, 0, 31)),
 						$mdgriffith$elm_ui$Element$Background$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 10, 36, 18)),
+						A4($mdgriffith$elm_ui$Element$rgba255, 255, 255, 255, 240)),
 						$mdgriffith$elm_ui$Element$Font$size(20),
 						$mdgriffith$elm_ui$Element$Font$color(
-						A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246))
+						A3($mdgriffith$elm_ui$Element$rgb255, 29, 29, 31)),
+						$mdgriffith$elm_ui$Element$htmlAttribute(
+						$elm$html$Html$Attributes$class('tb-mobile-lobby-menu-btn tb-play-header-control tb-button tb-button-ghost'))
 					]),
 				{
 					label: A2(
@@ -21802,7 +22504,7 @@ var $author$project$View$Header$viewMobileGame = function (actions) {
 								$mdgriffith$elm_ui$Element$centerX,
 								$mdgriffith$elm_ui$Element$centerY,
 								$mdgriffith$elm_ui$Element$Font$color(
-								A3($mdgriffith$elm_ui$Element$rgb255, 244, 255, 246)),
+								A3($mdgriffith$elm_ui$Element$rgb255, 29, 29, 31)),
 								$mdgriffith$elm_ui$Element$htmlAttribute(
 								A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Open app menu'))
 							]),
@@ -21935,7 +22637,12 @@ var $author$project$View$Header$viewMobileOpenGameStrip = function (actions) {
 				})
 			]));
 };
+var $author$project$Main$FreeDisconnectedSeat = function (a) {
+	return {$: 'FreeDisconnectedSeat', a: a};
+};
+var $author$project$Main$JoinWaitingList = {$: 'JoinWaitingList'};
 var $author$project$Main$LeaveSeat = {$: 'LeaveSeat'};
+var $author$project$Main$LeaveWaitingList = {$: 'LeaveWaitingList'};
 var $author$project$Main$PauseOnlineGame = {$: 'PauseOnlineGame'};
 var $author$project$Main$ResumeOnlinePause = {$: 'ResumeOnlinePause'};
 var $author$project$Main$StartNewRound = {$: 'StartNewRound'};
@@ -21970,54 +22677,163 @@ var $author$project$Main$seatMatchesTurn = F2(
 			return false;
 		}
 	});
-var $author$project$Main$onlineStatusText = F4(
-	function (board, ownSeat, turn, winnerName) {
-		if (winnerName.$ === 'Just') {
-			var name = winnerName.a;
-			return name + (' wins. ' + A2(
-				$elm$core$Maybe$withDefault,
-				'Round complete.',
-				A2(
-					$elm$core$Maybe$andThen,
-					function ($) {
-						return $.endReason;
-					},
-					A2(
-						$elm$core$Maybe$andThen,
-						function ($) {
-							return $.round;
-						},
-						board.currentSession))));
+var $author$project$Main$activeTurnStatusText = F3(
+	function (board, ownSeat, turn) {
+		if (ownSeat.$ === 'Just') {
+			var seatId = ownSeat.a;
+			return A2(
+				$author$project$Main$seatMatchesTurn,
+				$elm$core$Maybe$Just(seatId),
+				turn) ? ('Your turn — ' + A2($author$project$Main$turnOwnerName, board, turn)) : ('Opponent turn — ' + A2($author$project$Main$turnOwnerName, board, turn));
 		} else {
-			var _v1 = board.state;
-			switch (_v1.$) {
-				case 'WaitingForPlayers':
-					return $author$project$Main$waitingStatusTextForBoard(board);
-				case 'OneSeatOccupied':
-					return $author$project$Main$waitingStatusTextForBoard(board);
-				case 'SessionPaused':
-					return 'Paused. ' + (A2($author$project$Main$turnOwnerName, board, turn) + ' moves next.');
-				default:
-					return $elm$core$String$isEmpty(turn) ? $author$project$Main$waitingStatusTextForBoard(board) : (A2($author$project$Main$turnOwnerName, board, turn) + ('\'s turn' + ((A2($author$project$Main$seatMatchesTurn, ownSeat, turn) ? ' - your move' : '') + $author$project$Main$timerSentence(
-						A2(
-							$elm$core$Maybe$andThen,
-							$author$project$Main$positiveMaybe,
-							A2(
-								$elm$core$Maybe$andThen,
-								function ($) {
-									return $.moveTimeLimitSeconds;
-								},
-								board.currentSession))))));
+			return 'Watching — ' + (A2($author$project$Main$turnOwnerName, board, turn) + '\'s turn');
+		}
+	});
+var $author$project$Main$seatIsDisconnected = function (seat) {
+	return _Utils_eq(seat.state, $author$project$Board$Types$DisconnectedReserved);
+};
+var $author$project$Main$disconnectedSeatInfo = function (board) {
+	return $author$project$Main$seatIsDisconnected(board.blue) ? $elm$core$Maybe$Just(
+		_Utils_Tuple2('Blue', board.blue)) : ($author$project$Main$seatIsDisconnected(board.red) ? $elm$core$Maybe$Just(
+		_Utils_Tuple2('Red', board.red)) : $elm$core$Maybe$Nothing);
+};
+var $author$project$Main$graceRemainingSeconds = F2(
+	function (nowMs, seat) {
+		return A2(
+			$elm$core$Maybe$map,
+			function (canBeFreedAt) {
+				return A2($elm$core$Basics$max, 0, (((canBeFreedAt - nowMs) + 999) / 1000) | 0);
+			},
+			seat.canBeFreedAt);
+	});
+var $author$project$Main$graceWindowCopy = F2(
+	function (nowMs, seat) {
+		if (seat.canBeFreed) {
+			return 'ended.';
+		} else {
+			var _v0 = A2($author$project$Main$graceRemainingSeconds, nowMs, seat);
+			if (_v0.$ === 'Just') {
+				var seconds = _v0.a;
+				return $elm$core$String$fromInt(seconds) + 's.';
+			} else {
+				return 'active.';
 			}
 		}
 	});
-var $author$project$Main$onlineTurnIndicatorText = F3(
-	function (board, turn, winnerName) {
+var $author$project$Main$disconnectedStatusText = F4(
+	function (nowMs, ownSeat, disconnectedColor, seat) {
+		var selfDisconnected = function () {
+			if (ownSeat.$ === 'Just') {
+				var seatId = ownSeat.a;
+				return _Utils_eq(
+					$author$project$Main$normalizeSeatId(seatId),
+					$elm$core$String$toLower(disconnectedColor));
+			} else {
+				return false;
+			}
+		}();
+		return selfDisconnected ? ('Reconnecting as ' + (disconnectedColor + ' — seat reserved.')) : (seat.canBeFreed ? (disconnectedColor + ' disconnected — grace ended. Make seat available.') : (disconnectedColor + (' disconnected — reconnect window ' + A2($author$project$Main$graceWindowCopy, nowMs, seat))));
+	});
+var $author$project$Main$pausedStatusText = F4(
+	function (nowMs, board, ownSeat, turn) {
+		var _v0 = $author$project$Main$disconnectedSeatInfo(board);
+		if (_v0.$ === 'Just') {
+			var _v1 = _v0.a;
+			var disconnectedColor = _v1.a;
+			var seat = _v1.b;
+			return 'Paused — ' + (disconnectedColor + (' disconnected. Reconnect window ' + A2($author$project$Main$graceWindowCopy, nowMs, seat)));
+		} else {
+			if (ownSeat.$ === 'Just') {
+				var seatId = ownSeat.a;
+				return A2(
+					$author$project$Main$seatMatchesTurn,
+					$elm$core$Maybe$Just(seatId),
+					turn) ? 'Paused by you. You can resume.' : ('Paused by opponent. ' + (A2($author$project$Main$turnOwnerName, board, turn) + ' resumes.'));
+			} else {
+				return 'Paused — watching. ' + (A2($author$project$Main$turnOwnerName, board, turn) + ' resumes.');
+			}
+		}
+	});
+var $author$project$Main$timerRuntimeSentence = F2(
+	function (timerRemaining, timerLimit) {
+		if (timerRemaining.$ === 'Just') {
+			var remaining = timerRemaining.a;
+			return ' — ' + ($elm$core$String$fromInt(remaining) + 's left.');
+		} else {
+			if (timerLimit.$ === 'Just') {
+				var limit = timerLimit.a;
+				return ' — ' + ($elm$core$String$fromInt(limit) + 's turn timer.');
+			} else {
+				return '.';
+			}
+		}
+	});
+var $author$project$Main$onlineStatusText = F7(
+	function (nowMs, board, ownSeat, turn, winnerName, timerRemaining, timerLimit) {
+		var _v0 = $author$project$Main$disconnectedSeatInfo(board);
+		if (_v0.$ === 'Just') {
+			var _v1 = _v0.a;
+			var disconnectedColor = _v1.a;
+			var seat = _v1.b;
+			return A4($author$project$Main$disconnectedStatusText, nowMs, ownSeat, disconnectedColor, seat);
+		} else {
+			if (winnerName.$ === 'Just') {
+				var name = winnerName.a;
+				return name + (' wins. ' + A2(
+					$elm$core$Maybe$withDefault,
+					'Round complete.',
+					A2(
+						$elm$core$Maybe$andThen,
+						function ($) {
+							return $.endReason;
+						},
+						A2(
+							$elm$core$Maybe$andThen,
+							function ($) {
+								return $.round;
+							},
+							board.currentSession))));
+			} else {
+				var _v3 = board.state;
+				switch (_v3.$) {
+					case 'WaitingForPlayers':
+						return $author$project$Main$waitingStatusTextForBoard(board);
+					case 'OneSeatOccupied':
+						return $author$project$Main$waitingStatusTextForBoard(board);
+					case 'SessionPaused':
+						return A4($author$project$Main$pausedStatusText, nowMs, board, ownSeat, turn);
+					default:
+						return $elm$core$String$isEmpty(turn) ? $author$project$Main$waitingStatusTextForBoard(board) : _Utils_ap(
+							A3($author$project$Main$activeTurnStatusText, board, ownSeat, turn),
+							A2($author$project$Main$timerRuntimeSentence, timerRemaining, timerLimit));
+				}
+			}
+		}
+	});
+var $author$project$Main$onlineTurnIndicatorText = F4(
+	function (board, ownSeat, turn, winnerName) {
 		if (winnerName.$ === 'Just') {
 			var name = winnerName.a;
 			return name + ' wins the round';
 		} else {
-			return $elm$core$String$isEmpty(turn) ? $author$project$Main$waitingStatusTextForBoard(board) : ($author$project$Main$turnColorLabel(turn) + ' to move');
+			var _v1 = board.state;
+			if (_v1.$ === 'SessionPaused') {
+				return 'Paused';
+			} else {
+				if ($elm$core$String$isEmpty(turn)) {
+					return $author$project$Main$waitingStatusTextForBoard(board);
+				} else {
+					if (ownSeat.$ === 'Just') {
+						var seatId = ownSeat.a;
+						return A2(
+							$author$project$Main$seatMatchesTurn,
+							$elm$core$Maybe$Just(seatId),
+							turn) ? ('Your turn — ' + $author$project$Main$turnColorLabel(turn)) : ('Opponent turn — ' + $author$project$Main$turnColorLabel(turn));
+					} else {
+						return 'Watching — ' + ($author$project$Main$turnColorLabel(turn) + ' to move');
+					}
+				}
+			}
 		}
 	});
 var $author$project$Main$viewOnlineGameHtml = F2(
@@ -22082,20 +22898,43 @@ var $author$project$Main$viewOnlineGameHtml = F2(
 			{
 				board: board,
 				boardFlipped: boardFlipped,
+				freeSeatAction: function () {
+					if (!_Utils_eq(ownSeat, $elm$core$Maybe$Nothing)) {
+						var _v0 = _Utils_Tuple2(board.blue.state, board.red.state);
+						if (_v0.a.$ === 'DisconnectedReserved') {
+							var _v1 = _v0.a;
+							return board.blue.canBeFreed ? $elm$core$Maybe$Just(
+								$author$project$Main$FreeDisconnectedSeat('blue')) : $elm$core$Maybe$Nothing;
+						} else {
+							if (_v0.b.$ === 'DisconnectedReserved') {
+								var _v2 = _v0.b;
+								return board.red.canBeFreed ? $elm$core$Maybe$Just(
+									$author$project$Main$FreeDisconnectedSeat('red')) : $elm$core$Maybe$Nothing;
+							} else {
+								return $elm$core$Maybe$Nothing;
+							}
+						}
+					} else {
+						return $elm$core$Maybe$Nothing;
+					}
+				}(),
 				isCompactLayout: model.viewportWidth <= 640,
 				isPaused: _Utils_eq(board.state, $author$project$Board$Types$SessionPaused),
+				joinWaitingAction: (_Utils_eq(ownSeat, $elm$core$Maybe$Nothing) && ((!model.waitingListMember) && ((!$author$project$Main$seatIsVacant(board.blue)) && (!$author$project$Main$seatIsVacant(board.red))))) ? $elm$core$Maybe$Just($author$project$Main$JoinWaitingList) : $elm$core$Maybe$Nothing,
 				leaveAction: A2(
 					$elm$core$Maybe$map,
-					function (_v0) {
+					function (_v3) {
 						return $author$project$Main$LeaveSeat;
 					},
 					ownSeat),
+				leaveWaitingAction: model.waitingListMember ? $elm$core$Maybe$Just($author$project$Main$LeaveWaitingList) : $elm$core$Maybe$Nothing,
 				matchSubtitle: 'Board ' + board.code,
 				moveCount: $author$project$Main$currentMoveCount(model),
 				newRoundAction: ((!_Utils_eq(winnerName, $elm$core$Maybe$Nothing)) && (!_Utils_eq(ownSeat, $elm$core$Maybe$Nothing))) ? $elm$core$Maybe$Just($author$project$Main$StartNewRound) : $elm$core$Maybe$Nothing,
 				ownSeat: ownSeat,
 				pauseAction: (_Utils_eq(board.state, $author$project$Board$Types$SessionActive) && A2($author$project$Main$seatMatchesTurn, ownSeat, turn)) ? $elm$core$Maybe$Just($author$project$Main$PauseOnlineGame) : $elm$core$Maybe$Nothing,
 				pauseOverlay: onlinePauseOverlay,
+				pendingPlayAction: model.pendingPlayAction,
 				replayIndex: model.replayIndex,
 				shareAction: shareAction,
 				showJoinBlue: _Utils_eq(ownSeat, $elm$core$Maybe$Nothing) && $author$project$Main$seatIsVacant(board.blue),
@@ -22104,12 +22943,13 @@ var $author$project$Main$viewOnlineGameHtml = F2(
 				showWinnerOverlay: !_Utils_eq(
 					$author$project$Main$winnerKeyForBoard(board),
 					model.dismissedWinnerKey),
-				statusText: A4($author$project$Main$onlineStatusText, board, ownSeat, turn, winnerName),
+				statusText: A7($author$project$Main$onlineStatusText, model.currentTimeMs, board, ownSeat, turn, winnerName, onlineTimerRemaining, onlineTimerSecs),
 				timerRemainingSecs: onlineTimerRemaining,
 				timerSecs: onlineTimerSecs,
 				turnHopSerial: model.turnHopSerial,
 				turnIndicatorIsRed: $author$project$Main$normalizeSeatId(turn) === 'red',
-				turnIndicatorText: A3($author$project$Main$onlineTurnIndicatorText, board, turn, winnerName)
+				turnIndicatorText: A4($author$project$Main$onlineTurnIndicatorText, board, ownSeat, turn, winnerName),
+				waitingListMember: model.waitingListMember
 			});
 	});
 var $author$project$Lobby$View$busyAttrs = F2(
