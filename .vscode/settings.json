@@ -1,4 +1,5 @@
 {
     "sarif-viewer.connectToGithubCodeScanning": "off",
-    "chat.newSession.defaultMode": "Squad"
+    "chat.newSession.defaultMode": "Squad",
+    "java.configuration.updateBuildConfiguration": "interactive"
 }

@@ -129,6 +129,27 @@ npm run build
 
 `npm run build:elm` regenerates the runtime that is actually served at `/`. `npm run build` runs static contract checks rather than bundling; this app is served directly from `public/`.
 
+### Flutter mobile first slice
+
+The initial anonymous Flutter client lives in `mobile/traceball_flutter`. It does
+not change or depend on the Elm/JS PWA runtime, and it intentionally has no
+login, account, or auth flow.
+
+```bash
+cd mobile/traceball_flutter
+flutter pub get
+flutter run
+```
+
+It targets Android and iOS, connects to the production board server by default,
+and supports creating/sharing/opening a board, browsing/opening discoverable
+public boards, claiming an available seat, watching a full board, explicitly
+joining/leaving the waiting list, and making server-validated moves. It also
+adds a first visual pass for move/bounce/goal impact feedback on the rendered
+board. The mobile socket client now also keeps state visible through reconnects
+and app foreground/background transitions. For a local server, see
+`mobile/traceball_flutter/README.md` for emulator/simulator URL examples.
+
 ## Railway
 
 The app is a single Node web service. Railway should run:

@@ -74,9 +74,12 @@ app.post("/api/rooms", express.json(), (req, res) => {
   );
   const game = createGame(roomId, { moveTimeLimitMs, creatorClientId });
   rooms.set(roomId, game);
+  const shareUrl = roomUrl(roomId, originFromRequest(req));
   res.json({
     roomId,
-    url: roomUrl(roomId, originFromRequest(req)),
+    boardCode: roomId,
+    url: shareUrl,
+    inviteUrl: shareUrl,
     moveTimeLimitMs: game.moveTimeLimitMs,
   });
 });
@@ -122,9 +125,12 @@ app.get("/api/rooms/:roomId", (req, res) => {
   const game = rooms.get(roomId);
   if (!game)
     return res.status(404).json({ error: "Game not found or expired." });
+  const shareUrl = roomUrl(roomId, originFromRequest(req));
   res.json({
     roomId,
-    url: roomUrl(roomId, originFromRequest(req)),
+    boardCode: roomId,
+    url: shareUrl,
+    inviteUrl: shareUrl,
     moveTimeLimitMs: game.moveTimeLimitMs || 0,
   });
 });
@@ -162,7 +168,7 @@ wss.on("connection", (ws) => {
     cleanupExpiredRooms();
 
     if (msg.type === "join") {
-      const roomId = safeRoomId(msg.roomId);
+      const roomId = readBoardCode(msg);
       if (!roomId) return send(ws, "error", { error: "Invalid room code." });
       const game = rooms.get(roomId);
       if (!game)
@@ -175,6 +181,7 @@ wss.on("connection", (ws) => {
       send(ws, "joined", {
         playerId: result.playerId,
         roomId,
+        boardCode: roomId,
         url: roomUrl(roomId),
       });
       broadcast(roomId);
@@ -182,7 +189,7 @@ wss.on("connection", (ws) => {
     }
 
     if (msg.type === "watch") {
-      const roomId = safeRoomId(msg.roomId);
+      const roomId = readBoardCode(msg);
       if (!roomId) return send(ws, "error", { error: "Invalid room code." });
       const game = rooms.get(roomId);
       if (!game)
@@ -196,6 +203,7 @@ wss.on("connection", (ws) => {
         send(ws, "joined", {
           playerId: rejoin.playerId,
           roomId,
+          boardCode: roomId,
           rejoined: true,
         });
       }
@@ -204,7 +212,7 @@ wss.on("connection", (ws) => {
     }
 
     if (msg.type === "claimSeat") {
-      const roomId = safeRoomId(msg.roomId);
+      const roomId = readBoardCode(msg);
       if (!roomId) return send(ws, "error", { error: "Invalid room code." });
       const game = rooms.get(roomId);
       if (!game)
@@ -217,6 +225,7 @@ wss.on("connection", (ws) => {
       send(ws, "joined", {
         playerId: result.playerId,
         roomId,
+        boardCode: roomId,
         rejoined: Boolean(result.rejoined),
       });
       broadcast(roomId);
@@ -224,7 +233,7 @@ wss.on("connection", (ws) => {
     }
 
     if (msg.type === "joinWaitingList") {
-      const roomId = safeRoomId(msg.roomId);
+      const roomId = readBoardCode(msg);
       if (!roomId) return send(ws, "error", { error: "Invalid room code." });
       const game = rooms.get(roomId);
       if (!game)
@@ -235,6 +244,7 @@ wss.on("connection", (ws) => {
       socketState.clientId = cleanClientId(msg.clientId);
       send(ws, "waitingListJoined", {
         roomId,
+        boardCode: roomId,
         rejoined: Boolean(result.rejoined),
       });
       broadcast(roomId);
@@ -242,7 +252,7 @@ wss.on("connection", (ws) => {
     }
 
     if (msg.type === "leaveWaitingList") {
-      const roomId = safeRoomId(msg.roomId || socketState.roomId);
+      const roomId = safeRoomId(readBoardCode(msg) || socketState.roomId);
       if (!roomId) return send(ws, "error", { error: "Invalid room code." });
       const game = rooms.get(roomId);
       if (!game)
@@ -251,7 +261,7 @@ wss.on("connection", (ws) => {
       if (!result.ok) return send(ws, "error", { error: result.error });
       socketState.roomId = roomId;
       socketState.clientId = cleanClientId(msg.clientId);
-      send(ws, "waitingListLeft", { roomId });
+      send(ws, "waitingListLeft", { roomId, boardCode: roomId });
       broadcast(roomId);
       return;
     }
@@ -287,6 +297,7 @@ wss.on("connection", (ws) => {
       send(ws, "left", {
         playerId: leavingPlayerId,
         roomId: socketState.roomId,
+        boardCode: socketState.roomId,
         forfeit: result.forfeit,
         winner: result.winner,
       });
@@ -308,6 +319,7 @@ wss.on("connection", (ws) => {
       send(ws, "seatFreed", {
         playerId: result.playerId,
         roomId: socketState.roomId,
+        boardCode: socketState.roomId,
         winner: result.winner,
         forfeit: result.forfeit,
       });
@@ -401,6 +413,11 @@ function safeRoomId(value) {
   return /^[A-Za-z0-9_-]{6,32}$/.test(roomId) ? roomId : null;
 }
 
+function readBoardCode(message) {
+  if (!message || typeof message !== "object") return null;
+  return safeRoomId(message.roomId || message.boardCode);
+}
+
 function cleanClientId(value) {
   const clientId = String(value || "").trim();
   return clientId ? clientId.slice(0, 96) : null;
@@ -490,7 +507,9 @@ function publicRoomSummary(game, requestOrigin, requestClientId = null) {
     : null;
   return {
     roomId: game.roomId,
+    boardCode: game.roomId,
     url: roomUrl(game.roomId, requestOrigin),
+    inviteUrl: roomUrl(game.roomId, requestOrigin),
     elmUrl: elmRoomUrl(game.roomId, requestOrigin),
     status: game.status,
     state:

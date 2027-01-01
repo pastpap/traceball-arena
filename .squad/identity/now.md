@@ -1,9 +1,9 @@
 ---
-updated_at: 2026-12-29T19:15:04.346Z
-focus_area: Initial setup
+updated_at: 2026-12-31T14:25:04.007+01:00
+focus_area: Flutter app-store candidate hardening and release gating
 active_issues: []
 ---
 
 # What We're Focused On
 
-Getting started. Updated by coordinator at session start.
+Completing Flutter v1 feature phases, hardening store-submission assets, and validating release-gate readiness. Updated by coordinator.

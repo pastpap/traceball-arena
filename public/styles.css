@@ -5112,6 +5112,20 @@ main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel #sta
   box-shadow: none !important;
 }
 
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel .score-strip {
+  border: 1px solid var(--lobby-hairline) !important;
+  background: rgba(0, 0, 0, 0.045) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel .score-name,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel .score-name strong,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel .score-number,
+main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-match-panel .score-dash {
+  color: var(--lobby-ink) !important;
+  text-shadow: none;
+}
+
 main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-play-turn-indicator,
 main[data-elm-mode="playing"][data-elm-lobby-open="false"] .elm-mobile-status-banner.is-red-turn {
   border-color: rgba(255, 59, 48, 0.3) !important;

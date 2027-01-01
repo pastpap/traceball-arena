@@ -110,6 +110,56 @@ async function closeClient(client) {
 }
 
 describe("realtime WebSocket main playing flows", () => {
+  it("accepts boardCode aliases for mobile clients and echoes boardCode in acks", async () => {
+    const port = randomPort();
+    const server = await startServer(port);
+    const clients = [];
+    try {
+      const created = await createRoom(server.baseUrl, 5);
+      expect(created.boardCode).toBe(created.roomId);
+      expect(created.inviteUrl).toContain(`board=${created.roomId}`);
+
+      const details = await fetch(`${server.baseUrl}/api/rooms/${created.roomId}`);
+      expect(details.ok).toBe(true);
+      const detailPayload = await details.json();
+      expect(detailPayload.boardCode).toBe(created.roomId);
+      expect(detailPayload.inviteUrl).toContain(`board=${created.roomId}`);
+
+      const watcher = await connect(server.wsUrl, "watcher");
+      clients.push(watcher);
+      send(watcher, {
+        type: "watch",
+        boardCode: created.roomId,
+        clientId: "mobile-watcher",
+      });
+
+      await waitFor(
+        watcher,
+        (msg) => msg.type === "state" && msg.boardCode === created.roomId,
+        "state after boardCode watch",
+      );
+
+      send(watcher, {
+        type: "claimSeat",
+        boardCode: created.roomId,
+        seatId: "p1",
+        name: "Mobile Blue",
+        clientId: "mobile-player",
+      });
+      await waitFor(
+        watcher,
+        (msg) =>
+          msg.type === "joined" &&
+          msg.playerId === "p1" &&
+          msg.boardCode === created.roomId,
+        "joined ack with boardCode",
+      );
+    } finally {
+      await Promise.all(clients.map(closeClient));
+      await stopServer(server.child);
+    }
+  });
+
   it("marks owned boards in room summaries and only lets the creator delete them", async () => {
     const port = randomPort();
     const server = await startServer(port);
