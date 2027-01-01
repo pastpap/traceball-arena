@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/board_snapshot.dart';
+import '../models/game_history_entry.dart';
+import '../services/game_history_store.dart';
 import '../services/identity_store.dart';
 import '../services/notification_preferences_store.dart';
 import '../services/traceball_client.dart';
@@ -31,11 +33,15 @@ class PlayScreen extends StatefulWidget {
 
 class _PlayScreenState extends State<PlayScreen> with WidgetsBindingObserver {
   final _notificationStore = NotificationPreferencesStore();
+  final _historyStore = GameHistoryStore();
   late NotificationPreferences _notifications;
   Timer? _clockTimer;
   BoardSnapshot? _lastSnapshot;
   String? _acknowledgedWinnerKey;
   bool _winnerDialogOpen = false;
+  final Set<String> _recordedRounds = <String>{};
+  late final String _historySessionId =
+      'LOCAL-${DateTime.now().microsecondsSinceEpoch}';
 
   @override
   void initState() {
@@ -70,6 +76,12 @@ class _PlayScreenState extends State<PlayScreen> with WidgetsBindingObserver {
     if (previous != null && next != null && next.version > previous.version) {
       _runLocalHooks(previous, next);
     }
+    if (next != null &&
+        next.status == 'finished' &&
+        next.winner != null &&
+        (previous == null || _winnerKey(previous) != _winnerKey(next))) {
+      unawaited(_recordFinishedRound(next));
+    }
     _lastSnapshot = next;
     if (mounted) {
       setState(() {});
@@ -82,6 +94,18 @@ class _PlayScreenState extends State<PlayScreen> with WidgetsBindingObserver {
   String _winnerKey(BoardSnapshot snapshot) =>
       '${snapshot.boardCode}|${snapshot.status}|${snapshot.winner}|'
       '${snapshot.blueScore}|${snapshot.redScore}|${snapshot.endReason}';
+
+  Future<void> _recordFinishedRound(BoardSnapshot snapshot) async {
+    final key = _winnerKey(snapshot);
+    if (!_recordedRounds.add(key)) return;
+    await _historyStore.record(
+      GameHistoryEntry.fromSnapshot(
+        snapshot: snapshot,
+        isLocalGame: widget.client.isLocalGame,
+        sessionId: _historySessionId,
+      ),
+    );
+  }
 
   Future<void> _maybeShowWinnerDialog(BoardSnapshot? snapshot) async {
     if (!mounted ||

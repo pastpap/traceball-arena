@@ -4,6 +4,7 @@ import '../services/deep_link_service.dart';
 import '../services/identity_store.dart';
 import '../services/notification_preferences_store.dart';
 import '../services/traceball_client.dart';
+import '../widgets/home_menu_sheets.dart';
 import 'board_discovery_screen.dart';
 import 'enter_board_screen.dart';
 import 'play_screen.dart';
@@ -172,6 +173,24 @@ class _HomeScreenState extends State<HomeScreen> {
     final identity = _identity;
     final notifications = _notifications;
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Home'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            key: const ValueKey<String>('home-menu-button'),
+            tooltip: 'Open menu',
+            icon: const Icon(Icons.menu),
+            onPressed: notifications == null
+                ? null
+                : () => showHomeMenuSheet(
+                    context: context,
+                    notifications: notifications,
+                    onNotificationsChanged: _updateNotifications,
+                  ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -179,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                const SizedBox(height: 42),
+                const SizedBox(height: 18),
                 const Icon(Icons.sports_soccer, size: 64),
                 const SizedBox(height: 20),
                 Text(
@@ -299,64 +318,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     _error!,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-                if (notifications != null) ...[
-                  const SizedBox(height: 24),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Push notifications (coming soon)',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Native push delivery is disabled in this build. '
-                            'These toggles only control local in-app alerts and '
-                            'save preferences for future push channels.',
-                          ),
-                          const SizedBox(height: 8),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: notifications.turnAlertsEnabled,
-                            onChanged: (value) {
-                              _updateNotifications(
-                                notifications.copyWith(
-                                  turnAlertsEnabled: value,
-                                ),
-                              );
-                            },
-                            title: const Text('Local turn-ready alerts'),
-                          ),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: notifications.boardActivityAlertsEnabled,
-                            onChanged: (value) {
-                              _updateNotifications(
-                                notifications.copyWith(
-                                  boardActivityAlertsEnabled: value,
-                                ),
-                              );
-                            },
-                            title: const Text('Local board activity alerts'),
-                          ),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: notifications.hapticsEnabled,
-                            onChanged: (value) {
-                              _updateNotifications(
-                                notifications.copyWith(hapticsEnabled: value),
-                              );
-                            },
-                            title: const Text('Haptics for turn/goal prompts'),
-                          ),
-                        ],
-                      ),
                     ),
                   ),
                 ],
